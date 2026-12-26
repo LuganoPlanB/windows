@@ -85,6 +85,8 @@ namespace PlanBDesktop
             // A failed explicit startup layout can now restore real legacy
             // owners and their measured work area, rather than an empty shell.
             _host.Services.GetRequiredService<PlanBDesktop.MenuBar.Services.MenuConfigurationIntegration>().CompleteStartup();
+            if (_host.Services.GetService<IApplicationUpdateService>() is Services.PlanBUpdateService updater)
+                updater.StartAutomaticChecks();
         }
     }
 }

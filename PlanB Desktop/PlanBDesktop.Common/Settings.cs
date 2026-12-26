@@ -38,6 +38,13 @@ namespace PlanBDesktop.Common
 
         public static bool Flush(TimeSpan timeout) => _settingsFile.Flush(timeout);
         
+        private bool? _automaticUpdateChecks;
+        public bool? AutomaticUpdateChecks
+        {
+            get => _automaticUpdateChecks;
+            set => Set(ref _automaticUpdateChecks, value);
+        }
+
         public event PropertyChangedEventHandler PropertyChanged;
 
         // This should not be used directly! Unfortunately it must be public for JsonSerializer.
