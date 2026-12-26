@@ -175,6 +175,10 @@ scan and watcher log, including warnings grouped by folder.
 ### WinSparkle release builds
 
 Publishing a versioned Windows x64 release downloads the pinned WinSparkle
-archive, verifies its checksums, and stages the x64 DLL and upstream license
-notices for Inno Setup. Development builds skip that download. Set
-`PLANB_UPDATE_PUBLIC_KEY` to enable the updater in a versioned build.
+archive, verifies its checksums, and stages the x64 DLL, signature verifier,
+and upstream license notices for Inno Setup. Development builds skip that
+download. Set `PLANB_UPDATE_PUBLIC_KEY` to enable the updater in a versioned build.
+
+Plan B Windows resumes interrupted installer downloads from its local profile.
+The pinned WinSparkle verifier checks the complete installer against the
+embedded public key before launch.

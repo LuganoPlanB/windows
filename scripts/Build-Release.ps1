@@ -39,7 +39,7 @@ foreach ($id in $deps.libraries.Keys) {
 Get-ChildItem -LiteralPath $stage -Recurse -File -Filter '*.pdb' | Remove-Item
 $inputs = @(Get-PackageInputs $stage)
 if ('ffssw.dll' -cnotin $inputs.path) { throw 'Missing libffssw in the installer payload.' }
-foreach ($required in 'PlanBDesktop.exe','PlanBDesktop.dll','PlanB.Cli.exe','PlanB.Cli.dll','LICENSE','LICENSES\GPL-3.0-or-later.txt','LICENSES\Apache-2.0.txt','LICENSES\Tomlyn-BSD-2-Clause.txt','WinSparkle.dll','LICENSES\WinSparkle-COPYING.txt','LICENSES\WinSparkle-COPYING.expat.txt') {
+foreach ($required in 'PlanBDesktop.exe','PlanBDesktop.dll','PlanB.Cli.exe','PlanB.Cli.dll','LICENSE','LICENSES\GPL-3.0-or-later.txt','LICENSES\Apache-2.0.txt','LICENSES\Tomlyn-BSD-2-Clause.txt','WinSparkle.dll','winsparkle-tool.exe','LICENSES\WinSparkle-COPYING.txt','LICENSES\WinSparkle-COPYING.expat.txt') {
     if ($required -notin $inputs.path) { throw "Missing $required" }
 }
 foreach ($file in $inputs.path -match '^(PlanBDesktop|PlanB\.Cli).*\.(dll|exe)$') {

@@ -32,11 +32,17 @@ function New-ReleaseManifest {
     }
     if (!$Inputs.Count -or !$Source.revision -or !$Toolchain.sdk -or (!$ReleaseVersion -and !$Toolchain.innoSha256)) { throw 'Missing release provenance.' }
     $sparkleFiles = @($Inputs | Where-Object { $_.path -match '(^|[\\/])WinSparkle\.dll$' })
+    $sparkleVerifierFiles = @($Inputs | Where-Object { $_.path -match '(^|[\\/])winsparkle-tool\.exe$' })
     if ($sparkleFiles.Count) {
         $sparkle = Import-PowerShellDataFile "$PSScriptRoot/WinSparkle.psd1"
         if ($sparkleFiles.Count -ne 1 -or $sparkleFiles[0].path -cne 'WinSparkle.dll' -or
             $sparkleFiles[0].architecture -cne 'AMD64' -or $sparkleFiles[0].sha256 -ine $sparkle.DllSha256) {
             throw 'Unexpected WinSparkle x64 release binary.'
+        }
+        if ($sparkleVerifierFiles.Count -and ($sparkleVerifierFiles.Count -ne 1 -or
+            $sparkleVerifierFiles[0].path -cne 'winsparkle-tool.exe' -or
+            $sparkleVerifierFiles[0].architecture -cne 'AMD64' -or $sparkleVerifierFiles[0].sha256 -ine $sparkle.ToolSha256)) {
+            throw 'Unexpected WinSparkle x64 verifier binary.'
         }
         foreach ($notice in @(
             @{path='LICENSES/WinSparkle-COPYING.txt';sha256=$sparkle.LicenseSha256},
@@ -164,6 +170,7 @@ function New-ReleaseManifest {
     if ($sparkleFiles.Count) {
         $sparkleRef = "WinSparkle/$($sparkle.Version)"
         $origins['WinSparkle.dll'] = @($sparkleRef)
+        if ($sparkleVerifierFiles.Count) { $origins['winsparkle-tool.exe'] = @($sparkleRef) }
         $origins['WinSparkle-COPYING.txt'] = @($sparkleRef)
         $origins['WinSparkle-COPYING.expat.txt'] = @($sparkleRef)
         $components += @{type='library';name='WinSparkle';version=$sparkle.Version;'bom-ref'=$sparkleRef

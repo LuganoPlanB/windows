@@ -174,9 +174,9 @@ namespace PlanBDesktop
                     if (!LifecycleRecovery.Current.IsRecovery && !string.IsNullOrEmpty(updatePublicKey))
                     {
                         services.AddSingleton<IApplicationUpdateService>(provider =>
-                            new PlanBDesktop.Infrastructure.Services.WinSparkleApplicationUpdateService(
-                                provider.GetRequiredService<ILogger<PlanBDesktop.Infrastructure.Services.WinSparkleApplicationUpdateService>>(),
-                                provider.GetRequiredService<IPlanBApplication>(), updatePublicKey));
+                            new PlanBUpdateService(provider.GetRequiredService<IPlanBApplication>(),
+                                provider.GetRequiredService<Settings>(),
+                                provider.GetRequiredService<ILogger<PlanBUpdateService>>(), updatePublicKey));
                     }
 
                     var extensionPaths = new[]

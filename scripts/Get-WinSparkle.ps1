@@ -12,6 +12,7 @@ $OutputDirectory = (Resolve-Path -LiteralPath $OutputDirectory).Path
 $files = if ($SigningTool) {
     @{ entry='bin/winsparkle-tool.exe'; path='winsparkle-tool.exe'; sha256=$pin.ToolSha256 }
 } else {
+    @{ entry='bin/winsparkle-tool.exe'; path='winsparkle-tool.exe'; sha256=$pin.ToolSha256 }
     @{ entry='x64/Release/WinSparkle.dll'; path='WinSparkle.dll'; sha256=$pin.DllSha256 }
     @{ entry='COPYING'; path='LICENSES/WinSparkle-COPYING.txt'; sha256=$pin.LicenseSha256 }
     @{ entry='COPYING.expat'; path='LICENSES/WinSparkle-COPYING.expat.txt'; sha256=$pin.ExpatLicenseSha256 }
