@@ -650,6 +650,10 @@ namespace PlanBDesktop.Common.Localization
 
         public static string sSettings_Taskbar_DisplayModeAutoHide => getString();
 
+        public static string sForegroundApplicationAlias => getString();
+        public static string sForegroundApplicationBrowser => getString();
+        public static string sForegroundApplicationPrivate => getString();
+        public static string sForegroundApplicationGuest => getString();
         public static string sSettings_Taskbar_EnableTaskbarMultiMon => getString();
 
         public static string sSettings_Taskbar_FullWidthTaskBar => getString();

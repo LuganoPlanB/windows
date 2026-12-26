@@ -55,6 +55,7 @@ namespace PlanBDesktop.MenuBar
             if (suspended)
             {
                 foreach (MenuItem root in LeadingMenu.Items.OfType<MenuItem>().Concat(ComposedMenu.Items.OfType<MenuItem>())) root.IsSubmenuOpen = false;
+                ActiveApplicationMenu.IsSubmenuOpen = false;
                 StopMenuBarExtensions(); closeShadow();
             }
             else { SetupMenuBarExtensions(); setupShadow(); }
@@ -156,7 +157,8 @@ namespace PlanBDesktop.MenuBar
             base.OnSourceInitialized(sender, e);
 
             if (_host?.Services.GetService(typeof(WindowMetadataService)) is WindowMetadataService metadata)
-                _foregroundApplication = new ForegroundApplicationCaption(ActiveApplication, metadata);
+                _foregroundApplication = new ForegroundApplicationCaption(ActiveApplication, ActiveApplicationMenu,
+                    ActiveApplicationAlias, ActiveApplicationBrowser, metadata, _settings);
 
             SetupMenuBarExtensions();
 
