@@ -118,7 +118,7 @@ namespace PlanBDesktop.Services
                 cancellation.ThrowIfCancellationRequested();
                 if (update == null)
                 {
-                    if (manual) ShowMessage($"Plan B Windows {installed} is up to date.");
+                    if (manual) ShowMessage($"Plan B Windows {installed} is up to date.", MessageBoxImage.Information);
                     return;
                 }
 
@@ -276,7 +276,7 @@ namespace PlanBDesktop.Services
             }
         }
 
-        private static void ShowMessage(string text, MessageBoxImage image = MessageBoxImage.Information) =>
+        private static void ShowMessage(string text, MessageBoxImage image) =>
             MessageBox.Show(text, ApplicationIdentity.DisplayName, MessageBoxButton.OK, image);
 
         public void Dispose()
