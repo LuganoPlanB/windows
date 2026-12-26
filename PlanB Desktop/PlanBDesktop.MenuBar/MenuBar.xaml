@@ -11,6 +11,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:l10n="clr-namespace:PlanBDesktop.Common.Localization;assembly=PlanBDesktop.Common"
         xmlns:control="clr-namespace:PlanBDesktop.MenuBar"
+        xmlns:converters="clr-namespace:PlanBDesktop.MenuBar.Converters"
         x:Class="PlanBDesktop.MenuBar.MenuBar"
         x:Name="MenuBarWindow"
         Height="23"
@@ -22,6 +23,9 @@
         MouseEnter="MenuBar_OnMouseEnter"
         MouseLeave="MenuBar_OnMouseLeave"
         MaxHeight="23">
+    <Window.Resources>
+        <converters:MenuContrastConverter x:Key="AppMenuContrast" />
+    </Window.Resources>
     <Window.DataContext>
         <l10n:DisplayString />
     </Window.DataContext>
@@ -35,7 +39,7 @@
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
-            <DockPanel Grid.Column="0" VerticalAlignment="Top">
+            <DockPanel Grid.Column="0" VerticalAlignment="Top" ClipToBounds="True">
                 <Menu x:Name="LeadingMenu" DockPanel.Dock="Left" VerticalAlignment="Top"
                       Style="{StaticResource PlanBMenuBarMainContainerStyle}">
                     <MenuItem x:Name="PlanBMenu" Style="{StaticResource PlanBMenuItemPlanBMenuStyle}">
@@ -47,19 +51,55 @@
                         <MenuItem />
                     </MenuItem>
                 </Menu>
-                <Border VerticalAlignment="Top"
-                        Height="{DynamicResource AppearanceMenuHeaderHeight}"
-                        Margin="4,-2,4,0" Padding="0,1,0,0">
-                    <TextBlock x:Name="ActiveApplication"
-                               VerticalAlignment="Center"
-                               TextTrimming="CharacterEllipsis"
-                               FontFamily="{DynamicResource MenuBarFontFamily}"
-                               FontWeight="{DynamicResource MenuBarFontWeight}"
-                               FontStyle="{DynamicResource MenuBarFontStyle}"
-                               FontSize="{DynamicResource LargeFontSize}"
-                               Foreground="{DynamicResource MenuHeaderForeground}"
-                               ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
-                </Border>
+                <Menu DockPanel.Dock="Left" VerticalAlignment="Top"
+                      Style="{StaticResource PlanBMenuBarMainContainerStyle}">
+                    <MenuItem x:Name="ActiveApplicationMenu"
+                              Visibility="Collapsed"
+                              Foreground="{DynamicResource MenuHeaderForeground}"
+                              AutomationProperties.Name="{Binding Text, ElementName=ActiveApplication}">
+                        <MenuItem.Header>
+                            <TextBlock x:Name="ActiveApplication"
+                                       VerticalAlignment="Center"
+                                       TextTrimming="CharacterEllipsis"
+                                       FontFamily="{DynamicResource MenuBarFontFamily}"
+                                       FontWeight="{DynamicResource MenuBarFontWeight}"
+                                       FontStyle="{DynamicResource MenuBarFontStyle}"
+                                       FontSize="{DynamicResource LargeFontSize}"
+                                       ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}">
+                                <TextBlock.Foreground>
+                                    <MultiBinding Converter="{StaticResource AppMenuContrast}">
+                                        <Binding ElementName="PlanBMenuBarContainer" Path="Background" />
+                                        <Binding ElementName="ActiveApplicationMenu" Path="Foreground" />
+                                    </MultiBinding>
+                                </TextBlock.Foreground>
+                            </TextBlock>
+                        </MenuItem.Header>
+                        <MenuItem x:Name="ActiveApplicationOptions" Focusable="False" StaysOpenOnClick="True"
+                                  Style="{StaticResource PlanBMenuItemContainerStyle}"
+                                  Background="{DynamicResource MenuBackgroundGradient}"
+                                  Foreground="{DynamicResource MenuItemForeground}">
+                            <MenuItem.Header>
+                                <StackPanel x:Name="ActiveApplicationForm" MinWidth="210" Margin="4">
+                                    <TextElement.Foreground>
+                                        <MultiBinding Converter="{StaticResource AppMenuContrast}">
+                                            <Binding ElementName="ActiveApplicationOptions" Path="Background" />
+                                            <Binding ElementName="ActiveApplicationOptions" Path="Foreground" />
+                                        </MultiBinding>
+                                    </TextElement.Foreground>
+                                    <Label Padding="0,0,0,4" Target="{Binding ElementName=ActiveApplicationAlias}"
+                                           Foreground="{Binding Path=(TextElement.Foreground), ElementName=ActiveApplicationForm}"
+                                           Content="{Binding Path=(l10n:DisplayString.sForegroundApplicationAlias)}" />
+                                    <TextBox x:Name="ActiveApplicationAlias" MaxLength="64"
+                                             Background="{DynamicResource {x:Static SystemColors.WindowBrushKey}}"
+                                             Foreground="{DynamicResource {x:Static SystemColors.WindowTextBrushKey}}" />
+                                    <CheckBox x:Name="ActiveApplicationBrowser" Margin="0,8,0,0"
+                                              Foreground="{Binding Path=(TextElement.Foreground), ElementName=ActiveApplicationForm}"
+                                              Content="{Binding Path=(l10n:DisplayString.sForegroundApplicationBrowser)}" />
+                                </StackPanel>
+                            </MenuItem.Header>
+                        </MenuItem>
+                    </MenuItem>
+                </Menu>
             </DockPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top"
                         x:Name="PlanBMenuBar">

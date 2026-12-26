@@ -10,6 +10,7 @@ using ManagedShell.WindowsTray;
 using System;
 using System.ComponentModel;
 using System.Collections.Generic;
+using System.Collections.Immutable;
 using System.Globalization;
 using System.IO;
 using System.Runtime.CompilerServices;
@@ -43,6 +44,14 @@ namespace PlanBDesktop.Common
         {
             get => _automaticUpdateChecks;
             set => Set(ref _automaticUpdateChecks, value);
+        }
+
+        private ImmutableDictionary<string, ForegroundApplicationPreference> _foregroundApplications =
+            ImmutableDictionary<string, ForegroundApplicationPreference>.Empty;
+        public ImmutableDictionary<string, ForegroundApplicationPreference> ForegroundApplications
+        {
+            get => _foregroundApplications;
+            set => Set(ref _foregroundApplications, value ?? ImmutableDictionary<string, ForegroundApplicationPreference>.Empty);
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
