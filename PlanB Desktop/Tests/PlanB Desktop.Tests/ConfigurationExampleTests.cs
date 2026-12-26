@@ -84,12 +84,14 @@ namespace PlanBDesktop.Tests
             Assert.True(report.RootElement.GetProperty("valid").GetBoolean());
             Assert.Equal("portable-syntax-and-schema", report.RootElement.GetProperty("scope").GetString());
             var candidate = Compile(config);
+            string secondaryTasks = Tasks.Replace("synthetic-primary", "synthetic-secondary");
             string[] expected = name switch
             {
                 "combined" => new[] { "unified@synthetic-primary:Top:40:menu,programs,quicklaunch|windows,stacks|tray,clock,task-list" },
-                "multi-monitor" => new[] { Menu, Menu.Replace("synthetic-primary", "synthetic-secondary"), Tasks, Tasks.Replace("synthetic-primary", "synthetic-secondary") },
-                "vertical-launcher" => new[] { Menu, "launcher@synthetic-primary:Left:64:quicklaunch||task-list", "taskbar@synthetic-primary:Bottom:37:|windows|" },
-                _ => new[] { Menu, Tasks }
+                "multi-monitor" => new[] { Menu, Menu.Replace("synthetic-primary", "synthetic-secondary"), Tasks, secondaryTasks },
+                "vertical-launcher" => new[] { Menu, "launcher@synthetic-primary:Left:64:quicklaunch||task-list", "taskbar@synthetic-primary:Bottom:37:|windows|",
+                    "taskbar@synthetic-secondary:Bottom:37:|windows|" },
+                _ => new[] { Menu, Tasks, secondaryTasks }
             };
             Assert.Equal(expected, BarGraph(candidate, Screens));
             // Removing the secondary screen cannot lose task access or duplicate widgets.
