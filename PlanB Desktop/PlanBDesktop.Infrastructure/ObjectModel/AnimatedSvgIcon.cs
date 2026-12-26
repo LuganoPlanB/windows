@@ -18,13 +18,12 @@ namespace PlanBDesktop.Infrastructure.ObjectModel
     /// <summary>Plays discrete SVG vector frames from bundled, offline-converted assets.</summary>
     public sealed class AnimatedSvgIcon : FrameworkElement
     {
-        private const FrameworkPropertyMetadataOptions Redraw = FrameworkPropertyMetadataOptions.AffectsRender;
         private static readonly DependencyProperty FrameProperty = DependencyProperty.Register(
-            "Frame", typeof(Drawing), typeof(AnimatedSvgIcon), new FrameworkPropertyMetadata(null, Redraw));
+            "Frame", typeof(Drawing), typeof(AnimatedSvgIcon), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
         public static readonly DependencyProperty AssetProperty = DependencyProperty.Register(
             nameof(Asset), typeof(string), typeof(AnimatedSvgIcon), new PropertyMetadata(null, Rebuild));
         public static readonly DependencyProperty FallbackProperty = DependencyProperty.Register(
-            nameof(Fallback), typeof(ImageSource), typeof(AnimatedSvgIcon), new FrameworkPropertyMetadata(null, Redraw));
+            nameof(Fallback), typeof(ImageSource), typeof(AnimatedSvgIcon), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
         public static readonly DependencyProperty TintProperty = DependencyProperty.Register(
             nameof(Tint), typeof(SolidColorBrush), typeof(AnimatedSvgIcon), new PropertyMetadata(Brushes.White, Rebuild));
 
