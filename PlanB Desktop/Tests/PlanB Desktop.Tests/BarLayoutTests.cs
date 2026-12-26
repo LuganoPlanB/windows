@@ -209,7 +209,8 @@ namespace PlanBDesktop.Tests
             Assert.True(candidate.Success, candidate.Diagnostic?.ToString());
             var plan = BarLayoutPolicy.Plan(candidate.Bars, new[] { Primary[0], new BarScreen("display-b", false, 3840, 2160) });
             Assert.True(plan.Success, plan.Diagnostic?.ToString());
-            Assert.Equal(3, plan.Bars.Count);
+            Assert.Equal(4, plan.Bars.Count);
+            Assert.Contains(plan.Bars, bar => bar.Id == "taskbar" && bar.Monitor == "display-b");
         }
 
         [Fact]

@@ -25,7 +25,7 @@ namespace PlanBDesktop.Tests
             Assert.Equal(AppBarEdge.Bottom, snapshot.Bars.TaskbarEdge);
             Assert.Equal(TaskbarDisplayMode.Reserved, snapshot.Bars.TaskbarMode.Known);
             Assert.False(snapshot.Bars.MenuMultiMonitor);
-            Assert.False(snapshot.Bars.TaskbarMultiMonitor);
+            Assert.True(snapshot.Bars.TaskbarMultiMonitor);
             Assert.False(snapshot.Bars.FullWidth);
             Assert.Equal(250, snapshot.Bars.AutoHideDelayMs);
             Assert.Equal(TaskGroupingMode.Programs, snapshot.Tasks.Grouping.Known);
