@@ -41,6 +41,8 @@ namespace PlanBDesktop.MenuBarExtensions
         private bool _isLoaded;
         private NotifyIcon _notifyIcon;
         private Settings _settings;
+        private bool _isBattery;
+        private bool _wasCharging;
 
         public SystemTrayIcon()
         {
@@ -66,6 +68,9 @@ namespace PlanBDesktop.MenuBarExtensions
             _settings = Host?.Settings;
             if (_settings != null) _settings.PropertyChanged += Settings_PropertyChanged;
             _notifyIcon.NotificationBalloonShown += TrayIcon_NotificationBalloonShown;
+            _isBattery = _notifyIcon.GUID.ToString().Equals(NotificationArea.POWER_GUID, StringComparison.OrdinalIgnoreCase);
+            if (_isBattery) Microsoft.Win32.SystemEvents.PowerModeChanged += BatteryPowerChanged;
+            UpdateBatteryIcon();
 
             // If a notification was received before we started listening, it will be here. Show the first one that is not expired.
             NotificationBalloon firstUnexpiredNotification = _notifyIcon.MissedNotifications.FirstOrDefault(balloon => balloon.Received.AddMilliseconds(GetAdjustedBalloonTimeout(balloon)) > DateTime.Now);
@@ -81,6 +86,10 @@ namespace PlanBDesktop.MenuBarExtensions
 
         private void UserControl_Unloaded(object sender, RoutedEventArgs e)
         {
+            if (_isBattery) Microsoft.Win32.SystemEvents.PowerModeChanged -= BatteryPowerChanged;
+            _isBattery = _wasCharging = false;
+            BatteryIcon.Visibility = Visibility.Collapsed;
+            NotifyIconImage.Visibility = Visibility.Visible;
             _balloonTimer?.Stop();
             if (_balloonTimer != null) _balloonTimer.Tick -= BalloonTimer_Tick;
             _balloonTimer = null;
@@ -109,10 +118,35 @@ namespace PlanBDesktop.MenuBarExtensions
                 return;
             }
 
+            if (e.PropertyName == nameof(Settings.AnimateMenuIcons)) UpdateBatteryIcon();
             if (e.PropertyName == "Theme")
             {
                 applyEffects();
             }
+        }
+
+        private void BatteryPowerChanged(object sender, Microsoft.Win32.PowerModeChangedEventArgs e) =>
+            Dispatcher.BeginInvoke(new Action(UpdateBatteryIcon));
+
+        private void UpdateBatteryIcon()
+        {
+            bool show = _isBattery && _settings?.AnimateMenuIcons == true;
+            NotifyIconImage.Visibility = show ? Visibility.Collapsed : Visibility.Visible;
+            BatteryIcon.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+            if (!show)
+            {
+                _wasCharging = false;
+                return;
+            }
+
+            var power = System.Windows.Forms.SystemInformation.PowerStatus;
+            bool charging = power.BatteryChargeStatus != System.Windows.Forms.BatteryChargeStatus.Unknown &&
+                power.BatteryChargeStatus.HasFlag(System.Windows.Forms.BatteryChargeStatus.Charging);
+            BatteryIcon.Asset = charging ? "battery-charging" : "battery";
+            BatteryIcon.AnimateOnHover = charging;
+            BatteryIcon.ToolTip = power.BatteryLifePercent.ToString("P0");
+            if (charging && !_wasCharging) Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(BatteryIcon.Play));
+            _wasCharging = charging;
         }
 
         private void applyEffects()

@@ -54,7 +54,7 @@ namespace PlanBDesktop.MenuBar
             pendingNavigation?.Stop(); pendingNavigation = null;
             if (suspended)
             {
-                foreach (MenuItem root in ComposedMenu.Items.OfType<MenuItem>()) root.IsSubmenuOpen = false;
+                foreach (MenuItem root in LeadingMenu.Items.OfType<MenuItem>().Concat(ComposedMenu.Items.OfType<MenuItem>())) root.IsSubmenuOpen = false;
                 StopMenuBarExtensions(); closeShadow();
             }
             else { SetupMenuBarExtensions(); setupShadow(); }
@@ -92,7 +92,7 @@ namespace PlanBDesktop.MenuBar
                 PlanBMenu, ProgramsMenu, PlacesMenu, programsMenuControl,
                 _host?.Services.GetService(typeof(IConfigurableActionService)) as IConfigurableActionService,
                 _host?.Services.GetService(typeof(IConfigurableActionTargets)) as IConfigurableActionTargets,
-                _menuShell.Tasks.GroupedWindows as System.Collections.Specialized.INotifyCollectionChanged);
+                _menuShell.Tasks.GroupedWindows as System.Collections.Specialized.INotifyCollectionChanged, leadingMenu: LeadingMenu);
 
             _settings.PropertyChanged += Settings_PropertyChanged;
 

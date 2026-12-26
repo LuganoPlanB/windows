@@ -1,0 +1,44 @@
+<!-- SPDX-License-Identifier: MIT -->
+<!-- SPDX-FileCopyrightText: 2018-2026 useAnimations (https://useanimations.com) -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <defs>
+    <path id="p0" d="M23,13 C23,13 23,11 23,11 M15,6 C15,6 17,6 17,6 C18.1,6 19,6.89 19,8 C19,8 19,16 19,16 C19,17.1 18.1,18 17,18 C17,18 13.81,18 13.81,18 M5,18 C5,18 3,18 3,18 C1.89,18 1,17.1 1,16 C1,16 1,8 1,8 C1,6.89 1.89,6 3,6 C3,6 6.19,6 6.19,6" fill="none" stroke="currentColor" stroke-width="2" opacity="1" transform="matrix(1,0,0,1,4,4) matrix(1,0,0,1,0,0)"/>
+    <path id="p1" d="M11,6 C11,6 7,12 7,12 C7,12 13,12 13,12 C13,12 9,18 9,18" fill="none" stroke="currentColor" stroke-width="2" opacity="1" transform="matrix(1,0,0,1,4,4) matrix(1,0,0,1,0,0)"/>
+    <path id="p2" d="M11,6 C11,6 7,12 7,12 C7,12 13,12 13,12 C13,12 9,18 9,18" fill="none" stroke="currentColor" stroke-width="2" opacity="0.15" transform="matrix(0.91,0,0,0.91,4.89,5.07) matrix(1,0,0,1,0,0)"/>
+    <path id="p3" d="M11,6 C11,6 7,12 7,12 C7,12 13,12 13,12 C13,12 9,18 9,18" fill="none" stroke="currentColor" stroke-width="2" opacity="1" transform="matrix(0.87,0,0,0.87,5.3,5.56) matrix(1,0,0,1,0,0)"/>
+    <path id="p4" d="M11,6 C11,6 7,12 7,12 C7,12 13,12 13,12 C13,12 9,18 9,18" fill="none" stroke="currentColor" stroke-width="2" opacity="0.15" transform="matrix(1.01,0,0,1.01,3.9,3.88) matrix(1,0,0,1,0,0)"/>
+    <path id="p5" d="M23,13 C23,13 23,11 23,11 M15,6 C15,6 17,6 17,6 C18.1,6 19,6.89 19,8 C19,8 19,16 19,16 C19,17.1 18.1,18 17,18 C17,18 13.81,18 13.81,18 M5,18 C5,18 3,18 3,18 C1.89,18 1,17.1 1,16 C1,16 1,8 1,8 C1,6.89 1.89,6 3,6 C3,6 6.19,6 6.19,6" fill="none" stroke="currentColor" stroke-width="2" opacity="1" transform="matrix(0.98,0,0,0.98,4.25,4.25) matrix(1,0,0,1,0,0)"/>
+    <path id="p6" d="M11,6 C11,6 7,12 7,12 C7,12 13,12 13,12 C13,12 9,18 9,18" fill="none" stroke="currentColor" stroke-width="2" opacity="1" transform="matrix(1.11,0,0,1.11,2.89,2.66) matrix(1,0,0,1,0,0)"/>
+    <path id="p7" d="M23,13 C23,13 23,11 23,11 M15,6 C15,6 17,6 17,6 C18.1,6 19,6.89 19,8 C19,8 19,16 19,16 C19,17.1 18.1,18 17,18 C17,18 13.81,18 13.81,18 M5,18 C5,18 3,18 3,18 C1.89,18 1,17.1 1,16 C1,16 1,8 1,8 C1,6.89 1.89,6 3,6 C3,6 6.19,6 6.19,6" fill="none" stroke="currentColor" stroke-width="2" opacity="1" transform="matrix(0.97,0,0,0.97,4.36,4.36) matrix(1,0,0,1,0,0)"/>
+    <path id="p8" d="M11,6 C11,6 7,12 7,12 C7,12 13,12 13,12 C13,12 9,18 9,18" fill="none" stroke="currentColor" stroke-width="2" opacity="1" transform="matrix(1.16,0,0,1.16,2.44,2.13) matrix(1,0,0,1,0,0)"/>
+    <path id="p9" d="M23,13 C23,13 23,11 23,11 M15,6 C15,6 17,6 17,6 C18.1,6 19,6.89 19,8 C19,8 19,16 19,16 C19,17.1 18.1,18 17,18 C17,18 13.81,18 13.81,18 M5,18 C5,18 3,18 3,18 C1.89,18 1,17.1 1,16 C1,16 1,8 1,8 C1,6.89 1.89,6 3,6 C3,6 6.19,6 6.19,6" fill="none" stroke="currentColor" stroke-width="2" opacity="1" transform="matrix(0.99,0,0,0.99,4.1,4.1) matrix(1,0,0,1,0,0)"/>
+    <path id="p10" d="M11,6 C11,6 7,12 7,12 C7,12 13,12 13,12 C13,12 9,18 9,18" fill="none" stroke="currentColor" stroke-width="2" opacity="1" transform="matrix(1.11,0,0,1.11,2.89,2.67) matrix(1,0,0,1,0,0)"/>
+    <path id="p11" d="M23,13 C23,13 23,11 23,11 M15,6 C15,6 17,6 17,6 C18.1,6 19,6.89 19,8 C19,8 19,16 19,16 C19,17.1 18.1,18 17,18 C17,18 13.81,18 13.81,18 M5,18 C5,18 3,18 3,18 C1.89,18 1,17.1 1,16 C1,16 1,8 1,8 C1,6.89 1.89,6 3,6 C3,6 6.19,6 6.19,6" fill="none" stroke="currentColor" stroke-width="2" opacity="1" transform="matrix(1.01,0,0,1.01,3.9,3.9) matrix(1,0,0,1,0,0)"/>
+    <path id="p12" d="M11,6 C11,6 7,12 7,12 C7,12 13,12 13,12 C13,12 9,18 9,18" fill="none" stroke="currentColor" stroke-width="2" opacity="1" transform="matrix(1.01,0,0,1.01,3.94,3.93) matrix(1,0,0,1,0,0)"/>
+    <path id="p13" d="M23,13 C23,13 23,11 23,11 M15,6 C15,6 17,6 17,6 C18.1,6 19,6.89 19,8 C19,8 19,16 19,16 C19,17.1 18.1,18 17,18 C17,18 13.81,18 13.81,18 M5,18 C5,18 3,18 3,18 C1.89,18 1,17.1 1,16 C1,16 1,8 1,8 C1,6.89 1.89,6 3,6 C3,6 6.19,6 6.19,6" fill="none" stroke="currentColor" stroke-width="2" opacity="1" transform="matrix(1.02,0,0,1.02,3.77,3.77) matrix(1,0,0,1,0,0)"/>
+    <path id="p14" d="M11,6 C11,6 7,12 7,12 C7,12 13,12 13,12 C13,12 9,18 9,18" fill="none" stroke="currentColor" stroke-width="2" opacity="1" transform="matrix(0.96,0,0,0.96,4.39,4.47) matrix(1,0,0,1,0,0)"/>
+    <path id="p15" d="M23,13 C23,13 23,11 23,11 M15,6 C15,6 17,6 17,6 C18.1,6 19,6.89 19,8 C19,8 19,16 19,16 C19,17.1 18.1,18 17,18 C17,18 13.81,18 13.81,18 M5,18 C5,18 3,18 3,18 C1.89,18 1,17.1 1,16 C1,16 1,8 1,8 C1,6.89 1.89,6 3,6 C3,6 6.19,6 6.19,6" fill="none" stroke="currentColor" stroke-width="2" opacity="1" transform="matrix(1.02,0,0,1.02,3.76,3.76) matrix(1,0,0,1,0,0)"/>
+    <path id="p16" d="M11,6 C11,6 7,12 7,12 C7,12 13,12 13,12 C13,12 9,18 9,18" fill="none" stroke="currentColor" stroke-width="2" opacity="1" transform="matrix(0.97,0,0,0.97,4.3,4.36) matrix(1,0,0,1,0,0)"/>
+    <path id="p17" d="M23,13 C23,13 23,11 23,11 M15,6 C15,6 17,6 17,6 C18.1,6 19,6.89 19,8 C19,8 19,16 19,16 C19,17.1 18.1,18 17,18 C17,18 13.81,18 13.81,18 M5,18 C5,18 3,18 3,18 C1.89,18 1,17.1 1,16 C1,16 1,8 1,8 C1,6.89 1.89,6 3,6 C3,6 6.19,6 6.19,6" fill="none" stroke="currentColor" stroke-width="2" opacity="1" transform="matrix(1.01,0,0,1.01,3.84,3.84) matrix(1,0,0,1,0,0)"/>
+    <path id="p18" d="M11,6 C11,6 7,12 7,12 C7,12 13,12 13,12 C13,12 9,18 9,18" fill="none" stroke="currentColor" stroke-width="2" opacity="1" transform="matrix(0.99,0,0,0.99,4.09,4.11) matrix(1,0,0,1,0,0)"/>
+    <path id="p19" d="M23,13 C23,13 23,11 23,11 M15,6 C15,6 17,6 17,6 C18.1,6 19,6.89 19,8 C19,8 19,16 19,16 C19,17.1 18.1,18 17,18 C17,18 13.81,18 13.81,18 M5,18 C5,18 3,18 3,18 C1.89,18 1,17.1 1,16 C1,16 1,8 1,8 C1,6.89 1.89,6 3,6 C3,6 6.19,6 6.19,6" fill="none" stroke="currentColor" stroke-width="2" opacity="1" transform="matrix(1,0,0,1,3.96,3.96) matrix(1,0,0,1,0,0)"/>
+  </defs>
+  <g opacity="1"><use href="#p0"/><use href="#p1"/><set attributeName="opacity" to="0" begin="0.06667s" dur="1.13333s"/></g>
+  <g opacity="0"><use href="#p0"/><use href="#p2"/><set attributeName="opacity" to="1" begin="0.06667s" dur="0.06667s"/></g>
+  <g opacity="0"><use href="#p0"/><use href="#p3"/><set attributeName="opacity" to="1" begin="0.13333s" dur="0.06667s"/></g>
+  <g opacity="0"><use href="#p0"/><use href="#p4"/><set attributeName="opacity" to="1" begin="0.20000s" dur="0.06667s"/></g>
+  <g opacity="0"><use href="#p5"/><use href="#p6"/><set attributeName="opacity" to="1" begin="0.26667s" dur="0.06667s"/></g>
+  <g opacity="0"><use href="#p7"/><use href="#p8"/><set attributeName="opacity" to="1" begin="0.33333s" dur="0.06667s"/></g>
+  <g opacity="0"><use href="#p9"/><use href="#p10"/><set attributeName="opacity" to="1" begin="0.40000s" dur="0.06667s"/></g>
+  <g opacity="0"><use href="#p11"/><use href="#p12"/><set attributeName="opacity" to="1" begin="0.46667s" dur="0.06667s"/></g>
+  <g opacity="0"><use href="#p13"/><use href="#p14"/><set attributeName="opacity" to="1" begin="0.53333s" dur="0.06667s"/></g>
+  <g opacity="0"><use href="#p15"/><use href="#p16"/><set attributeName="opacity" to="1" begin="0.60000s" dur="0.06667s"/></g>
+  <g opacity="0"><use href="#p17"/><use href="#p18"/><set attributeName="opacity" to="1" begin="0.66667s" dur="0.06667s"/></g>
+  <g opacity="0"><use href="#p19"/><use href="#p1"/><set attributeName="opacity" to="1" begin="0.73333s" dur="0.06667s"/></g>
+  <g opacity="0"><use href="#p0"/><use href="#p1"/><set attributeName="opacity" to="1" begin="0.80000s" dur="0.06667s"/></g>
+  <g opacity="0"><use href="#p0"/><use href="#p1"/><set attributeName="opacity" to="1" begin="0.86667s" dur="0.06667s"/></g>
+  <g opacity="0"><use href="#p0"/><use href="#p1"/><set attributeName="opacity" to="1" begin="0.93333s" dur="0.06667s"/></g>
+  <g opacity="0"><use href="#p0"/><use href="#p1"/><set attributeName="opacity" to="1" begin="1.00000s" dur="0.06667s"/></g>
+  <g opacity="0"><use href="#p0"/><use href="#p1"/><set attributeName="opacity" to="1" begin="1.06667s" dur="0.06667s"/></g>
+  <g opacity="0"><use href="#p0"/><use href="#p1"/><set attributeName="opacity" to="1" begin="1.13333s" dur="0.06667s"/></g>
+</svg>

@@ -93,14 +93,7 @@
                      x:Key="SysTrayExpanderColor" />
     <SolidColorBrush Color="#AF707070"
                      x:Key="MenuBarBorder" />
-    <RadialGradientBrush x:Key="MenuHeaderHoverBackground"
-                         Center="0.5,1"
-                         GradientOrigin="0.5,1">
-        <GradientStop Color="#33FFFFFF"
-                      Offset="0.0" />
-        <GradientStop Color="#00FFFFFF"
-                      Offset="1.0" />
-    </RadialGradientBrush>
+    <SolidColorBrush x:Key="MenuHeaderHoverBackground" Color="#12FFFFFF" />
     <DropShadowEffect x:Key="MenuShadow"
                       Color="Black"
                       ShadowDepth="4"

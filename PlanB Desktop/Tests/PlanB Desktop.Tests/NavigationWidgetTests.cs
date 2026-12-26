@@ -76,6 +76,31 @@ namespace PlanBDesktop.Tests
         });
 
         [Fact]
+        public Task PlanBRootStaysInTheLeadingMenuWhenNavigationReorders() => MenuSourcesTests.OnSta(() =>
+        {
+            var menu = new Menu();
+            var leading = new Menu();
+            using var host = new NavigationWidgetHost(menu, null, "primary", leadingMenu: leading);
+            var main = new MenuItem { Header = "Plan B" };
+            var programs = new MenuItem { Header = "Programs" };
+            var places = new MenuItem { Header = "Places" };
+            var entries = new[] { ("main", "plan-b", (object)main, (Action)null),
+                ("programs", "programs", (object)programs, (Action)null),
+                ("places", "places", (object)places, (Action)null) };
+
+            host.Reconcile(entries);
+            Assert.Same(main, Assert.Single(leading.Items.Cast<object>()));
+            Assert.Equal(new object[] { programs, places }, menu.Items.Cast<object>());
+            host.Reconcile(entries.Reverse().ToArray());
+            Assert.Same(main, Assert.Single(leading.Items.Cast<object>()));
+            Assert.Equal(new object[] { places, programs }, menu.Items.Cast<object>());
+            host.Reconcile(entries.Skip(1).ToArray());
+            Assert.Empty(leading.Items);
+            Assert.Equal(new object[] { programs, places }, menu.Items.Cast<object>());
+            return Task.CompletedTask;
+        });
+
+        [Fact]
         public Task OccupiedParentIsRejectedBeforeRetiringExistingRoots() => MenuSourcesTests.OnSta(() =>
         {
             var menu = new Menu(); var other = new Menu(); using var host = new NavigationWidgetHost(menu, null, "primary");

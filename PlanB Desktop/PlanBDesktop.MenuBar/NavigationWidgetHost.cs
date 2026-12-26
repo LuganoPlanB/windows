@@ -18,6 +18,7 @@ namespace PlanBDesktop.MenuBar
         private WidgetHostService widgets;
         private IReadOnlyList<(string Token, string Id, object View, Action Release)> current = Array.Empty<(string, string, object, Action)>();
         private readonly ItemsControl items;
+        private readonly Menu leadingMenu;
         private readonly Panel panel;
         private readonly HorizontalRegionHost surface;
         private readonly Dictionary<object, string> mounted = new(ReferenceEqualityComparer.Instance);
@@ -27,9 +28,10 @@ namespace PlanBDesktop.MenuBar
         public string BarId { get; } = Guid.NewGuid().ToString("N");
         public string MonitorId { get; }
         public WidgetLocation Location => WidgetLocation.MenuBar;
-        internal NavigationWidgetHost(ItemsControl items, Panel panel, string monitor, HorizontalRegionHost surface = null)
+        internal NavigationWidgetHost(ItemsControl items, Panel panel, string monitor, HorizontalRegionHost surface = null, Menu leadingMenu = null)
         {
             this.items = items; this.panel = panel; MonitorId = monitor; this.surface = surface;
+            this.leadingMenu = leadingMenu;
             widgets = CreateService();
         }
         private WidgetHostService CreateService() => new(Ids.Select(id => new WidgetRegistration(
@@ -48,11 +50,19 @@ namespace PlanBDesktop.MenuBar
                     new Dictionary<string, object> { ["view"] = view.Token })).ToArray());
                 if (failures.Count != 0) throw new AggregateException(failures.Select(failure => failure.Error));
                 if (items != null && surface == null)
-                    for (int i = 0; i < views.Count; i++)
+                {
+                    int index = 0;
+                    foreach (var view in views)
                     {
-                        if (ReferenceEquals(items.Items[i], views[i].View)) continue;
-                        items.Items.Remove(views[i].View); items.Items.Insert(i, views[i].View);
+                        if (leadingMenu != null && view.Id == "plan-b") continue;
+                        if (!ReferenceEquals(items.Items[index], view.View))
+                        {
+                            items.Items.Remove(view.View);
+                            items.Items.Insert(index, view.View);
+                        }
+                        index++;
                     }
+                }
                 current = views.ToArray();
             }
             catch
@@ -83,13 +93,18 @@ namespace PlanBDesktop.MenuBar
                 string token = pending.First(pair => ReferenceEquals(pair.Value.View, view)).Key;
                 mounted[view] = token; surface.Attach(token, widgetIds[token], (FrameworkElement)view);
             }
-            else if (items != null) items.Items.Add(view); else panel.Children.Add((UIElement)view);
+            else if (leadingMenu != null && pending.Any(entry => ReferenceEquals(entry.Value.View, view) && widgetIds[entry.Key] == "plan-b"))
+                leadingMenu.Items.Add(view);
+            else if (items != null) items.Items.Add(view);
+            else panel.Children.Add((UIElement)view);
         }
         public void Detach(object view)
         {
             if (view is MenuItem root) root.IsSubmenuOpen = false;
             if (surface != null && mounted.Remove(view, out var token)) surface.Detach(token);
-            else if (items != null) items.Items.Remove(view); else panel.Children.Remove((UIElement)view);
+            else if (leadingMenu?.Items.Contains(view) == true) leadingMenu.Items.Remove(view);
+            else if (items != null) items.Items.Remove(view);
+            else panel.Children.Remove((UIElement)view);
         }
         public void Dispose()
         {

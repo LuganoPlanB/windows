@@ -175,6 +175,13 @@ namespace PlanBDesktop.Common
             set => Set(ref _desktopFont, value);
         }
 
+        private bool _animateMenuIcons = true;
+        public bool AnimateMenuIcons
+        {
+            get => _animateMenuIcons;
+            set => Set(ref _animateMenuIcons, value);
+        }
+
         private BarColorPreference _menuBarColors;
         public BarColorPreference MenuBarColors
         {

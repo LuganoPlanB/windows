@@ -7,6 +7,7 @@
 <objectModel:PlanBAppBarWindow
         xmlns:objectModel="clr-namespace:PlanBDesktop.Infrastructure.ObjectModel;assembly=PlanBDesktop.Infrastructure"
         xmlns="http://schemas.microsoft.com/netfx/2007/xaml/presentation"
+        xmlns:icons="clr-namespace:PlanBDesktop.Infrastructure.ObjectModel;assembly=PlanBDesktop.Infrastructure"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:l10n="clr-namespace:PlanBDesktop.Common.Localization;assembly=PlanBDesktop.Common"
         xmlns:control="clr-namespace:PlanBDesktop.MenuBar"
@@ -34,32 +35,35 @@
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
-            <Border Grid.Column="0" VerticalAlignment="Top"
-                    Height="{DynamicResource AppearanceMenuHeaderHeight}"
-                    Margin="12,-2,4,0" Padding="0,1,0,0">
-                <TextBlock x:Name="ActiveApplication"
-                           VerticalAlignment="Center"
-                           TextTrimming="CharacterEllipsis"
-                           FontFamily="{DynamicResource MenuBarFontFamily}"
-                           FontWeight="{DynamicResource MenuBarFontWeight}"
-                           FontStyle="{DynamicResource MenuBarFontStyle}"
-                           FontSize="{DynamicResource LargeFontSize}"
-                           Foreground="{DynamicResource MenuHeaderForeground}"
-                           ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
-            </Border>
-            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top"
-                        x:Name="PlanBMenuBar">
-                <Menu x:Name="ComposedMenu" Style="{StaticResource PlanBMenuBarMainContainerStyle}">
-                    <MenuItem Style="{StaticResource PlanBMenuItemPlanBMenuStyle}"
-                              Name="PlanBMenu">
+            <DockPanel Grid.Column="0" VerticalAlignment="Top">
+                <Menu x:Name="LeadingMenu" DockPanel.Dock="Left" VerticalAlignment="Top"
+                      Style="{StaticResource PlanBMenuBarMainContainerStyle}">
+                    <MenuItem x:Name="PlanBMenu" Style="{StaticResource PlanBMenuItemPlanBMenuStyle}">
                         <MenuItem.Header>
-                            <Image Name="MenuIcon"
-                                   Source="{DynamicResource MenuIcon}"
-                                   Width="38"
-                                   Height="22" />
+                            <icons:AnimatedSvgIcon x:Name="MenuIcon" Asset="bold"
+                                                   Fallback="{DynamicResource MenuIcon}" Tint="{DynamicResource MenuHeaderForeground}"
+                                                   Width="38" Height="22" />
                         </MenuItem.Header>
                         <MenuItem />
                     </MenuItem>
+                </Menu>
+                <Border VerticalAlignment="Top"
+                        Height="{DynamicResource AppearanceMenuHeaderHeight}"
+                        Margin="4,-2,4,0" Padding="0,1,0,0">
+                    <TextBlock x:Name="ActiveApplication"
+                               VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis"
+                               FontFamily="{DynamicResource MenuBarFontFamily}"
+                               FontWeight="{DynamicResource MenuBarFontWeight}"
+                               FontStyle="{DynamicResource MenuBarFontStyle}"
+                               FontSize="{DynamicResource LargeFontSize}"
+                               Foreground="{DynamicResource MenuHeaderForeground}"
+                               ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" />
+                </Border>
+            </DockPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top"
+                        x:Name="PlanBMenuBar">
+                <Menu x:Name="ComposedMenu" Style="{StaticResource PlanBMenuBarMainContainerStyle}">
                     <MenuItem Header="{Binding Path=(l10n:DisplayString.sProgramsMenu)}"
                               Name="ProgramsMenu"
                               AllowDrop="True"

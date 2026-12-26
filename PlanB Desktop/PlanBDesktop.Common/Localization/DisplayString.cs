@@ -491,6 +491,7 @@ namespace PlanBDesktop.Common.Localization
 
         public static string sSettings_Appearance => getString();
         public static string sSettings_Appearance_Dock => getString();
+        public static string sSettings_Appearance_AnimateMenuIcons => getString();
         public static string sSettings_Appearance_ApplyFont => getString();
         public static string sSettings_Appearance_DiscardFont => getString();
         public static string sSettings_Appearance_TextColor => getString();

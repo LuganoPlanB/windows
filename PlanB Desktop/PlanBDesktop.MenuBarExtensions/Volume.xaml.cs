@@ -24,22 +24,12 @@ namespace PlanBDesktop.MenuBarExtensions
 
         private void VolumeIcon_Tick()
         {
-            if (VolumeHelper.IsVolumeMuted())
-            {
-                imgOpenVolume.Source = FindResource("VolumeMuteIcon") as ImageSource;
-            }
-            else if (VolumeHelper.GetMasterVolume() <= 0)
-            {
-                imgOpenVolume.Source = FindResource("VolumeOffIcon") as ImageSource;
-            }
-            else if (VolumeHelper.GetMasterVolume() < 0.5)
-            {
-                imgOpenVolume.Source = FindResource("VolumeLowIcon") as ImageSource;
-            }
-            else
-            {
-                imgOpenVolume.Source = FindResource("VolumeIcon") as ImageSource;
-            }
+            bool muted = VolumeHelper.IsVolumeMuted();
+            double level = VolumeHelper.GetMasterVolume();
+            string resource = muted ? "VolumeMuteIcon" : level <= 0 ? "VolumeOffIcon" :
+                level < 0.5 ? "VolumeLowIcon" : "VolumeIcon";
+            imgOpenVolume.Fallback = FindResource(resource) as ImageSource;
+            imgOpenVolume.Asset = muted || level <= 0 ? null : "speaker";
         }
 
         private void miOpenVolume_Click(object sender, RoutedEventArgs e)

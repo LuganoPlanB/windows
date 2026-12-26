@@ -5,6 +5,7 @@
 
 <UserControl x:Class="PlanBDesktop.MenuBarExtensions.Search"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:icons="clr-namespace:PlanBDesktop.Infrastructure.ObjectModel;assembly=PlanBDesktop.Infrastructure"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:controls="clr-namespace:PlanBDesktop.MenuBarExtensions"
              xmlns:l10n="clr-namespace:PlanBDesktop.Common.Localization;assembly=PlanBDesktop.Common">
@@ -14,10 +15,9 @@
                   ItemContainerStyle="{StaticResource PlanBMenuItemContainerStyle}"
                   SubmenuOpened="FocusSearchBox">
             <MenuItem.Header>
-                <Image Name="PlanBSearchMenuIcon"
-                       Source="{DynamicResource SearchIcon}"
-                       Width="38"
-                       Height="22" />
+                <icons:AnimatedSvgIcon x:Name="PlanBSearchMenuIcon" Asset="search-to-x"
+                                       Fallback="{DynamicResource SearchIcon}" Tint="{DynamicResource MenuHeaderForeground}"
+                                       Width="38" Height="22" />
             </MenuItem.Header>
             <DockPanel>
                 <StackPanel Orientation="Horizontal"

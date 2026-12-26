@@ -96,3 +96,17 @@ and configured presentation hosts share `AppearanceMenuHeight`. Both retain
 the shipped 22/23 defaults without a metric override or system text scaling.
 When metrics are active, sizing includes the larger caption font and template
 insets. The task-list template supplies a painted keyboard focus cue.
+
+## Animated menu icons
+
+**Settings → Appearance → Animate menu bar icons** switches between the
+animated icons and the original bitmap or Windows tray icons. The animation
+uses the current `MenuHeaderForeground` color and respects Windows'
+animation preference.
+
+The bundled UseAnimations assets are MIT-licensed. Their Lottie timelines
+were sampled into discrete SVG frames. The WPF player reads embedded assets
+with a 32 × 32 view box, path definitions, and frame groups that use SVG
+`set` timing. It draws those frames without a browser or a Lottie runtime.
+New assets must use this subset. The Plan B menu uses the Bold icon and
+falls back to the original logo when animated icons are switched off.

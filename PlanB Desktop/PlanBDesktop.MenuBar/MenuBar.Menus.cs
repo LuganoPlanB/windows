@@ -44,23 +44,23 @@ namespace PlanBDesktop.MenuBar
         internal NavigationMenus(NavigationContext context, IPlanBApplication application, Menu menu,
             MenuItem main, MenuItem programs, MenuItem places, ProgramsMenu control,
             IConfigurableActionService actions, IConfigurableActionTargets targets,
-            System.Collections.Specialized.INotifyCollectionChanged running, PlanBDesktop.Infrastructure.ObjectModel.HorizontalRegionHost surface = null)
+            System.Collections.Specialized.INotifyCollectionChanged running, PlanBDesktop.Infrastructure.ObjectModel.HorizontalRegionHost surface = null, Menu leadingMenu = null)
         {
             this.context = context; _planBApplication = application; ComposedMenu = menu;
             PlanBMenu = main; ProgramsMenu = programs; PlacesMenu = places; programsMenuControl = control;
             Dispatcher = menu.Dispatcher;
             _menuActions = actions ?? new EmptyActions(); _menuTargets = targets ?? new EmptyTargets();
-            InitializeMenuComposition(running, surface);
+            InitializeMenuComposition(running, surface, leadingMenu);
         }
 
-        private void InitializeMenuComposition(System.Collections.Specialized.INotifyCollectionChanged running, PlanBDesktop.Infrastructure.ObjectModel.HorizontalRegionHost surface)
+        private void InitializeMenuComposition(System.Collections.Specialized.INotifyCollectionChanged running, PlanBDesktop.Infrastructure.ObjectModel.HorizontalRegionHost surface, Menu leadingMenu)
         {
             _menuRenderer = new MenuRenderer(ComposedMenu, _commandService, _menuActions,
                 document => new MenuSources(_appGrabber, _menuActions, _menuTargets, document.Sources, Dispatcher, _commandService,
                     document.Menus.Any(menu => menu.Source == "running") ? running : null),
                 CreateLegacyRoot,
                 () => _planBApplication.PlanBMenu.Select(extension => (extension.Header, new RoutedEventHandler(extension.MenuItem_Click))).ToArray(),
-                ReleaseLegacyRoot, context.MonitorId, surface);
+                ReleaseLegacyRoot, context.MonitorId, surface, leadingMenu);
             try
             {
                 MenuGenerationChanged(null, EventArgs.Empty);
