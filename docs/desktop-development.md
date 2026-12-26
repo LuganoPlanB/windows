@@ -39,7 +39,7 @@ Paths below start in `PlanB Desktop/`.
 | Main menu commands and groups | `PlanBDesktop.MenuBar/MainMenuLayout.cs` | Entries are registered command IDs. Empty entries separate groups. Extension items follow Windows Settings. |
 | Main menu and Places controls | `PlanBDesktop.MenuBar/MenuBar.Menus.cs` | The first open creates controls. Availability changes can hide items after that. Detach handlers when the window closes. |
 | Programs, stacks and extras | `PlanBDesktop.MenuBar/MenuBar.xaml`, `ProgramsMenu.xaml.cs`, `StacksContainer.xaml` | App Grabber owns saved groups and Quick Launch. Stacks fill the remaining width. Extras start and stop per window. |
-| Which windows appear on which screen | `PlanBDesktop.Taskbar/TaskbarFilter.cs` | The primary bar picks up windows whose monitor disappeared. The popup task list has a separate, unfiltered source. |
+| Which windows appear on which screen | `PlanBDesktop.Taskbar/TaskbarFilter.cs` | The primary bar picks up windows whose monitor disappeared. The popup task list uses its own view with the same monitor filter. It includes windows hidden from the dock by application rules. |
 | Grouping, button widths and styles | `PlanBDesktop.Taskbar/TaskbarLayout.cs` and `Taskbar.xaml` | Style 0 uses Programs categories. Style 2 uses one button per group. An exact fit uses the condensed appearance. |
 | Clicks, previews and drag targets | `PlanBDesktop.Taskbar/TaskButton.xaml.cs` and `QuickLaunchButton.xaml.cs` | Running windows and pinned shortcuts handle input separately. |
 | Edge, auto-hide or reserved space | `PlanBDesktop.Common/BarPlacement.cs` and `Settings.cs` | Saved mode numbers are part of existing profiles. Changing a setting can change another one before listeners run. |

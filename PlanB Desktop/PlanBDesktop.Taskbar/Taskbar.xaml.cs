@@ -35,7 +35,7 @@ namespace PlanBDesktop.Taskbar
         private readonly Settings _settings;
         internal Settings TaskbarSettings => _settings;
         internal TaskDisplayNames TaskNames { get; }
-        private ICollectionView _taskbarItems;
+        private ICollectionView _taskbarItems, _taskPopupItems;
         internal TaskWidgetContext WidgetContext { get; private set; }
         private readonly TaskWidgetRuntime _widgets;
         private readonly bool _ownsWidgets;
@@ -147,12 +147,15 @@ namespace PlanBDesktop.Taskbar
             if (TaskNames != null) TaskNames.RulePresentationChanged += RulesChanged;
 
             TasksList.ItemsSource = _taskbarItems;
-            TasksList2.ItemsSource = _shellManager.Tasks.GroupedWindows;
+            _taskPopupItems = _shellManager.Tasks.CreateGroupedWindowsCollection();
+            _taskPopupItems.Filter = PopupFilter;
+            TasksList2.ItemsSource = _taskPopupItems;
             WidgetContext = new TaskWidgetContext(_settings, _appGrabber, TaskNames, TasksList.Categories, this, Screen.DeviceName,
-                _taskbarItems, _shellManager.Tasks.GroupedWindows, _widgets.Geometry,
+                _taskbarItems, _taskPopupItems, _widgets.Geometry,
                 () => new Rect(Left, Top, ActualWidth, ActualHeight), () => ButtonWidth,
                 () => TaskbarFilter.ReportsButtonBounds(Screen.Primary, _settings.TaskbarMultiMonMode),
-                takeFocus, setTaskButtonSize, SetTaskListOffset, open => IsPopupOpen = open, id => _commandService.InvokeCommand(id));
+                takeFocus, setTaskButtonSize, SetTaskListOffset, open => IsPopupOpen = open, id => _commandService.InvokeCommand(id),
+                (app, verb) => _widgets.LaunchPinned(_appGrabber, _shellManager.Tasks, this, app, verb));
             TaskWidgets.Mount(_widgets, WidgetContext);
             if (_taskbarItems != null) _taskbarItems.CollectionChanged += GroupedWindows_Changed;
 
@@ -175,6 +178,14 @@ namespace PlanBDesktop.Taskbar
             if (!window.ShowInTaskbar) return false;
             if (TaskNames?.ResolveRules(window).Taskbar.Value == false) return false;
 
+            return IsOnDockScreen(window);
+        }
+
+        private bool PopupFilter(object item) =>
+            item is not ApplicationWindow window || window.ShowInTaskbar && IsOnDockScreen(window);
+
+        private bool IsOnDockScreen(ApplicationWindow window)
+        {
             // Reading HMonitor may call Windows. Skip it for mirrored taskbars.
             if (TaskbarFilter.ShowsAll(_settings.EnableTaskbarMultiMon, _settings.TaskbarMultiMonMode, Screen.Primary))
                 return true;
@@ -261,6 +272,7 @@ namespace PlanBDesktop.Taskbar
             {
                 if (TaskNames != null) TaskNames.RulePresentationChanged -= RulesChanged;
                 _taskbarItems.Filter = null;
+                _taskPopupItems.Filter = null;
                 _taskbarItems.CollectionChanged -= GroupedWindows_Changed;
                 _windowManager.ScreensChanged -= WindowManager_ScreensChanged;
                 _settings.PropertyChanged -= Settings_PropertyChanged;
@@ -331,6 +343,7 @@ namespace PlanBDesktop.Taskbar
                 case nameof(Settings.EnableTaskbarMultiMon):
                 case nameof(Settings.TaskbarMultiMonMode):
                     _taskbarItems?.Refresh();
+                    _taskPopupItems?.Refresh();
                     break;
                 case nameof(Settings.AutoHideShowDelayMs):
                     AutoHideShowDelayMs = _settings.AutoHideShowDelayMs;
@@ -346,6 +359,7 @@ namespace PlanBDesktop.Taskbar
             if (!e.DisplaysChanged || !TaskbarFilter.TracksDisplays(_settings.EnableTaskbarMultiMon, _settings.TaskbarMultiMonMode)) return;
             // Re-filter taskbar items to pick up cases where a task's screen no longer exists
             _taskbarItems?.Refresh();
+            _taskPopupItems?.Refresh();
         }
         #endregion
 

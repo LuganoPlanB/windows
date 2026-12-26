@@ -35,6 +35,7 @@ namespace PlanBDesktop.Taskbar
         private readonly Action focus, resize, anchor;
         private readonly Action<bool> popupState;
         private readonly Action<string> command;
+        private readonly Action<ApplicationInfo, string> launchPinned;
         public bool IsActive { get; private set; } = true;
         public event EventHandler Revoked;
         public event EventHandler LayoutInvalidated;
@@ -42,7 +43,8 @@ namespace PlanBDesktop.Taskbar
         public TaskWidgetContext(Settings settings, IAppGrabber catalog, TaskDisplayNames names, TaskCategoryNames categories,
             Window owner, string monitorId, IEnumerable running, IEnumerable popup, TaskGeometryOwners geometry,
             Func<Rect> bounds, Func<double> buttonWidth, Func<bool> reportsBounds, Action focus, Action resize,
-            Action anchor, Action<bool> popupState, Action<string> command)
+            Action anchor, Action<bool> popupState, Action<string> command,
+            Action<ApplicationInfo, string> launchPinned = null)
         {
             Settings = settings ?? throw new ArgumentNullException(nameof(settings)); Catalog = catalog ?? throw new ArgumentNullException(nameof(catalog));
             Owner = owner ?? throw new ArgumentNullException(nameof(owner));
@@ -54,6 +56,7 @@ namespace PlanBDesktop.Taskbar
             this.focus = focus ?? throw new ArgumentNullException(nameof(focus)); this.resize = resize ?? throw new ArgumentNullException(nameof(resize));
             this.anchor = anchor ?? throw new ArgumentNullException(nameof(anchor)); this.popupState = popupState ?? throw new ArgumentNullException(nameof(popupState));
             this.command = command ?? throw new ArgumentNullException(nameof(command));
+            this.launchPinned = launchPinned ?? ((item, verb) => Launch(Catalog, item, verb));
         }
         public bool ReportsBounds => IsActive && reportsBounds();
         public void Focus() { if (IsActive) focus(); }
@@ -61,6 +64,18 @@ namespace PlanBDesktop.Taskbar
         public void AnchorPopup() { if (IsActive) anchor(); }
         public void SetPopup(bool open) { if (IsActive) popupState(open); }
         public void Invoke(string id) { if (IsActive) command(id); }
+        internal void LaunchPinned(ApplicationInfo item, string verb)
+        {
+            if (IsActive) launchPinned(item, verb);
+        }
+
+        internal static void Launch(IAppGrabber catalog, ApplicationInfo item, string verb)
+        {
+            if (verb == "runas") catalog?.LaunchProgramAdmin(item);
+            else if (!string.IsNullOrEmpty(verb)) catalog?.LaunchProgramVerb(item, verb);
+            else catalog?.LaunchProgram(item);
+        }
+
         public void Revoke()
         {
             if (!IsActive) return; IsActive = false;

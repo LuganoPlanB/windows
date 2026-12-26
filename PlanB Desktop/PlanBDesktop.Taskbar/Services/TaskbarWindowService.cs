@@ -37,6 +37,7 @@ namespace PlanBDesktop.Taskbar.Services
         internal TaskDisplayNames PresentationNames => nameLifetime.Current;
         internal IDisposable HoldLayoutResources() => nameLifetime.Hold();
         private DispatcherTimer _identityTimer;
+        private TaskWindowMonitorTracking _monitorTracking;
         private readonly TaskCategoryNames _categories = new TaskCategoryNames(Array.Empty<string>());
         private readonly HashSet<Category> _observedCategories = new HashSet<Category>(ReferenceEqualityComparer.Instance);
         private readonly IDisposable ruleBinding;
@@ -169,6 +170,8 @@ namespace PlanBDesktop.Taskbar.Services
 
         private void StopNames()
         {
+            _monitorTracking?.Dispose();
+            _monitorTracking = null;
             if (_identityTimer != null)
             {
                 _identityTimer.Stop();
@@ -202,6 +205,9 @@ namespace PlanBDesktop.Taskbar.Services
                 _names = next; _identityTimer = timer;
                 next.RulePresentationChanged += RefreshRuleGroups;
                 RefreshRuleGroups(null, EventArgs.Empty);
+                if (initializeTaskInventory)
+                    _monitorTracking = new TaskWindowMonitorTracking(_shellManager.Tasks.GroupedWindows.SourceCollection,
+                        Dispatcher.CurrentDispatcher, () => _windowManager.ScreenState.Count > 1);
                 return next;
             }
             catch
