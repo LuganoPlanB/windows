@@ -88,6 +88,21 @@ namespace PlanBDesktop.Tests
             bool recovery, bool hidden) =>
             Assert.Equal(hidden, BarPlacement.ShouldHideExplorerTaskbar(replacementEnabled, recovery));
 
+        [Fact]
+        public void ExistingDockPreferencesAdoptPerMonitorDefaultsOnce()
+        {
+            var settings = new Settings { EnableTaskbarMultiMon = false, TaskbarMultiMonMode = 0 };
+            settings.ApplyTaskbarMonitorDefaults();
+            Assert.True(settings.EnableTaskbarMultiMon);
+            Assert.Equal(1, settings.TaskbarMultiMonMode);
+
+            settings.EnableTaskbarMultiMon = false;
+            settings.TaskbarMultiMonMode = 2;
+            settings.ApplyTaskbarMonitorDefaults();
+            Assert.False(settings.EnableTaskbarMultiMon);
+            Assert.Equal(2, settings.TaskbarMultiMonMode);
+        }
+
         [Theory]
         [InlineData(false, 1, true, true)]
         [InlineData(true, 0, false, true)]

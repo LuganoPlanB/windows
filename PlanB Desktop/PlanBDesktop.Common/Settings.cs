@@ -296,11 +296,26 @@ namespace PlanBDesktop.Common
             set => Set(ref _taskbarButtonHeight, value);
         }
 
-        private bool _enableTaskbarMultiMon;
+        private bool _enableTaskbarMultiMon = true;
         public bool EnableTaskbarMultiMon
         {
             get => _enableTaskbarMultiMon;
             set => Set(ref _enableTaskbarMultiMon, value);
+        }
+
+        private bool _taskbarMonitorDefaultsApplied;
+        public bool TaskbarMonitorDefaultsApplied
+        {
+            get => _taskbarMonitorDefaultsApplied;
+            set => Set(ref _taskbarMonitorDefaultsApplied, value);
+        }
+
+        public void ApplyTaskbarMonitorDefaults()
+        {
+            if (TaskbarMonitorDefaultsApplied) return;
+            EnableTaskbarMultiMon = true;
+            TaskbarMultiMonMode = 1;
+            TaskbarMonitorDefaultsApplied = true;
         }
 
         private bool _fullWidthTaskBar;

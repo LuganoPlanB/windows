@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026-2027 Denis Roio, Plan B foundation
+using ManagedShell.WindowsTasks;
+using PlanBDesktop.AppGrabber;
 using PlanBDesktop.Application.Interfaces;
+using PlanBDesktop.Infrastructure.ObjectModel;
+using PlanBDesktop.Taskbar.SupportingClasses;
 using PlanBDesktop.Application.Structs;
 using System;
 using System.Collections.Generic;
@@ -14,6 +18,9 @@ namespace PlanBDesktop.Taskbar
     {
         internal static readonly string[] Ids = { "quicklaunch", "task-list", "windows" };
         public TaskGeometryOwners Geometry { get; } = new();
+        private readonly DockAppLaunch appLaunch = new();
+        internal void LaunchPinned(IAppGrabber catalog, Tasks tasks, PlanBAppBarWindow owner, ApplicationInfo app, string verb) =>
+            appLaunch.Launch(catalog, tasks, owner, app, verb);
         private readonly WidgetHostService widgets = new(Ids.Select(id => new WidgetRegistration(
             new WidgetDescriptor(id, new[] { WidgetLocation.Taskbar }, WidgetMultiplicity.PerMonitor,
                 requiredServices: new[] { typeof(ITaskWidgetPresentation) }), context => ((ITaskWidgetPresentation)context.Host).CreateWidget(id))));
@@ -21,6 +28,10 @@ namespace PlanBDesktop.Taskbar
             widgets.ReconcileWidgets(host, placements ?? Ids.Select(id => new WidgetPlacement(id, id)).ToArray());
         internal void Remove(string barId) => widgets.Unmount(barId);
         internal IReadOnlyList<object> Views(string barId) => widgets.Views(barId);
-        public void Dispose() => widgets.Dispose();
+        public void Dispose()
+        {
+            appLaunch.Dispose();
+            widgets.Dispose();
+        }
     }
 }

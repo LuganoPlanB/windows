@@ -14,6 +14,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="PlanBDesktop.Tests" />
+    <InternalsVisibleTo Include="PlanBDesktop.Taskbar" />
     <ProjectReference Include="..\PlanBDesktop.Application\PlanBDesktop.Application.csproj" />
     <ProjectReference Include="..\PlanBDesktop.Common\PlanBDesktop.Common.csproj" />
     <ProjectReference Include="..\PlanBDesktop.Infrastructure\PlanBDesktop.Infrastructure.csproj" />

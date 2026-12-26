@@ -97,7 +97,7 @@ namespace PlanBDesktop.Taskbar
             _input = new TaskInputSession(() => DataContext is ApplicationInfo app && Catalog?.QuickLaunch.Any(item => ReferenceEquals(item, app)) == true
                 ? new[] { new TaskInputTarget(app, 0, true, Route: app.Path + "\0" + app.Target) } : Array.Empty<TaskInputTarget>(),
                 () => _attached && IsLoaded && IsEnabled,
-                (action, target) => { if (InputActionOverride != null) InputActionOverride(action, target); else Catalog?.LaunchProgram((ApplicationInfo)target); }, _ => { });
+                (action, target) => { if (InputActionOverride != null) InputActionOverride(action, target); else LaunchPinned((ApplicationInfo)target); }, _ => { });
             btn.CaptureInputInvocation = () =>
             {
                 var session = _input; var ticket = session?.Capture();
@@ -178,12 +178,18 @@ namespace PlanBDesktop.Taskbar
 
         private void programsMenu_OpenAsAdmin(object sender, RoutedEventArgs e)
         {
-            if (TryMenuTarget(out var app) && app.AllowRunAsAdmin) Catalog.LaunchProgramAdmin(app);
+            if (TryMenuTarget(out var app) && app.AllowRunAsAdmin) LaunchPinned(app, "runas");
         }
 
         private void programsMenu_OpenRunAs(object sender, RoutedEventArgs e)
         {
-            if (TryMenuTarget(out var app) && !app.IsStoreApp) Catalog.LaunchProgramVerb(app, "runasuser");
+            if (TryMenuTarget(out var app) && !app.IsStoreApp) LaunchPinned(app, "runasuser");
+        }
+
+        private void LaunchPinned(ApplicationInfo item, string verb = null)
+        {
+            if (Context is { } context) context.LaunchPinned(item, verb);
+            else TaskWidgetContext.Launch(Catalog, item, verb);
         }
 
         private void programsMenu_Remove(object sender, RoutedEventArgs e)

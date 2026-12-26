@@ -25,7 +25,7 @@ namespace PlanBDesktop.Taskbar
         private readonly HorizontalRegionHost surface;
         private readonly Settings settings;
         private readonly IWindowManager windows;
-        private readonly ICollectionView running;
+        private readonly ICollectionView running, popup;
         private readonly TaskbarWidgets view = new();
         private readonly TaskWidgetContext context;
         private readonly Func<IReadOnlyList<string>> windowMonitors;
@@ -55,12 +55,14 @@ namespace PlanBDesktop.Taskbar
             {
                 if (NeedsNames(ids)) { namesLease = acquireNames(); checkpoint("names-acquired"); }
                 running = shell.Tasks.CreateGroupedWindowsCollection(); running.Filter = Filter;
+                popup = shell.Tasks.CreateGroupedWindowsCollection(); popup.Filter = PopupFilter;
                 ObserveRules(namesLease?.Value);
                 context = new TaskWidgetContext(settings, catalog, namesLease?.Value, categories, owner, owner.Screen.DeviceName,
-                    running, shell.Tasks.GroupedWindows, widgets.Geometry,
+                    running, popup, widgets.Geometry,
                     () => new Rect(owner.Left, owner.Top, owner.ActualWidth, owner.ActualHeight), () => view.Windows.ButtonWidth,
                     () => true,
-                    () => NativeMethods.SetForegroundWindow(owner.Handle), Resize, Anchor, popupState, id => commands.InvokeCommand(id));
+                    () => NativeMethods.SetForegroundWindow(owner.Handle), Resize, Anchor, popupState, id => commands.InvokeCommand(id),
+                    (app, verb) => widgets.LaunchPinned(catalog, shell.Tasks, owner, app, verb));
                 view.SetVertical(BarGeometry.IsVertical(owner.AppBarEdge)); view.ConfigureLayout(surface, ids); view.Mount(widgets, context); checkpoint("mounted");
                 string prefix = TaskbarLayout.StylePrefix(owner.AppBarEdge == AppBarEdge.Top, true);
                 view.ListButton.SetResourceReference(System.Windows.Controls.Control.StyleProperty, prefix + "ButtonList");
@@ -71,7 +73,7 @@ namespace PlanBDesktop.Taskbar
             }
             catch
             {
-                try { ObserveRules(null); context?.Revoke(); view.Dispose(); if (running != null) running.Filter = null; }
+                try { ObserveRules(null); context?.Revoke(); view.Dispose(); if (running != null) running.Filter = null; if (popup != null) popup.Filter = null; }
                 finally { try { context?.SetNames(null); } finally { namesLease?.Dispose(); namesLease = null; } }
                 throw;
             }
@@ -114,6 +116,16 @@ namespace PlanBDesktop.Taskbar
             bool represented = windows.ScreenState.Any(s => s.HMonitor == monitor && hosts.Contains(s.DeviceName));
             return TaskbarFilter.ShowsConfigured(settings.TaskbarMultiMonMode, fallback, monitor == owner.Screen.HMonitor, represented);
         }
+        private bool PopupFilter(object value)
+        {
+            if (value is not ApplicationWindow window) return true;
+            if (!window.ShowInTaskbar) return false;
+            if (TaskbarFilter.ShowsAll(true, settings.TaskbarMultiMonMode, owner.Screen.Primary)) return true;
+
+            IntPtr monitor = window.HMonitor;
+            return TaskbarFilter.MatchesScreen(owner.Screen.Primary, monitor == owner.Screen.HMonitor,
+                windows.ScreenState.Any(screen => screen.HMonitor == monitor));
+        }
         private void Resize()
         {
             if (disposed || view.Windows.Items.Groups == null || view.Windows.ActualWidth <= 0) return;
@@ -145,11 +157,20 @@ namespace PlanBDesktop.Taskbar
         private void Changed(object sender, NotifyCollectionChangedEventArgs args) { surface.Refresh(); Resize(); }
         private void LayoutChanged(object sender, EventArgs args) => Resize();
         private void RunningSizeChanged(object sender, SizeChangedEventArgs args) => Resize();
-        private void ScreensChanged(object sender, WindowManagerEventArgs args) { if (args.DisplaysChanged) running.Refresh(); }
+        private void ScreensChanged(object sender, WindowManagerEventArgs args)
+        {
+            if (!args.DisplaysChanged) return;
+            running.Refresh();
+            popup.Refresh();
+        }
         private void RulesChanged(object sender, EventArgs args) { if (args is not TaskDisplayNames.RuleChanges { Layout: false }) running?.Refresh(); }
         private void SettingChanged(object sender, PropertyChangedEventArgs args)
         {
-            if (args.PropertyName is nameof(Settings.EnableTaskbarMultiMon) or nameof(Settings.TaskbarMultiMonMode)) running.Refresh();
+            if (args.PropertyName is nameof(Settings.EnableTaskbarMultiMon) or nameof(Settings.TaskbarMultiMonMode))
+            {
+                running.Refresh();
+                popup.Refresh();
+            }
             if (args.PropertyName is nameof(Settings.TaskbarIconSize) or nameof(Settings.ShowTaskbarLabels) or nameof(Settings.TaskbarGroupingStyle)) Resize();
         }
         public void Dispose()
@@ -158,7 +179,7 @@ namespace PlanBDesktop.Taskbar
             settings.PropertyChanged -= SettingChanged; windows.ScreensChanged -= ScreensChanged; surface.LayoutChanged -= LayoutChanged;
             ObserveRules(null);
             view.Windows.SizeChanged -= RunningSizeChanged;
-            running.CollectionChanged -= Changed; running.Filter = null;
+            running.CollectionChanged -= Changed; running.Filter = null; popup.Filter = null;
             try { context.Revoke(); view.Dispose(); }
             finally { try { context.SetNames(null); } finally { namesLease?.Dispose(); namesLease = null; } }
         }

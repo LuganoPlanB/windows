@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: 2019 Cairo Development Team and community contributors
+﻿// SPDX-FileCopyrightText: 2019 Cairo Development Team and community contributors
 // SPDX-License-Identifier: Apache-2.0 AND GPL-3.0-or-later
 // Copyright (C) 2026-2027 Denis Roio, Plan B foundation
 // Modifications are licensed under GPL-3.0-or-later.
@@ -422,11 +422,23 @@ namespace PlanBDesktop.AppGrabber
         // launch behavior; deferred elevation cannot report a synchronous win.
         public bool LaunchProgramWithOutcome(ApplicationInfo app) => LaunchProgramWithOutcome(app,
             (path, arguments, working) => ShellHelper.StartProcess(path, arguments, workingDirectory: working),
-            id => ShellHelper.ActivateApplication(id), () => PlanBMessage.Show(DisplayString.sError_FileNotFoundInfo,
-                DisplayString.sError_OhNo, MessageBoxButton.OK, PlanBMessageImage.Error));
+            id => ShellHelper.ActivateApplication(id), ShowUnavailable);
+
+        private static void ShowUnavailable() => PlanBMessage.Show(DisplayString.sError_FileNotFoundInfo,
+            DisplayString.sError_OhNo, MessageBoxButton.OK, PlanBMessageImage.Error);
+
+        internal bool LaunchFromDock(ApplicationInfo app, string verb, Func<string, string, string, string, bool> start)
+        {
+            bool StartVerb(string selectedVerb) => TryLaunchVerb(app, selectedVerb, start);
+            if (verb == "runas")
+                return RequestAdminLaunch(app, () => LaunchFromDock(app, null, start), () => StartVerb(verb));
+            if (!string.IsNullOrEmpty(verb)) return StartVerb(verb);
+            return LaunchProgramWithOutcome(app, (path, args, working) => start(path, args, working, null),
+                id => ShellHelper.ActivateApplication(id), ShowUnavailable, () => StartVerb("runas"));
+        }
 
         internal bool LaunchProgramWithOutcome(ApplicationInfo app, Func<string, string, string, bool> start,
-            Func<string, bool> activate, Action unavailable)
+            Func<string, bool> activate, Action unavailable, Func<bool> launchElevated = null)
         {
             if (app == null)
             {
@@ -442,6 +454,7 @@ namespace PlanBDesktop.AppGrabber
 
             if (app.AllowRunAsAdmin && app.AlwaysAdmin)
             {
+                if (launchElevated != null) return launchElevated();
                 LaunchProgramVerb(app, "runas");
                 return false;
             }
@@ -467,12 +480,12 @@ namespace PlanBDesktop.AppGrabber
             }
         }
 
-        public void LaunchProgramVerb(ApplicationInfo app, string verb)
+        public void LaunchProgramVerb(ApplicationInfo app, string verb) => TryLaunchVerb(app, verb,
+            (path, args, working, requestedVerb) => ShellHelper.StartProcess(path, args, requestedVerb, working));
+
+        private bool TryLaunchVerb(ApplicationInfo app, string verb, Func<string, string, string, string, bool> start)
         {
-            if (app == null)
-            {
-                return;
-            }
+            if (app == null) return false;
 
             string path = app.Path;
 
@@ -482,24 +495,19 @@ namespace PlanBDesktop.AppGrabber
                 path = app.Target;
             }
 
-            if (!ShellHelper.StartProcess(path, "", verb, getAppParentDirectory(app)))
-            {
-                PlanBMessage.Show(DisplayString.sError_FileNotFoundInfo, DisplayString.sError_OhNo, MessageBoxButton.OK, PlanBMessageImage.Error);
-            }
+            if (start(path, "", getAppParentDirectory(app), verb)) return true;
+            ShowUnavailable();
+            return false;
         }
 
-        public void LaunchProgramAdmin(ApplicationInfo app)
-        {
-            if (app == null)
-            {
-                return;
-            }
+        public void LaunchProgramAdmin(ApplicationInfo app) => RequestAdminLaunch(app,
+            () => LaunchProgramWithOutcome(app), () => TryLaunchVerb(app, "runas",
+                (path, args, working, verb) => ShellHelper.StartProcess(path, args, verb, working)));
 
-            if (!app.AllowRunAsAdmin)
-            {
-                LaunchProgram(app);
-                return;
-            }
+        private bool RequestAdminLaunch(ApplicationInfo app, Func<bool> normal, Func<bool> elevated)
+        {
+            if (app == null) return false;
+            if (!app.AllowRunAsAdmin) return normal();
 
             if (!app.AlwaysAdmin && app.AskAlwaysAdmin)
             {
@@ -524,7 +532,7 @@ namespace PlanBDesktop.AppGrabber
                 Save();
             }
 
-            LaunchProgramVerb(app, "runas");
+            return elevated();
         }
 
         public void RemoveAppConfirm(ApplicationInfo app, PlanBMessage.DialogResultDelegate resultCallback)
