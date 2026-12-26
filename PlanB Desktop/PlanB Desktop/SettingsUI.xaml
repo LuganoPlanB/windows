@@ -387,6 +387,8 @@
                         <Button x:Name="DiscardDesktopFont" Click="DiscardDesktopFont_Click" Padding="8,4"
                                 Content="{Binding Path=(l10n:DisplayString.sSettings_Appearance_DiscardFont)}" />
                     </StackPanel>
+                    <CheckBox IsChecked="{Binding AnimateMenuIcons, UpdateSourceTrigger=PropertyChanged}"
+                              Content="{Binding Path=(l10n:DisplayString.sSettings_Appearance_AnimateMenuIcons)}" />
                     <TabControl x:Name="BarAppearanceTabs" Background="#ff191a1e" BorderBrush="#ff373940">
                         <TabControl.Resources>
                             <Style TargetType="{x:Type TabItem}" />

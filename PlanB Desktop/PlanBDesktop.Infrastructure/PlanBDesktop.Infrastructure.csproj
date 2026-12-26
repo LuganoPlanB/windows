@@ -30,6 +30,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="AnimatedIcons/*.svg" LogicalName="AnimatedIcons/%(Filename)%(Extension)" />
     <InternalsVisibleTo Include="PlanBDesktop.Tests" />
     <InternalsVisibleTo Include="PlanBDesktop.ComponentHost" />
   </ItemGroup>

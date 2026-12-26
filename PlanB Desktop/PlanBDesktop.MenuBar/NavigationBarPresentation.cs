@@ -26,7 +26,10 @@ namespace PlanBDesktop.MenuBar
             this.surface = surface; this.context = context; settings = context.Settings;
             var menu = new Menu(); menu.SetResourceReference(FrameworkElement.StyleProperty, "PlanBMenuBarMainContainerStyle");
             var main = new MenuItem(); main.SetResourceReference(FrameworkElement.StyleProperty, "PlanBMenuItemPlanBMenuStyle");
-            var icon = new Image { Width = 38, Height = 22 }; icon.SetResourceReference(Image.SourceProperty, "MenuIcon"); main.Header = icon;
+            var icon = new AnimatedSvgIcon { Width = 38, Height = 22, Asset = "bold" };
+            icon.SetResourceReference(AnimatedSvgIcon.FallbackProperty, "MenuIcon");
+            icon.SetResourceReference(AnimatedSvgIcon.TintProperty, "MenuHeaderForeground");
+            main.Header = icon;
             var programs = new MenuItem { Header = DisplayString.sProgramsMenu, AllowDrop = true, StaysOpenOnClick = true };
             programs.SetResourceReference(ItemsControl.ItemContainerStyleProperty, "PlanBMenuItemContainerStyle");
             var control = new ProgramsMenu { Context = context };
