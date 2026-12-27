@@ -265,9 +265,6 @@ namespace PlanBDesktop.MenuBar
 
             txtProgramsSearchPlaceholder.Visibility = isEmpty ? Visibility.Visible : Visibility.Collapsed;
 
-            // SearchTextBoxClearButton's built-in empty-state trigger targets an element named
-            // "searchStr" (from the original Search feature), which doesn't exist in this control,
-            // so it never fires here; set the button's visibility directly instead.
             btnClearProgramsSearch.Visibility = isEmpty ? Visibility.Hidden : Visibility.Visible;
 
             if (isEmpty)

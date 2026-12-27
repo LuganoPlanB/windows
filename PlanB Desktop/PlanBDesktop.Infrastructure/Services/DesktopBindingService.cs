@@ -123,32 +123,29 @@ namespace PlanBDesktop.Infrastructure.Services
                 var chord = entry.Chord.Value;
                 desired.Add(chord, () => Invoke(entry, null, () => !disposed && active));
             }
+            bool SkipUnavailable(BindingChord failed)
+            {
+                if (!legacyCommands.TryGetValue(failed, out var command) ||
+                    !(tolerateLegacyConflicts || (reconsider == "ToggleSearch" && command == reconsider)) ||
+                    document.Entries.Any(entry => entry.Chord == failed))
+                    return false;
+
+                unavailableLegacy[failed] = command;
+                System.Diagnostics.Trace.TraceWarning("Shortcut {0}+{1} is unavailable for {2}.", failed.Modifiers, failed.Key, command);
+                return true;
+            }
+
             try
             {
-                for (;;)
+                owner.Apply(desired, SkipUnavailable);
+                if (!BarConfigurationState.IsRestoring)
                 {
-                    try
+                    LastFailure = null;
+                    if (reconsider != null)
                     {
-                        owner.Apply(desired);
-                        if (!BarConfigurationState.IsRestoring)
-                        {
-                            LastFailure = null;
-                            if (reconsider != null)
-                            {
-                                foreach (var key in unavailableLegacy.Where(pair =>
-                                    pair.Value == reconsider && desired.ContainsKey(pair.Key)).Select(pair => pair.Key).ToArray())
-                                    unavailableLegacy.Remove(key);
-                            }
-                        }
-                        break;
-                    }
-                    catch (InvalidOperationException) when (owner.FailedChord is { } failed &&
-                        legacyCommands.TryGetValue(failed, out var command) &&
-                        (tolerateLegacyConflicts || (reconsider == "ToggleSearch" && command == reconsider)) &&
-                        !document.Entries.Any(entry => entry.Chord == failed) && desired.Remove(failed))
-                    {
-                        unavailableLegacy[failed] = command;
-                        System.Diagnostics.Trace.TraceWarning("Legacy hotkey unavailable.");
+                        foreach (var key in unavailableLegacy.Where(pair =>
+                            pair.Value == reconsider && owner.Find(pair.Key) != null).Select(pair => pair.Key).ToArray())
+                            unavailableLegacy.Remove(key);
                     }
                 }
             }
