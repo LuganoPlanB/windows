@@ -21,14 +21,15 @@ namespace PlanBDesktop.Common
         {
             if (!stopped && !changing && current.TryGetValue(chord, out var callback)) callback();
         }
-        private void Acquire(BindingChord chord)
+        private bool TryAcquire(BindingChord chord)
         {
-            if (handles.ContainsKey(chord)) return;
+            if (handles.ContainsKey(chord)) return true;
             IBindingHandle handle;
             try { handle = acquire(chord, () => Dispatch(chord)); }
             catch { FailedChord = chord; throw; }
-            if (handle == null) { FailedChord = chord; throw new InvalidOperationException("hotkey-registration-failed"); }
+            if (handle == null) { FailedChord = chord; return false; }
             handles.Add(chord, handle);
+            return true;
         }
         private bool Release(BindingChord chord)
         {
@@ -37,7 +38,8 @@ namespace PlanBDesktop.Common
             if (!released) { FailedChord = chord; return false; }
             handles.Remove(chord); return true;
         }
-        internal void Apply(IReadOnlyDictionary<BindingChord, Action> desired)
+        /// <summary>Applies a binding set atomically, allowing the caller to omit optional unavailable chords.</summary>
+        internal void Apply(IReadOnlyDictionary<BindingChord, Action> desired, Func<BindingChord, bool> skipUnavailable = null)
         {
             ObjectDisposedException.ThrowIf(stopped, this);
             if (changing) throw new InvalidOperationException("hotkey-change-in-progress");
@@ -46,10 +48,17 @@ namespace PlanBDesktop.Common
             {
                 // Repair retained/missing desired chords. A removed or disabled
                 // binding must remain removable even while its old chord is denied.
-                foreach (var chord in desired.Keys) Acquire(chord);
-                foreach (var chord in handles.Keys.Where(key => !desired.ContainsKey(key)).ToArray())
+                var next = new Dictionary<BindingChord, Action>(desired);
+                foreach (var chord in desired.Keys)
+                {
+                    if (TryAcquire(chord)) continue;
+                    if (skipUnavailable?.Invoke(chord) != true) throw new InvalidOperationException("hotkey-registration-failed");
+                    next.Remove(chord);
+                    FailedChord = null;
+                }
+                foreach (var chord in handles.Keys.Where(key => !next.ContainsKey(key)).ToArray())
                     if (!Release(chord)) throw new InvalidOperationException("hotkey-release-failed");
-                current = new(desired);
+                current = next;
             }
             catch
             {
@@ -61,7 +70,7 @@ namespace PlanBDesktop.Common
                 {
                     bool restored = false;
                     for (int attempt = 0; attempt < 2 && !restored; attempt++)
-                        try { Acquire(chord); restored = true; } catch { }
+                        try { restored = TryAcquire(chord); } catch { }
                     if (!restored) failed = true;
                 }
                 foreach (var chord in handles.Keys.Where(key => !current.ContainsKey(key)).ToArray())

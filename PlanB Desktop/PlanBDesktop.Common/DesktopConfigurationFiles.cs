@@ -33,19 +33,16 @@ namespace PlanBDesktop.Common
         {
             if (!DesktopTomlReader.FileNames.Contains(file, StringComparer.Ordinal) && !AppearanceConfiguration.IsPaletteFile(file))
                 return DesktopTomlReader.Error("<config>", "file-not-approved");
-            var handles = new List<SafeFileHandle>();
             try
             {
-                string path = Path.GetPathRoot(root);
-                if (!IsLocalDrive(new DriveInfo(path).DriveType)) return DesktopTomlReader.Error(file, "non-local-root");
-                handles.Add(Open(path, directory: true));
-                foreach (string part in root.Substring(path.Length).Split(Path.DirectorySeparatorChar, StringSplitOptions.RemoveEmptyEntries))
-                {
-                    path = Path.Combine(path, part);
-                    handles.Add(Open(path, directory: true));
-                }
-                if (AppearanceConfiguration.IsPaletteFile(file)) handles.Add(Open(Path.Combine(root, "themes"), directory: true));
-                using var handle = Open(Path.Combine(root, file.Replace('/', Path.DirectorySeparatorChar)), directory: false);
+                if (!IsLocalDrive(new DriveInfo(Path.GetPathRoot(root)).DriveType)) return DesktopTomlReader.Error(file, "non-local-root");
+                using var pins = PinRoot(create: false, allowMissing: true);
+                if (pins == null) return new(Missing: true);
+                bool palette = AppearanceConfiguration.IsPaletteFile(file);
+                using var themes = palette ? Open(Path.Combine(root, "themes"), directory: true, allowMissing: true) : null;
+                if (palette && themes == null) return new(Missing: true);
+                using var handle = Open(Path.Combine(root, file.Replace('/', Path.DirectorySeparatorChar)), directory: false, allowMissing: true);
+                if (handle == null) return new(Missing: true);
                 using var stream = new FileStream(handle, FileAccess.Read);
                 if (stream.Length > DesktopTomlReader.MaximumBytes) return DesktopTomlReader.Error(file, "file-too-large");
                 // A fixed buffer also bounds a changing/nonstandard file's read.
@@ -55,11 +52,9 @@ namespace PlanBDesktop.Common
                 var bytes = buffer.AsSpan(0, count);
                 return DesktopTomlReader.Parse(file, bytes) with { ContentIdentity = Convert.ToHexString(SHA256.HashData(bytes)) };
             }
-            catch (Win32Exception error) when (error.NativeErrorCode is 2 or 3) { return new(Missing: true); }
             catch (Win32Exception) { return DesktopTomlReader.Error(file, "file-unreadable"); }
             catch (IOException) { return DesktopTomlReader.Error(file, "file-unreadable"); }
             catch (UnauthorizedAccessException) { return DesktopTomlReader.Error(file, "file-unreadable"); }
-            finally { foreach (var handle in handles.AsEnumerable().Reverse()) handle.Dispose(); }
         }
 
         internal static bool IsLocalDrive(DriveType type) => type is DriveType.Fixed or DriveType.Removable or DriveType.Ram;
@@ -77,20 +72,29 @@ namespace PlanBDesktop.Common
 
         // Explicit editor writes reuse the reader's redirect/local-drive boundary.
         // Parent handles remain pinned through temporary creation and replacement.
-        internal IDisposable PinRoot(bool create)
+        internal IDisposable PinRoot(bool create) => PinRoot(create, allowMissing: false);
+
+        private DirectoryPins PinRoot(bool create, bool allowMissing)
         {
             var pins = new DirectoryPins(root);
             try
             {
                 string path = Path.GetPathRoot(root);
                 if (!IsLocalDrive(new DriveInfo(path).DriveType)) throw new IOException("Non-local configuration root.");
-                pins.Handles.Add(Open(path, true));
+                var drive = Open(path, true, allowMissing: allowMissing);
+                if (drive == null) { pins.Dispose(); return null; }
+                pins.Handles.Add(drive);
                 foreach (string part in root.Substring(path.Length).Split(Path.DirectorySeparatorChar, StringSplitOptions.RemoveEmptyEntries))
                 {
                     path = Path.Combine(path, part);
-                    try { pins.Handles.Add(Open(path, true)); }
-                    catch (Win32Exception error) when (create && error.NativeErrorCode is 2 or 3)
-                    { Directory.CreateDirectory(path); pins.Handles.Add(Open(path, true)); }
+                    var directory = Open(path, true, allowMissing: create || allowMissing);
+                    if (directory == null && create)
+                    {
+                        Directory.CreateDirectory(path);
+                        directory = Open(path, true);
+                    }
+                    if (directory == null) { pins.Dispose(); return null; }
+                    pins.Handles.Add(directory);
                 }
                 return pins;
             }
@@ -118,19 +122,17 @@ namespace PlanBDesktop.Common
         }
         internal byte[] ReadAliasBytes(bool backup = false)
         {
-            try
-            {
-                using var pins = PinRoot(false);
-                using var handle = Open(Path.Combine(root, backup ? "aliases.toml.bak" : "aliases.toml"), false);
-                using var stream = new FileStream(handle, FileAccess.Read);
-                if (stream.Length > DesktopTomlReader.MaximumBytes) throw new IOException("Alias file limit.");
-                var bytes = new byte[DesktopTomlReader.MaximumBytes + 1];
-                int count = 0, read;
-                while (count < bytes.Length && (read = stream.Read(bytes, count, bytes.Length - count)) != 0) count += read;
-                if (count > DesktopTomlReader.MaximumBytes) throw new IOException("Alias file limit.");
-                return bytes.AsSpan(0, count).ToArray();
-            }
-            catch (Win32Exception error) when (error.NativeErrorCode is 2 or 3) { return null; }
+            using var pins = PinRoot(create: false, allowMissing: true);
+            if (pins == null) return null;
+            using var handle = Open(Path.Combine(root, backup ? "aliases.toml.bak" : "aliases.toml"), false, allowMissing: true);
+            if (handle == null) return null;
+            using var stream = new FileStream(handle, FileAccess.Read);
+            if (stream.Length > DesktopTomlReader.MaximumBytes) throw new IOException("Alias file limit.");
+            var bytes = new byte[DesktopTomlReader.MaximumBytes + 1];
+            int count = 0, read;
+            while (count < bytes.Length && (read = stream.Read(bytes, count, bytes.Length - count)) != 0) count += read;
+            if (count > DesktopTomlReader.MaximumBytes) throw new IOException("Alias file limit.");
+            return bytes.AsSpan(0, count).ToArray();
         }
         internal static bool IsAliasTemporaryLeaf(string leaf) => leaf != null && leaf.Length == 45 &&
             leaf.StartsWith(".aliases-",StringComparison.Ordinal) && leaf.EndsWith(".tmp",StringComparison.Ordinal) && Guid.TryParseExact(leaf.Substring(9,32),"N",out _);
@@ -182,20 +184,15 @@ namespace PlanBDesktop.Common
         internal FileSystemWatcher Watch(Action<string, string> changed, Action overflow, string palette = null)
         {
             if (palette != null && !AppearanceConfiguration.IsPaletteName(palette)) throw new ArgumentException("Invalid palette name.", nameof(palette));
-            var handles = new List<SafeFileHandle>();
             FileSystemWatcher watcher = null;
             try
             {
-                string path = Path.GetPathRoot(root);
-                if (!IsLocalDrive(new DriveInfo(path).DriveType)) throw new IOException("Non-local configuration root.");
-                handles.Add(Open(path, directory: true));
-                foreach (string part in root.Substring(path.Length).Split(Path.DirectorySeparatorChar, StringSplitOptions.RemoveEmptyEntries))
-                {
-                    path = Path.Combine(path, part);
-                    handles.Add(Open(path, directory: true));
-                }
-                if (palette != null) { path = Path.Combine(root, "themes"); handles.Add(Open(path, true)); }
-                watcher = new FileSystemWatcher(palette == null ? root : path) { IncludeSubdirectories = false,
+                using var pins = PinRoot(create: false, allowMissing: true);
+                if (pins == null) return null;
+                var path = palette == null ? root : Path.Combine(root, "themes");
+                using var themes = palette == null ? null : Open(path, directory: true, allowMissing: true);
+                if (palette != null && themes == null) return null;
+                watcher = new FileSystemWatcher(path) { IncludeSubdirectories = false,
                     NotifyFilter = NotifyFilters.FileName | NotifyFilters.LastWrite | NotifyFilters.Size };
                 watcher.Filters.Clear();
                 foreach (string file in palette == null ? DesktopTomlReader.FileNames.AsEnumerable() : new[] { palette + ".toml" }) watcher.Filters.Add(file);
@@ -210,10 +207,10 @@ namespace PlanBDesktop.Common
                 return watcher;
             }
             catch { watcher?.Dispose(); throw; }
-            finally { foreach (var handle in handles.AsEnumerable().Reverse()) handle.Dispose(); }
         }
 
-        private static SafeFileHandle Open(string path, bool directory, bool allowChildWrites = false)
+        /// <summary>Returns null for an optional missing path without weakening handle validation.</summary>
+        private static SafeFileHandle Open(string path, bool directory, bool allowChildWrites = false, bool allowMissing = false)
         {
             // OPEN_REPARSE_POINT opens the link itself. Only the guarded editor
             // handoff admits child writes; no directory lease admits deletion.
@@ -226,6 +223,7 @@ namespace PlanBDesktop.Common
             {
                 int error = Marshal.GetLastWin32Error();
                 handle.Dispose();
+                if (allowMissing && error is 2 or 3) return null; // ERROR_FILE_NOT_FOUND or ERROR_PATH_NOT_FOUND.
                 throw new Win32Exception(error);
             }
             if (!GetFileInformationByHandleEx(handle, 9, out var information, (uint)Marshal.SizeOf<AttributeTagInfo>()))

@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: Copyright (C) 2026-2027 Denis Roio, Plan B foundation
 using System;
+using System.ComponentModel;
 using System.Linq;
 using System.IO;
+using System.Runtime.ExceptionServices;
 using System.Text;
 using PlanBDesktop.Common;
 using Tomlyn.Syntax;
@@ -251,6 +253,45 @@ namespace PlanBDesktop.Tests
         [InlineData(DriveType.Ram, true)]
         public void MappedNetworkAndUnestablishedDrivesFailBeforeOpening(DriveType type, bool local) =>
             Assert.Equal(local, DesktopConfigurationFiles.IsLocalDrive(type));
+
+        [Fact]
+        public void MissingOptionalConfigurationDoesNotThrowFirstChanceWin32Exceptions()
+        {
+            var temp = Directory.CreateTempSubdirectory("planb-optional-config-");
+            string root = Path.Combine(temp.FullName, "config");
+            var files = new DesktopConfigurationFiles(root);
+            int thread = Environment.CurrentManagedThreadId;
+            int missingExceptions = 0;
+            void CountMissing(object sender, FirstChanceExceptionEventArgs args)
+            {
+                if (Environment.CurrentManagedThreadId == thread &&
+                    args.Exception is Win32Exception { NativeErrorCode: 2 or 3 })
+                    missingExceptions++;
+            }
+
+            AppDomain.CurrentDomain.FirstChanceException += CountMissing;
+            try
+            {
+                Assert.All(files.ReadSet().Files.Values, file => Assert.True(file.Missing));
+                Assert.Null(files.Watch((_, _) => { }, () => { }));
+
+                using (files.PinRoot(create: true))
+                {
+                    Assert.True(files.Read("desktop.toml").Missing);
+                    Assert.True(files.Read("themes/custom.toml").Missing);
+                    Assert.Null(files.ReadAliasBytes(backup: true));
+                    Assert.Null(files.Watch((_, _) => { }, () => { }, "custom"));
+                }
+
+                Assert.Equal(0, missingExceptions);
+            }
+            finally
+            {
+                AppDomain.CurrentDomain.FirstChanceException -= CountMissing;
+                if (Directory.Exists(root)) Directory.Delete(root);
+                temp.Delete();
+            }
+        }
 
         [Theory]
         [InlineData("schema=1\n[Budget-private-2026.xlsx", 2)]

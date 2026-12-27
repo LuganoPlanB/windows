@@ -8,6 +8,7 @@ using PlanBDesktop.Taskbar.SupportingClasses;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.ExceptionServices;
 using System.Text;
 using Xunit;
 
@@ -226,7 +227,20 @@ namespace PlanBDesktop.Tests
             using var service = new DesktopBindingService(settings, new CommandStub(), new Actions(), new Targets(), native.Acquire);
             try
             {
-                service.Activate(); Assert.Empty(native.Callbacks); Assert.Equal(1, native.Attempts[search]);
+                int thread = Environment.CurrentManagedThreadId;
+                int registrationExceptions = 0;
+                void CountRegistrationErrors(object sender, FirstChanceExceptionEventArgs args)
+                {
+                    if (Environment.CurrentManagedThreadId == thread &&
+                        args.Exception is InvalidOperationException { Message: "hotkey-registration-failed" })
+                        registrationExceptions++;
+                }
+
+                AppDomain.CurrentDomain.FirstChanceException += CountRegistrationErrors;
+                try { service.Activate(); }
+                finally { AppDomain.CurrentDomain.FirstChanceException -= CountRegistrationErrors; }
+                Assert.Equal(0, registrationExceptions);
+                Assert.Empty(native.Callbacks); Assert.Equal(1, native.Attempts[search]);
                 var candidate = new DesktopConfigurationCandidate(Bindings: Parse("[keybindings]\n'Ctrl+Alt+A'='shell.about'"));
                 Assert.True(candidate.Apply(config).Applied); Assert.True(candidate.Apply(config).Applied);
                 settings.EnableMenuExtraClock = true;
