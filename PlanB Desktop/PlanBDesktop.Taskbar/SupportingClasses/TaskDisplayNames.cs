@@ -24,6 +24,7 @@ namespace PlanBDesktop.Taskbar.SupportingClasses
         private readonly Func<object, IntPtr> handle;
         private readonly SynchronizationContext dispatcher;
         private readonly AppNameResolver resolver;
+        private readonly Settings settings;
         private readonly Dictionary<object, Entry> entries = new Dictionary<object, Entry>(ReferenceEqualityComparer.Instance);
         private bool disposed;
         private long nextOrdinal;
@@ -35,7 +36,11 @@ namespace PlanBDesktop.Taskbar.SupportingClasses
             : this(windows, metadata, handle, dispatcher, resolver, 16) { }
 
         internal TaskDisplayNames(IEnumerable windows, WindowMetadataService metadata,
-            Func<object, IntPtr> handle, SynchronizationContext dispatcher, AppNameResolver resolver, int concurrency)
+            Func<object, IntPtr> handle, SynchronizationContext dispatcher, AppNameResolver resolver, Settings settings)
+            : this(windows, metadata, handle, dispatcher, resolver, 16, settings) { }
+
+        internal TaskDisplayNames(IEnumerable windows, WindowMetadataService metadata,
+            Func<object, IntPtr> handle, SynchronizationContext dispatcher, AppNameResolver resolver, int concurrency, Settings settings = null)
         {
             if (concurrency < 1 || concurrency > 16) throw new ArgumentOutOfRangeException(nameof(concurrency));
             readers = new SemaphoreSlim(concurrency);
@@ -45,9 +50,11 @@ namespace PlanBDesktop.Taskbar.SupportingClasses
             this.handle = handle ?? throw new ArgumentNullException(nameof(handle));
             this.dispatcher = dispatcher ?? throw new ArgumentNullException(nameof(dispatcher));
             this.resolver = resolver ?? new AppNameResolver();
+            this.settings = settings;
             changes.CollectionChanged += CollectionChanged;
             RuleConfigurationState.Changed += RulesChanged;
             Reconcile();
+            if (settings != null) settings.PropertyChanged += SettingsChanged;
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
@@ -95,8 +102,37 @@ namespace PlanBDesktop.Taskbar.SupportingClasses
         public string GetDisplayName(IEnumerable<object> members)
         {
             string fallback = resolver.Resolve(new AppNameInput()).Label;
-            var labels = members.Select(window => GetName(window)?.Name.Label ?? fallback).Distinct(StringComparer.Ordinal).ToArray();
-            return labels.Length == 1 ? labels[0] : fallback;
+            var group = members.Select(GetName).ToArray();
+            if (group.Length == 0) return fallback;
+
+            var aliases = settings?.ForegroundApplications;
+            var label = GetAlias(group[0], aliases) ?? group[0]?.Name.Label ?? fallback;
+            if (group.All(state => (GetAlias(state, aliases) ?? state?.Name.Label ?? fallback) == label)) return label;
+
+            // A group containing different captions has no single alias. Keep its shared app name.
+            string app = group[0]?.Name.Label ?? fallback;
+            return group.All(state => (state?.Name.Label ?? fallback) == app) ? app : fallback;
+        }
+
+        /// <summary>Returns the verified window alias, or the resolved application name.</summary>
+        internal string GetWindowDisplayName(object window)
+        {
+            var state = GetName(window);
+            return GetAlias(state, settings?.ForegroundApplications) ?? state?.Name.Label ?? resolver.Resolve(new AppNameInput()).Label;
+        }
+
+        private static string GetAlias(ApplicationNameState state,
+            IReadOnlyDictionary<string, ForegroundApplicationPreference> aliases) =>
+            aliases != null && state?.ForegroundAliasKey is string key && aliases.TryGetValue(key, out var preference)
+                ? ForegroundApplicationPreference.CleanAlias(preference.Alias) : null;
+
+        private void SettingsChanged(object sender, PropertyChangedEventArgs args)
+        {
+            if (args.PropertyName != nameof(Settings.ForegroundApplications)) return;
+            dispatcher.Post(_ =>
+            {
+                if (!disposed) PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(DisplayName)));
+            }, null);
         }
         public ApplicationNameState GetName(object window) => window != null && entries.TryGetValue(window, out var entry) ? entry.State : null;
         public long GetOrdinal(object window) => window != null && entries.TryGetValue(window, out var entry) ? entry.Ordinal : 0;
@@ -207,6 +243,7 @@ namespace PlanBDesktop.Taskbar.SupportingClasses
             Previews.Dispose();
             changes.CollectionChanged -= CollectionChanged;
             RuleConfigurationState.Changed -= RulesChanged;
+            if (settings != null) settings.PropertyChanged -= SettingsChanged;
             foreach (var window in entries.Keys.ToArray()) Remove(window);
             NameChanged(this, null);
             _ = WhenIdle.ContinueWith(_ => readers.Dispose(), TaskScheduler.Default);

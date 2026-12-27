@@ -104,15 +104,19 @@ namespace PlanBDesktop.Tests
             Assert.Equal(2, f.Editor.Rows.Count);
         }
 
-        [Fact]
-        public async Task OnlySelectedAndFreshlyConfirmedChangesPersist()
+        [Theory]
+        [InlineData("Editor")]
+        [InlineData("開発 👩🏽‍💻")]
+        [InlineData("🏳️‍🌈")]
+        [InlineData("*️⃣")]
+        public async Task OnlySelectedAndFreshlyConfirmedChangesPersist(string alias)
         {
             using var f = new Fixture();
             var row = await f.Discover();
             row.IsSelected = true;
-            row.ProposedAlias = "Editor";
+            row.ProposedAlias = alias;
             f.Editor.Rows.Single(r => r.Key == "Other.exe").ProposedAlias = "Unselected";
-            Assert.Equal("Editor", row.PreviewLabel);
+            Assert.Equal(alias, row.PreviewLabel);
             Assert.False(f.Editor.CanApply);
             await f.Editor.SaveSelectedAsync();
             Assert.Equal(AliasEditorMessage.Confirm, f.Editor.Message);
@@ -126,12 +130,12 @@ namespace PlanBDesktop.Tests
             };
             await f.Editor.SaveSelectedAsync();
             Assert.Equal(AliasEditorMessage.Applied, f.Editor.Message);
-            Assert.Equal("Editor", f.Saved.Aliases.Executables["Code.exe"]);
+            Assert.Equal(alias, f.Saved.Aliases.Executables["Code.exe"]);
             Assert.False(f.Saved.Aliases.Executables.ContainsKey("Other.exe"));
             Assert.Equal("Unselected", f.Editor.Rows.Single(r => r.Key == "Other.exe").ProposedAlias);
             Assert.False(f.Editor.ConfirmChanges);
             Assert.False(row.IsSelected);
-            Assert.Equal("Editor", row.CurrentLabel);
+            Assert.Equal(alias, row.CurrentLabel);
             Assert.Equal(AppNameSource.UserExecutableAlias, row.CurrentSource);
         }
 

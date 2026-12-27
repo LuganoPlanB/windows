@@ -45,11 +45,12 @@ namespace PlanBDesktop.Common
         }
 
         private ImmutableDictionary<string, ForegroundApplicationPreference> _foregroundApplications =
-            ImmutableDictionary<string, ForegroundApplicationPreference>.Empty;
+            ImmutableDictionary<string, ForegroundApplicationPreference>.Empty.WithComparers(StringComparer.Ordinal);
         public ImmutableDictionary<string, ForegroundApplicationPreference> ForegroundApplications
         {
             get => _foregroundApplications;
-            set => Set(ref _foregroundApplications, value ?? ImmutableDictionary<string, ForegroundApplicationPreference>.Empty);
+            set => Set(ref _foregroundApplications, (value ?? ImmutableDictionary<string, ForegroundApplicationPreference>.Empty)
+                .WithComparers(StringComparer.Ordinal));
         }
 
         public event PropertyChangedEventHandler PropertyChanged;

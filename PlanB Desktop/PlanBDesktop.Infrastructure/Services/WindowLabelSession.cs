@@ -46,6 +46,16 @@ namespace PlanBDesktop.Infrastructure.Services
         public AppNameInput IdentityKeys { get { lock (gate) return identity == null || input == null ? null :
             new AppNameInput(ExactAumid: input.ExactAumid, ExecutableLeaf: input.ExecutableLeaf); } }
         public string IdentityImagePath { get { lock (gate) return identity?.ImagePath; } }
+        /// <summary>Gets the exact foreground alias key independently of the app-wide browser setting.</summary>
+        public string ForegroundAliasKey
+        {
+            get
+            {
+                lock (gate)
+                    return identity == null ? null : ForegroundApplicationPreference.AliasKeyFor(input,
+                        identity.WindowAumid, identity.ImagePath, identity.ProcessAumid, identity.WindowAumidUnavailable);
+            }
+        }
         internal long Generation { get { lock (gate) return generation; } }
         public void Invalidate()
         {

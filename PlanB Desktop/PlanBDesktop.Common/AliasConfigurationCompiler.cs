@@ -39,7 +39,7 @@ namespace PlanBDesktop.Common
                 var last = item.Key.DotKeys.LastOrDefault()?.Key ?? item.Key.Key;
                 bool executable = parts[1] == "exe";
                 if (last is not StringValueSyntax || !AppNameText.TryKey(parts[2], executable, out var key) ||
-                    item.Value is not StringValueSyntax text || !AppNameText.TryNormalize(text.Value, out var label) ||
+                    item.Value is not StringValueSyntax text || !AppNameText.TryNormalizeAlias(text.Value, out var label) ||
                     (!executable && string.Equals(key, label, StringComparison.Ordinal)))
                 { Fail(item.Span, "invalid-alias"); return; }
                 if (!(executable ? executables : aumids).TryAdd(key, label)) Fail(item.Key.Span, "duplicate-alias");

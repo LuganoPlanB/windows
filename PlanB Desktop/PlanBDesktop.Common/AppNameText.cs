@@ -8,7 +8,7 @@ using System.Text.RegularExpressions;
 
 namespace PlanBDesktop.Common
 {
-    /// <summary>One fail-closed grammar for aliases, runtime metadata, stems and generic text.</summary>
+    /// <summary>Validates app names and preserves Unicode text in user-authored aliases.</summary>
     internal static class AppNameText
     {
         internal const int MaximumTextElements = 48;
@@ -30,6 +30,8 @@ namespace PlanBDesktop.Common
         private static readonly Regex Version = new Regex(@"\d+\.\d+|^\d+$|(?<![\p{L}\p{N}])(?:v(?:ersion)?\s*\d+(?:\.\d+)*(?:(?:alpha|beta|rc)\d*)?|x64|x86|64-bit|32-bit)(?![\p{L}\p{N}])", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
         private static readonly Regex GenericSuite = new Regex(@"^(?:Microsoft Office|Office|Microsoft Windows|Windows|Microsoft 365)(?:\s+v?\d+(?:\.\d+)*)?$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
         private static readonly Regex Document = new Regex(@"\.(?:exe|dll|lnk|doc[xm]?|xls[xmb]?|ppt[xm]?|pdf|txt|rtf|csv|odt|ods|odp|html?|json|xml|toml|zip|png|jpe?g|eml|msg|md|ya?ml)(?![\p{L}\p{N}])", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+        private static readonly Regex EmojiTagFlag = new Regex("\U0001F3F4(?:\uDB40[\uDC30-\uDC39\uDC61-\uDC7A]){1,8}\U000E007F", RegexOptions.CultureInvariant);
+        private static readonly Regex EmojiKeycap = new Regex("[0-9#*]\uFE0F?\u20E3", RegexOptions.CultureInvariant);
 
         internal static bool HasUnsafeUnicode(string value)
         {
@@ -50,6 +52,10 @@ namespace PlanBDesktop.Common
             return false;
         }
 
+        /// <summary>Allows emoji flag tags inside a complete flag while rejecting standalone format controls.</summary>
+        internal static bool HasUnsafeAliasUnicode(string value) =>
+            HasUnsafeUnicode(value.Contains('\udb40') ? EmojiTagFlag.Replace(value, "\U0001F3F4") : value);
+
         internal static bool TryKey(string value, bool executable, out string key)
         {
             key = null;
@@ -63,13 +69,21 @@ namespace PlanBDesktop.Common
             return true;
         }
 
-        internal static bool TryNormalize(string value, out string label, bool genericFallback = false)
+        internal static bool TryNormalize(string value, out string label, bool genericFallback = false) =>
+            TryNormalize(value, out label, genericFallback, userAlias: false);
+
+        internal static bool TryNormalizeAlias(string value, out string label) =>
+            TryNormalize(value, out label, genericFallback: false, userAlias: true);
+
+        private static bool TryNormalize(string value, out string label, bool genericFallback, bool userAlias)
         {
             label = null;
-            if (string.IsNullOrWhiteSpace(value) || value.Length > 1024 || HasUnsafeUnicode(value)) return false;
+            if (string.IsNullOrWhiteSpace(value) || value.Length > 1024 ||
+                (userAlias ? HasUnsafeAliasUnicode(value) : HasUnsafeUnicode(value))) return false;
             var normalized = Regex.Replace(value.Normalize(NormalizationForm.FormC), @"\s+", " ").Trim();
+            string SyntaxText(string text) => userAlias && text.Contains('\u20e3') ? EmojiKeycap.Replace(text, "🔢") : text;
             // Validate before suffix handling, so it cannot hide a private path, document or command.
-            if (UnsafeSyntax(normalized)) return false;
+            if (UnsafeSyntax(SyntaxText(normalized))) return false;
             string prior;
             do
             {
@@ -77,10 +91,11 @@ namespace PlanBDesktop.Common
                 normalized = VersionSuffix.Replace(Architecture.Replace(normalized, ""), "").Trim();
             } while (prior != normalized);
             string genericName = Regex.Replace(normalized, "[®™©]", "");
-            if (UnsafeSyntax(normalized) || Version.IsMatch(normalized) ||
+            var syntax = SyntaxText(normalized);
+            if (UnsafeSyntax(syntax) || Version.IsMatch(syntax) ||
                 ((Generic.Contains(genericName) || GenericSuite.IsMatch(genericName)) && !(genericFallback && normalized == "Application")) ||
                 new StringInfo(normalized).LengthInTextElements > MaximumTextElements ||
-                !ContainsLetter(normalized)) return false;
+                !ContainsNameCharacter(syntax, userAlias)) return false;
             label = normalized;
             return true;
         }
@@ -89,10 +104,10 @@ namespace PlanBDesktop.Common
             text.IndexOfAny(new[] { '/', '\\', ':', '"', '<', '>', '|', '?', '*', '@', '!', '=', ';', '$', '%', '&', '`', '{', '}' }) >= 0 ||
             text.StartsWith('-') || text.Contains(" --", StringComparison.Ordinal) || text.Contains(" -", StringComparison.Ordinal) || Document.IsMatch(text);
 
-        private static bool ContainsLetter(string text)
+        private static bool ContainsNameCharacter(string text, bool userAlias)
         {
             foreach (var rune in text.EnumerateRunes())
-                if (Rune.IsLetter(rune)) return true;
+                if (Rune.IsLetter(rune) || userAlias && Rune.IsSymbol(rune)) return true;
             return false;
         }
     }

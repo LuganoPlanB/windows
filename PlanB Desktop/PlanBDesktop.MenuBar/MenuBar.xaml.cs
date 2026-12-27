@@ -156,7 +156,7 @@ namespace PlanBDesktop.MenuBar
 
             if (_host?.Services.GetService(typeof(WindowMetadataService)) is WindowMetadataService metadata)
                 _foregroundApplication = new ForegroundApplicationCaption(ActiveApplication, ActiveApplicationMenu,
-                    ActiveApplicationAlias, ActiveApplicationBrowser, metadata, _settings);
+                    ActiveApplicationAlias, ActiveApplicationBrowser, ActiveApplicationInfo, metadata, _settings);
 
             SetupMenuBarExtensions();
 

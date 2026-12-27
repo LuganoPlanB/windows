@@ -109,6 +109,61 @@ namespace PlanBDesktop.Tests
         });
 
         [Fact]
+        public void TaskListAndPreviewUseTheExactWindowAliasAndUpdateWhenItChanges() => Sta(() =>
+        {
+            const string workId = "Vivaldi.UserData.Profile";
+            const string personalId = "Vivaldi.UserData.profile";
+            const string image = @"C:\Apps\Editor.exe";
+            using var rig = new MetadataCacheRig();
+            rig.State.Product = "Vivaldi";
+            rig.State.Aumid = workId;
+            var ui = new QueuedNameContext();
+            var settings = new Settings();
+            var work = Window("Work tab");
+            var personal = Window("Personal tab");
+            var windows = new System.Collections.ObjectModel.ObservableCollection<object> { work };
+            using var names = new TaskDisplayNames(windows, rig.Service, _ => new IntPtr(7), ui, resolver: null, settings: settings);
+            Assert.True(names.WhenIdle.Wait(TimeSpan.FromSeconds(10))); ui.Drain();
+            rig.State.Aumid = personalId;
+            windows.Add(personal);
+            Assert.True(names.WhenIdle.Wait(TimeSpan.FromSeconds(10))); ui.Drain();
+
+            var listRow = new ListBoxItem { DataContext = work };
+            var previewRow = new ContentPresenter { DataContext = personal };
+            foreach (var row in new FrameworkElement[] { listRow, previewRow })
+            {
+                TaskNameBinding.SetOwner(row, names);
+                TaskNameBinding.SetEnabled(row, true);
+                row.RaiseEvent(new RoutedEventArgs(FrameworkElement.LoadedEvent));
+            }
+
+            Assert.Equal("Vivaldi", TaskNameBinding.GetDisplayName(listRow));
+            Assert.Equal("Vivaldi", TaskNameBinding.GetDisplayName(previewRow));
+            int reads = rig.State.RevisionReads;
+            string workKey = ForegroundApplicationPreference.AliasKeyFor(null, workId, image);
+            string personalKey = ForegroundApplicationPreference.AliasKeyFor(null, personalId, image);
+            settings.ForegroundApplications = settings.ForegroundApplications.Add(workKey, new("Work", false));
+            ui.Drain();
+            Assert.Equal("Work", TaskNameBinding.GetDisplayName(listRow));
+            Assert.Equal("Vivaldi", TaskNameBinding.GetDisplayName(previewRow));
+
+            settings.ForegroundApplications = settings.ForegroundApplications.Add(personalKey, new("Personal", false));
+            ui.Drain();
+            Assert.Equal("Work · 1", TaskNameBinding.GetAccessibleName(listRow));
+            Assert.Equal("Personal · 2", TaskNameBinding.GetAccessibleName(previewRow));
+            Assert.Equal("Vivaldi", names.DisplayName); // The shared group spans both profiles.
+            Assert.Equal("Work", names.GetDisplayName(new[] { work }));
+
+            settings.ForegroundApplications = settings.ForegroundApplications.Remove(workKey);
+            ui.Drain();
+            Assert.Equal("Vivaldi", TaskNameBinding.GetDisplayName(listRow));
+            Assert.Equal("Personal", TaskNameBinding.GetDisplayName(previewRow));
+            Assert.Equal(reads, rig.State.RevisionReads);
+            TaskNameBinding.SetEnabled(listRow, false);
+            TaskNameBinding.SetEnabled(previewRow, false);
+        });
+
+        [Fact]
         public void ItemPeerWithoutContainerHasSafeNameInsteadOfToStringFallback() => Sta(() =>
         {
             var canary = Window("tab-CANARY-L1 browsing session");

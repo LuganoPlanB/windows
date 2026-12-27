@@ -9,6 +9,14 @@ using Microsoft.Extensions.Hosting;
 
 namespace PlanBDesktop.Infrastructure.Services
 {
+    /// <summary>Verified identity and naming inputs for an explicit window inspection.</summary>
+    public sealed record WindowIdentityDetails(AppNameInput Name, uint ProcessId, long ProcessStarted,
+        string WindowAumid, string ProcessAumid, string ImagePath, ImageRevision ImageRevision,
+        string PackageRevision, bool AumidUnavailable)
+    {
+        public override string ToString() => nameof(WindowIdentityDetails);
+    }
+
     /// <summary>Bounded native work and immutable revision-keyed application metadata.
     /// No window object, alias table or UI callback is held by this singleton.</summary>
     public sealed class WindowMetadataService : IDisposable
@@ -57,6 +65,18 @@ namespace PlanBDesktop.Infrastructure.Services
 
         public async Task<AppNameInput> ReadAsync(IntPtr window, CultureInfo culture, CancellationToken cancellationToken = default) =>
             (await ReadObservationAsync(window, culture, cancellationToken).ConfigureAwait(false))?.Name;
+
+        /// <summary>Reads both sources of the app ID, along with the metadata Plan B uses for naming.</summary>
+        public async Task<WindowIdentityDetails> ReadIdentityDetailsAsync(IntPtr window, CultureInfo culture,
+            CancellationToken cancellationToken = default)
+        {
+            var observation = await ReadObservationAsync(window, culture, cancellationToken).ConfigureAwait(false);
+            if (observation == null) return null;
+            var identity = observation.Identity;
+            return new WindowIdentityDetails(observation.Name, identity.ProcessId, identity.ProcessStarted,
+                identity.WindowAumid, identity.ProcessAumid, identity.ImagePath, identity.ImageRevision,
+                identity.PackageRevision, identity.AumidUnavailable);
+        }
 
         internal async Task<WindowNameObservation> ReadObservationAsync(IntPtr window, CultureInfo culture, CancellationToken cancellationToken = default)
         {

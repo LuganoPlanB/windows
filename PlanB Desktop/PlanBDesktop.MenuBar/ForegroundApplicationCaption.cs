@@ -20,6 +20,7 @@ namespace PlanBDesktop.MenuBar
         private readonly MenuItem menu;
         private readonly TextBox alias;
         private readonly CheckBox browser;
+        private readonly MenuItem info;
         private readonly WindowMetadataService metadata;
         private readonly Settings settings;
         private readonly DispatcherTimer saveTimer;
@@ -30,20 +31,21 @@ namespace PlanBDesktop.MenuBar
         private IntPtr current;
         private uint process;
         private WindowLabelSession session;
-        private string key;
-        private string editKey;
+        private (string Alias, string Browser) keys;
+        private (string Alias, string Browser) editKeys;
         private ForegroundApplicationPreference draft;
         private BrowserProfileCaption profile;
         private long probe;
         private bool loading, refreshQueued, disposed, detectionEnabled;
 
-        internal ForegroundApplicationCaption(TextBlock caption, MenuItem menu, TextBox alias, CheckBox browser,
+        internal ForegroundApplicationCaption(TextBlock caption, MenuItem menu, TextBox alias, CheckBox browser, MenuItem info,
             WindowMetadataService metadata, Settings settings)
         {
             this.caption = caption;
             this.menu = menu;
             this.alias = alias;
             this.browser = browser;
+            this.info = info;
             this.metadata = metadata;
             this.settings = settings;
 
@@ -57,6 +59,7 @@ namespace PlanBDesktop.MenuBar
             alias.TextChanged += AliasChanged;
             browser.Checked += BrowserChanged;
             browser.Unchecked += BrowserChanged;
+            info.Click += ShowInfo;
             settings.PropertyChanged += SettingsChanged;
 
             callback = OnForegroundEvent;
@@ -114,12 +117,12 @@ namespace PlanBDesktop.MenuBar
             if (!ReferenceEquals(sender, name)) return;
             if (e.PropertyName == nameof(ApplicationNameState.IdentityRevision))
             {
-                var next = ForegroundApplicationPreference.KeyFor(name.IdentityKeys);
-                if (next != key)
+                var next = (name.ForegroundAliasKey, ForegroundApplicationPreference.KeyFor(name.IdentityKeys));
+                if (next != keys)
                 {
                     menu.IsSubmenuOpen = false;
                     EndEdit();
-                    key = next;
+                    keys = next;
                     ProbeProfile();
                 }
             }
@@ -129,7 +132,10 @@ namespace PlanBDesktop.MenuBar
         private ForegroundApplicationPreference ReadPreference(string identity) =>
             identity != null && settings.ForegroundApplications.TryGetValue(identity, out var value) ? value : null;
 
-        private ForegroundApplicationPreference Preference => editKey != null && editKey == key ? draft : ReadPreference(key);
+        private ForegroundApplicationPreference ReadPreferences((string Alias, string Browser) scope) =>
+            new(ReadPreference(scope.Alias)?.Alias, ReadPreference(scope.Browser)?.Browser == true);
+
+        private ForegroundApplicationPreference Preference => draft ?? ReadPreferences(keys);
 
         private void Render()
         {
@@ -141,14 +147,26 @@ namespace PlanBDesktop.MenuBar
             string text = string.IsNullOrEmpty(suffix) || string.IsNullOrEmpty(label) ? label : label + " · " + suffix;
             if (caption.Text != text) caption.Text = text;
             menu.Visibility = string.IsNullOrEmpty(label) ? Visibility.Collapsed : Visibility.Visible;
-            menu.IsEnabled = key != null;
+            menu.IsEnabled = process != 0;
+            alias.IsEnabled = keys.Alias != null;
+            browser.IsEnabled = keys.Browser != null;
+        }
+
+        /// <summary>Inspects the window tracked before the menu or dialog acquired focus.</summary>
+        private async void ShowInfo(object sender, RoutedEventArgs e)
+        {
+            if (disposed || process == 0 || current == IntPtr.Zero || Window.GetWindow(caption) is not { IsLoaded: true } owner)
+                return;
+
+            var dialog = new ForegroundAppInfoWindow { Owner = owner };
+            await dialog.ShowSnapshotAsync(metadata, current, process, caption.Text, name?.Name, keys.Alias);
         }
 
         private void Opened(object sender, RoutedEventArgs e)
         {
-            if (!ReferenceEquals(sender, e.Source) || key == null) return;
-            editKey = key;
-            draft = ReadPreference(editKey);
+            if (!ReferenceEquals(sender, e.Source) || keys == default) return;
+            editKeys = keys;
+            draft = ReadPreferences(editKeys);
             loading = true;
             try
             {
@@ -171,11 +189,11 @@ namespace PlanBDesktop.MenuBar
 
         private void Edited()
         {
-            if (loading || editKey == null || editKey != key) return;
+            if (loading || draft == null || editKeys != keys) return;
             string text = ForegroundApplicationPreference.CleanAlias(alias.Text);
             if (text == null && !string.IsNullOrWhiteSpace(alias.Text)) text = draft?.Alias;
             bool enabled = browser.IsChecked == true;
-            var next = text != null || enabled ? new ForegroundApplicationPreference(text, enabled) : null;
+            var next = new ForegroundApplicationPreference(text, enabled);
             if (draft == next) return;
 
             bool browserChanged = (draft?.Browser == true) != enabled;
@@ -188,7 +206,7 @@ namespace PlanBDesktop.MenuBar
 
         private void SettingsChanged(object sender, PropertyChangedEventArgs e)
         {
-            if (e.PropertyName != nameof(Settings.ForegroundApplications) || editKey != null) return;
+            if (e.PropertyName != nameof(Settings.ForegroundApplications) || draft != null) return;
             if (detectionEnabled != (Preference?.Browser == true)) ProbeProfile();
             else Render();
         }
@@ -198,16 +216,28 @@ namespace PlanBDesktop.MenuBar
         private void CommitEdit()
         {
             saveTimer.Stop();
-            if (editKey == null || draft == ReadPreference(editKey)) return;
+            if (draft == null || draft == ReadPreferences(editKeys)) return;
             var preferences = settings.ForegroundApplications;
-            settings.ForegroundApplications = draft == null
-                ? preferences.Remove(editKey) : preferences.SetItem(editKey, draft);
+
+            void Save(string key, Func<ForegroundApplicationPreference, ForegroundApplicationPreference> update)
+            {
+                if (key == null) return;
+                var current = preferences.TryGetValue(key, out var saved)
+                    ? saved : new ForegroundApplicationPreference(null, false);
+                var next = update(current);
+                preferences = next.Alias == null && !next.Browser
+                    ? preferences.Remove(key) : preferences.SetItem(key, next);
+            }
+
+            Save(editKeys.Alias, value => value with { Alias = draft.Alias });
+            Save(editKeys.Browser, value => value with { Browser = draft.Browser });
+            settings.ForegroundApplications = preferences;
         }
 
         private void EndEdit()
         {
             CommitEdit();
-            editKey = null;
+            editKeys = default;
             draft = null;
         }
 
@@ -245,6 +275,7 @@ namespace PlanBDesktop.MenuBar
             alias.TextChanged -= AliasChanged;
             browser.Checked -= BrowserChanged;
             browser.Unchecked -= BrowserChanged;
+            info.Click -= ShowInfo;
             settings.PropertyChanged -= SettingsChanged;
             ResetSession();
             GC.KeepAlive(callback);
@@ -255,7 +286,7 @@ namespace PlanBDesktop.MenuBar
             ++probe;
             detectionEnabled = false;
             profile = null;
-            key = null;
+            keys = default;
             if (name != null) name.PropertyChanged -= NameChanged;
             name = null;
             session?.Dispose();
