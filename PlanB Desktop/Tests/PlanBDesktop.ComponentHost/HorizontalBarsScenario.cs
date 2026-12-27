@@ -79,7 +79,7 @@ namespace PlanBDesktop.Testing
                 File.WriteAllText(profile.AppGrabberFile, catalogXml); File.WriteAllText(profile.AppGrabberFile + ".bak", catalogXml);
                 var settings = new Settings { Language = "en_US", EnableMenuBar = true, EnableTaskbar = false,
                     EnableSysTray = false, EnableMenuExtraClock = true, EnableMenuExtraVolume = false,
-                    EnableMenuExtraSearch = false, EnableMenuExtraActionCenter = false, EnablePlacesMenu = false,
+                    EnableMenuExtraSearch = false, EnablePlacesMenu = false,
                     EnableMenuBarShadow = false, EnableMenuBarBlur = false, EnableTaskbarThumbnails = false, FullWidthTaskBar = true,
                     EnableMenuBarMultiMon = false, EnableTaskbarMultiMon = false, TaskbarGroupingStyle = 1 };
                 SyntheticSettings.Publish(settings);
@@ -117,7 +117,7 @@ namespace PlanBDesktop.Testing
                 shell = host.Services.GetRequiredService<ShellManagerService>(); manager = host.Services.GetRequiredService<WindowManager>();
                 manager.TaskbarCreated += (_, _) => taskbarCreatedCallbacks++;
                 coordinator = host.Services.GetRequiredService<DesktopConfigurationService>();
-                extension = new(facade, shell, host.Services.GetRequiredService<ICommandService>(), settings, null, host.Services.GetRequiredService<MenuBarWidgetService>()); extension.Start();
+                extension = new(facade, shell, settings, null, host.Services.GetRequiredService<MenuBarWidgetService>()); extension.Start();
                 host.Services.GetRequiredService<MenuConfigurationIntegration>().Bind();
                 Require(!shell.ShellManager.Tasks.GroupedWindows.Cast<object>().Any(), "no-native-task-ingestion");
                 var inventory = (System.Collections.IList)((ICollectionView)shell.ShellManager.Tasks.GroupedWindows).SourceCollection;

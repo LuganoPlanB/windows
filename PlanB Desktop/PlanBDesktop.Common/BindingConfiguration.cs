@@ -138,7 +138,6 @@ namespace PlanBDesktop.Common
             void Add(string chord) { if (BindingChord.TryParse(chord, out var value)) result.Add(value); }
             void Saved(string[] values) { if (values != null) Add(string.Join('+', values)); }
             if (settings.EnablePlanBMenuHotKey) Saved(settings.PlanBMenuHotKey);
-            if (settings.EnableMenuExtraClock) Add("Win+Alt+D");
             if (settings.EnableMenuExtraSearch) Add("Win+S");
             return result;
         }

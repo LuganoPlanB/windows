@@ -53,7 +53,6 @@ namespace PlanBDesktop.Infrastructure.Services
                 ["shell.add-to-quick-launch"] = "AddToQuickLaunch",
                 ["shell.toggle-menu"] = "TogglePlanBMenu",
                 ["shell.toggle-programs-menu"] = "ToggleProgramsMenu",
-                ["shell.toggle-calendar"] = "ToggleCalendar",
                 ["shell.toggle-search"] = "ToggleSearch"
             });
 

@@ -26,8 +26,8 @@ namespace PlanBDesktop.Tests
         private void Write(string file, string text) => File.WriteAllText(Path.Combine(root, file), text, new UTF8Encoding(false));
 
         [Theory]
-        [InlineData("commands", "list", 11)]
-        [InlineData("widgets", "list", 15)]
+        [InlineData("commands", "list", 10)]
+        [InlineData("widgets", "list", 14)]
         public void ListsProductionDefinitionsWithoutApplicationOrProfile(string noun, string verb, int count)
         {
             var result = Run(noun, verb, "--json");
@@ -164,7 +164,7 @@ namespace PlanBDesktop.Tests
         public void TextListingsAndValidationHaveNoJsonEnvelope()
         {
             Assert.StartsWith("catalog.launch", Run("commands", "list").Out);
-            Assert.StartsWith("action-center", Run("widgets", "list").Out);
+            Assert.StartsWith("clock", Run("widgets", "list").Out);
             Assert.StartsWith("valid:", Run("config", "validate", "--config", root).Out);
             Assert.Equal(2, Run("config", "validate", "--config", root, "--config", root).Code);
             Assert.Equal(2, Run("config", "validate", "--config", "relative").Code);

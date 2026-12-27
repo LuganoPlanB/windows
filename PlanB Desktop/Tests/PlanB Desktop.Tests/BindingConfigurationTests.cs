@@ -102,7 +102,6 @@ namespace PlanBDesktop.Tests
         }
         [Theory]
         [InlineData("Ctrl+Alt+F10")]
-        [InlineData("Win+Alt+D")]
         [InlineData("Win+S")]
         public void ExistingFeatureBindingsWinOverNewConflicts(string chord)
         {

@@ -7,21 +7,18 @@ using PlanBDesktop.Infrastructure.ObjectModel;
 using System;
 using System.Collections.Generic;
 using System.Windows.Controls;
-using PlanBDesktop.Common.Helpers;
 
 namespace PlanBDesktop.MenuBarExtensions
 {
     class ClockMenuBarExtension : UserControlMenuBarExtension, IDisposable
     {
-        private readonly ICommandService _commandService;
         private readonly Settings _settings;
         private readonly List<Clock> _clocks = new List<Clock>();
         public override PlanBDesktop.Application.Structs.WidgetDescriptor WidgetDescriptor => Describe("clock");
         public override bool IsEnabled(IMenuBar host) => _settings.EnableMenuExtraClock;
 
-        internal ClockMenuBarExtension(ICommandService commandService, Settings settings)
+        internal ClockMenuBarExtension(Settings settings)
         {
-            _commandService = commandService;
             _settings = settings;
 
             // register time changed handler to receive time zone updates for the clock to update correctly
@@ -35,7 +32,7 @@ namespace PlanBDesktop.MenuBarExtensions
                 return null;
             }
             
-            Clock clock = new Clock(host, _commandService, _settings);
+            Clock clock = new Clock(host, _settings);
             _clocks.Add(clock);
             return clock;
         }
@@ -47,25 +44,6 @@ namespace PlanBDesktop.MenuBarExtensions
                 clock.Host = null;
                 _clocks.Remove(clock);
                 clock.Stop();
-            }
-        }
-
-        internal void OnShowClock()
-        {
-            foreach (Clock clock in _clocks)
-            {
-                if (_settings.EnableMenuBarMultiMon)
-                {
-                    if (CursorHelper.IsCursorOnScreen(System.Windows.Forms.Screen.FromHandle(clock.Host.GetHandle())))
-                    {
-                        clock.ToggleClockDisplay();
-                        return;
-                    }
-
-                    continue;
-                }
-
-                clock.ToggleClockDisplay();
             }
         }
 

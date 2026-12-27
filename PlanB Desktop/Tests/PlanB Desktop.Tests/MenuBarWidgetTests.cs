@@ -109,13 +109,13 @@ namespace PlanBDesktop.Tests
         {
             var settings = new Settings { EnableSysTray = false, EnableMenuExtraSearch = false };
             var app = new Facade(); using var shell = new ShellManagerService(settings); using var widgets = new MenuBarWidgetService(app);
-            var extension = new MenuBarExtensionsShellExtension(app, shell, null, settings, widgets: widgets);
+            var extension = new MenuBarExtensionsShellExtension(app, shell, settings, widgets: widgets);
             extension.Start(); extension.Start();
-            Assert.Equal(new[] { "tray", "volume", "action-center", "clock", "search", "console" }, extension.MenuExtras.Cast<UserControlMenuBarExtension>().Select(e => e.WidgetDescriptor.Id));
-            Assert.Equal(6, app.MenuBarExtensions.Count); Assert.Equal(IntPtr.Zero, shell.ShellManager.NotificationArea.Handle);
+            Assert.Equal(new[] { "tray", "volume", "console", "clock", "search" }, extension.MenuExtras.Cast<UserControlMenuBarExtension>().Select(e => e.WidgetDescriptor.Id));
+            Assert.Equal(5, app.MenuBarExtensions.Count); Assert.Equal(IntPtr.Zero, shell.ShellManager.NotificationArea.Handle);
             Assert.False(extension.MenuExtras.Cast<UserControlMenuBarExtension>().First(e => e.WidgetDescriptor.Id == "tray").IsEnabled(new Bar()));
             extension.Stop(); extension.Stop(); Assert.Empty(app.MenuBarExtensions); Assert.Empty(extension.MenuExtras);
-            extension.Start(); Assert.Equal(6, app.MenuBarExtensions.Count); extension.Stop();
+            extension.Start(); Assert.Equal(5, app.MenuBarExtensions.Count); extension.Stop();
             return Task.CompletedTask;
         });
 

@@ -17,7 +17,6 @@
     <!-- Image resources -->
     <BitmapImage x:Key="MenuIcon" UriSource="pack://application:,,,/PlanBDesktop;component/Resources/planBMenuBlack.png"></BitmapImage>
     <BitmapImage x:Key="SearchIcon" UriSource="pack://application:,,,/PlanBDesktop;component/Resources/searchBlack.png"></BitmapImage>
-    <BitmapImage x:Key="ActionCenterIcon" UriSource="pack://application:,,,/PlanBDesktop;component/Resources/actionCenterBlack.png"></BitmapImage>
     <BitmapImage x:Key="VolumeIcon" UriSource="pack://application:,,,/PlanBDesktop;component/Resources/volumeIconBlack.png"></BitmapImage>
     <BitmapImage x:Key="VolumeLowIcon" UriSource="pack://application:,,,/PlanBDesktop;component/Resources/volumeLowIconBlack.png"></BitmapImage>
     <BitmapImage x:Key="VolumeOffIcon" UriSource="pack://application:,,,/PlanBDesktop;component/Resources/volumeOffIconBlack.png"></BitmapImage>

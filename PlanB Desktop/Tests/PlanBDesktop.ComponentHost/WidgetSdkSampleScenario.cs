@@ -91,13 +91,13 @@ namespace PlanBDesktop.Testing
                 Require(TrustedWidgetSettings.ReadAndApply(registry, config), "initial-declarative-settings");
                 app = new System.Windows.Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
                 var settings = new Settings { Language = "en_US", EnableSysTray = false, EnableMenuExtraClock = true,
-                    EnableMenuExtraVolume = false, EnableMenuExtraSearch = false, EnableMenuExtraActionCenter = false,
+                    EnableMenuExtraVolume = false, EnableMenuExtraSearch = false,
                     };
                 SyntheticSettings.Publish(settings);
                 app.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("pack://application:,,,/PlanBDesktop;component/Themes/PlanB.xaml") });
                 var facade = new SettingsLiveReloadScenario.ApplicationFacade(app.Dispatcher);
                 shell = new(settings); widgets = new(facade, registry);
-                inbox = new(facade, shell, null, settings, widgets: widgets); inbox.Start();
+                inbox = new(facade, shell, settings, widgets: widgets); inbox.Start();
                 surface = new HorizontalRegionHost { Height = 48 };
                 surface.Configure(new[] { "clock" }, Array.Empty<string>(), new[] { "compatibility" });
                 var body = new StackPanel { Margin = new Thickness(18) };

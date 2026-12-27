@@ -596,7 +596,6 @@ namespace PlanBDesktop.Common.Localization
 
         public static string sSettings_MenuBar_EnableMenuExtraVolume => getString();
 
-        public static string sSettings_MenuBar_EnableMenuExtraActionCenter => getString();
 
         public static string sSettings_MenuBar_EnableMenuExtraClock => getString();
 
@@ -776,7 +775,6 @@ namespace PlanBDesktop.Common.Localization
 
         public static string sCommand_ToggleProgramsMenu => getString();
 
-        public static string sCommand_ToggleCalendar => getString();
 
         public static string sCommand_ToggleSearch => getString();
         public static string sSettings_Aliases_Unresolved => getString();

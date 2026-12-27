@@ -47,16 +47,4 @@ public class ConsoleInputTests
     {
         Assert.Equal(new Rectangle(left, y, w, h), ConsoleInput.Bounds(new Rectangle(x, y, width, height)));
     }
-
-    [Theory]
-    [InlineData("", 0, 0, "Hello", "Hello")]
-    [InlineData("One", 3, 0, "two", " two")]
-    [InlineData("One\r\n", 5, 0, "Two", "Two")]
-    [InlineData("One two.", 4, 3, "three", "three")]
-    [InlineData("two", 0, 0, "One", "One ")]
-    [InlineData("Wait", 4, 0, "!", "!")]
-    public void FinalPhraseRespectsCaretAndSelection(string text, int start, int length, string phrase, string expected)
-    {
-        Assert.Equal(expected, ConsoleInput.Insert(text, start, length, phrase));
-    }
 }

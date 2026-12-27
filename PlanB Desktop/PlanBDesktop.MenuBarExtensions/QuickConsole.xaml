@@ -7,24 +7,27 @@
         Title="Quick console" WindowStyle="None" ResizeMode="NoResize"
         ShowInTaskbar="False" AllowsTransparency="True" Topmost="True" Background="Transparent"
         FontFamily="{DynamicResource GlobalFontFamily}" FontSize="{DynamicResource MediumFontSize}"
-        Foreground="{DynamicResource MenuHeaderForeground}">
-    <Border Background="{DynamicResource MenuBarBackground}" Padding="18,12,18,16"
-            BorderThickness="0,0,0,2" BorderBrush="{DynamicResource MenuHeaderPressedGradient}">
+        Foreground="{DynamicResource MenuItemForeground}">
+    <Border Background="{DynamicResource MenuBackgroundGradient}" Padding="18,12,18,16"
+            BorderThickness="0,0,0,2" BorderBrush="{DynamicResource MenuBorderBrush}">
         <Border.RenderTransform>
             <TranslateTransform x:Name="Slide" />
         </Border.RenderTransform>
         <DockPanel>
-            <DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
-                <TextBlock DockPanel.Dock="Right" Text="Esc   Close and clear" Opacity=".7"/>
-                <Button x:Name="Mic" HorizontalAlignment="Left" Background="Transparent"
-                        BorderThickness="0" Foreground="{DynamicResource MenuHeaderForeground}"
-                        Click="ToggleMicrophone" Content="Keyboard only" IsEnabled="False"/>
-            </DockPanel>
+            <TextBlock DockPanel.Dock="Bottom" HorizontalAlignment="Right" Margin="0,10,0,0"
+                       Text="Esc   Close and clear" Opacity=".7" />
             <TextBox x:Name="Editor" AutomationProperties.Name="Quick console input"
                      AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
-                     Foreground="{DynamicResource MenuHeaderForeground}" CaretBrush="{DynamicResource MenuHeaderForeground}"
-                     FontFamily="{DynamicResource GlobalFontFamily}" FontSize="{DynamicResource MediumFontSize}"
-                     BorderThickness="0" Background="Transparent" />
+                     Foreground="{DynamicResource MenuItemForeground}" CaretBrush="{DynamicResource MenuItemForeground}"
+                     FontFamily="{DynamicResource GlobalFontFamily}" FontSize="{DynamicResource MediumFontSize}">
+                <TextBox.Template>
+                    <ControlTemplate TargetType="{x:Type TextBox}">
+                        <ScrollViewer x:Name="PART_ContentHost" Background="Transparent"
+                                      HorizontalScrollBarVisibility="Disabled"
+                                      VerticalScrollBarVisibility="{TemplateBinding VerticalScrollBarVisibility}" />
+                    </ControlTemplate>
+                </TextBox.Template>
+            </TextBox>
         </DockPanel>
     </Border>
 </Window>

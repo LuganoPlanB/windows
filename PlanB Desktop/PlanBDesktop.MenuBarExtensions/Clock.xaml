@@ -10,35 +10,31 @@
     <Menu Style="{StaticResource PlanBMenuBarMainContainerStyle}">
         <MenuItem x:Name="ClockMenuItem"
                   ItemContainerStyle="{StaticResource PlanBMenuItemContainerStyle}"
-                  SubmenuOpened="ClockMenuItem_SubmenuOpened">
+                  FontFamily="{DynamicResource MenuBarFontFamily}"
+                  FontWeight="{DynamicResource MenuBarFontWeight}"
+                  FontStyle="{DynamicResource MenuBarFontStyle}"
+                  FontSize="{DynamicResource LargeFontSize}"
+                  Foreground="{DynamicResource MenuHeaderForeground}"
+                  Height="{DynamicResource AppearanceMenuHeaderHeight}"
+                  VerticalAlignment="Top"
+                  Margin="0,-2,0,0"
+                  Padding="13,1,13,0"
+                  Effect="{DynamicResource MenuHeaderShadow}"
+                  FocusVisualStyle="{x:Null}"
+                  AutomationProperties.Name="{Binding Path=(l10n:DisplayString.sMenuBar_OpenActionCenter)}"
+                  Click="OpenNotifications">
+            <MenuItem.Template>
+                <ControlTemplate TargetType="{x:Type MenuItem}">
+                    <Border Background="Transparent" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter ContentSource="Header" RecognizesAccessKey="True"
+                                          VerticalAlignment="Center" />
+                    </Border>
+                </ControlTemplate>
+            </MenuItem.Template>
             <MenuItem.Header>
                 <TextBlock Name="dateText"
                            ToolTipService.Placement="Bottom" />
             </MenuItem.Header>
-            <MenuItem StaysOpenOnClick="True">
-                <MenuItem.Header>
-                    <Calendar Name="monthCalendar"
-                              Style="{StaticResource PlanBCalendarStyle}"
-                              HorizontalAlignment="Center"
-                              VerticalAlignment="Center" />
-                </MenuItem.Header>
-                <MenuItem.Template>
-                    <ControlTemplate TargetType="{x:Type MenuItem}">
-                        <ContentPresenter x:Name="HeaderHost"
-                                          RecognizesAccessKey="True"
-                                          ContentSource="Header" />
-                    </ControlTemplate>
-                </MenuItem.Template>
-            </MenuItem>
-            <MenuItem Click="OpenTimeDateCPL"
-                      Header="{Binding Path=(l10n:DisplayString.sMenuBar_OpenDateTimeSettings)}"
-                      Style="{StaticResource {x:Type MenuItem}}">
-                <MenuItem.Icon>
-                    <Image Source="{DynamicResource DateTimeIcon}"
-                           Width="16"
-                           Height="16" />
-                </MenuItem.Icon>
-            </MenuItem>
         </MenuItem>
     </Menu>
 </UserControl>

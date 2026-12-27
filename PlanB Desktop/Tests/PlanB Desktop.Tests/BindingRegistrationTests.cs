@@ -128,7 +128,6 @@ namespace PlanBDesktop.Tests
             internal ActionRequest Request;
             public IReadOnlyCollection<ActionDescriptor> Descriptors { get; } = new[] {
                 new ActionDescriptor("shell.about", ActionScope.Shell, false, Array.Empty<ActionParameterSchema>()),
-                new("shell.toggle-calendar", ActionScope.Shell, false, Array.Empty<ActionParameterSchema>()),
                 new("shell.toggle-menu", ActionScope.Shell, false, Array.Empty<ActionParameterSchema>()),
                 new("shell.toggle-search", ActionScope.Shell, false, Array.Empty<ActionParameterSchema>()),
                 new("shell.toggle-programs-menu", ActionScope.Shell, false, Array.Empty<ActionParameterSchema>()),
@@ -237,24 +236,22 @@ namespace PlanBDesktop.Tests
             }
             finally { BindingConfigurationState.Stage(old); }
         }
-        [Theory]
-        [InlineData(true, "Win+Alt+D")]
-        [InlineData(false, "Win+S")]
-        public void CalendarAndSearchCanBeReenabledWhenWindowsOwnsTheShortcut(bool calendar, string shortcut)
+        [Fact]
+        public void SearchCanBeReenabledWhenWindowsOwnsTheShortcut()
         {
-            BindingChord.TryParse(shortcut, out var chord);
+            BindingChord.TryParse("Win+S", out var chord);
             var native = new Native();
             native.Denied.Add(chord);
-            var settings = new Settings { EnablePlanBMenuHotKey = false, EnableMenuExtraClock = calendar, EnableMenuExtraSearch = !calendar };
+            var settings = new Settings { EnablePlanBMenuHotKey = false, EnableMenuExtraSearch = true };
             using var config = new SettingsConfiguration(settings, null, _ => { });
             var prior = BindingConfigurationState.Current;
             using var service = new DesktopBindingService(settings, new CommandStub(), new Actions(), new Targets(), native.Acquire);
             try
             {
                 service.Activate();
-                SetEnabled(false);
-                SetEnabled(true);
-                Assert.True(calendar ? settings.EnableMenuExtraClock : settings.EnableMenuExtraSearch);
+                settings.EnableMenuExtraSearch = false;
+                settings.EnableMenuExtraSearch = true;
+                Assert.True(settings.EnableMenuExtraSearch);
                 Assert.DoesNotContain(chord, native.Callbacks.Keys);
                 Assert.Equal(2, native.Attempts[chord]);
                 Assert.Null(service.LastFailure);
@@ -263,37 +260,31 @@ namespace PlanBDesktop.Tests
                 Assert.True(candidate.Apply(config).Applied);
                 Assert.Equal(2, native.Attempts[chord]);
 
-                SetEnabled(false);
+                settings.EnableMenuExtraSearch = false;
                 native.Denied.Clear();
-                SetEnabled(true);
+                settings.EnableMenuExtraSearch = true;
                 Assert.Contains(chord, native.Callbacks.Keys);
                 Assert.Equal(3, native.Attempts[chord]);
             }
             finally { BindingConfigurationState.Stage(prior); }
-
-            void SetEnabled(bool enabled)
-            {
-                if (calendar) settings.EnableMenuExtraClock = enabled;
-                else settings.EnableMenuExtraSearch = enabled;
-            }
         }
 
         [Fact]
         public void NewSavedLegacyCollisionIsRejectedAndInheritedPrioritySurvivesReload()
         {
             var native = new Native(); var settings = new Settings { EnablePlanBMenuHotKey = true,
-                PlanBMenuHotKey = new[] { "Ctrl", "Alt", "A" }, EnableMenuExtraClock = true, EnableMenuExtraSearch = false };
+                PlanBMenuHotKey = new[] { "Ctrl", "Alt", "A" }, EnableMenuExtraSearch = true };
             int saves = 0;
             using var config = new SettingsConfiguration(settings, null, _ => saves++) { Transition = new SettingsTransition() };
             using var service = new DesktopBindingService(settings, new CommandStub(), new Actions(), new Targets(), native.Acquire);
-            service.Activate(); settings.PlanBMenuHotKey = new[] { "Win", "Alt", "D" };
+            service.Activate(); settings.PlanBMenuHotKey = new[] { "Win", "S" };
             Assert.Equal(new[] { "Ctrl", "Alt", "A" }, settings.PlanBMenuHotKey); Assert.Equal(2, native.Callbacks.Count);
             Assert.Equal(SettingsChangeStatus.Failed, config.LastEdit.Status);
             Assert.Equal(new[] { "Ctrl", "Alt", "A" }, config.PreferenceSnapshot.Input.MenuHotKey); Assert.Equal(0, saves);
             Assert.Equal("legacy-binding-conflict", service.LastFailure.Code);
             service.Dispose();
             var inherited = new Settings { EnablePlanBMenuHotKey = true,
-                PlanBMenuHotKey = new[] { "Win", "Alt", "D" }, EnableMenuExtraClock = true, EnableMenuExtraSearch = false };
+                PlanBMenuHotKey = new[] { "Win", "S" }, EnableMenuExtraSearch = true };
             using var inheritedConfig = new SettingsConfiguration(inherited, null, _ => { });
             using var inheritedService = new DesktopBindingService(inherited, new CommandStub(), new Actions(), new Targets(), native.Acquire);
             inheritedService.Activate(); Assert.Single(native.Callbacks);
@@ -396,7 +387,7 @@ namespace PlanBDesktop.Tests
             finally { BindingConfigurationState.Stage(prior); }
         }
         [Theory]
-        [InlineData("shell.toggle-calendar")][InlineData("shell.toggle-search")][InlineData("shell.toggle-menu")]
+        [InlineData("shell.toggle-search")][InlineData("shell.toggle-menu")]
         public void FeatureEnableAndDisableOwnConfiguredKeyLifetimes(string action)
         {
             var native = new Native(); var settings = new Settings { EnablePlanBMenuHotKey = false, EnableMenuExtraClock = false, EnableMenuExtraSearch = false };
@@ -409,7 +400,7 @@ namespace PlanBDesktop.Tests
                 Assert.False(native.Callbacks.ContainsKey(Key('A')));
                 void Enabled(bool value)
                 {
-                    switch (action) { case "shell.toggle-calendar": settings.EnableMenuExtraClock = value; break;
+                    switch (action) {
                         case "shell.toggle-search": settings.EnableMenuExtraSearch = value; break;
                         case "shell.toggle-menu": settings.EnablePlanBMenuHotKey = value; break;
                         default: throw new InvalidOperationException("Unknown feature"); }

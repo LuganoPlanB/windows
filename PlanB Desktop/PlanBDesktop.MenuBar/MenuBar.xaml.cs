@@ -350,7 +350,6 @@ namespace PlanBDesktop.MenuBar
                         UpdatePosition();
 
                         break;
-                    case nameof(_settings.EnableMenuExtraActionCenter):
                     case nameof(_settings.EnableMenuExtraClock):
                     case nameof(_settings.EnableMenuExtraSearch):
                     case nameof(_settings.EnableMenuExtraVolume):

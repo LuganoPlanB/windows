@@ -15,7 +15,6 @@ namespace PlanBDesktop.MenuBarExtensions
     public sealed class MenuBarExtensionsShellExtension : IShellExtension
     {
         private readonly IPlanBApplication _planBApplication;
-        private readonly ICommandService _commandService;
         private readonly Settings _settings;
         private readonly ShellManagerService _shellManager;
         private readonly WindowMetadataService _metadata;
@@ -24,13 +23,12 @@ namespace PlanBDesktop.MenuBarExtensions
 
         public List<IMenuBarExtension> MenuExtras { get; private set; }
 
-        public MenuBarExtensionsShellExtension(IPlanBApplication planBApplication, ShellManagerService shellManagerService, ICommandService commandService, Settings settings, WindowMetadataService metadata)
-            : this(planBApplication, shellManagerService, commandService, settings, metadata, null) { }
+        public MenuBarExtensionsShellExtension(IPlanBApplication planBApplication, ShellManagerService shellManagerService, Settings settings, WindowMetadataService metadata)
+            : this(planBApplication, shellManagerService, settings, metadata, null) { }
 
-        public MenuBarExtensionsShellExtension(IPlanBApplication planBApplication, ShellManagerService shellManagerService, ICommandService commandService, Settings settings, WindowMetadataService metadata = null, MenuBarWidgetService widgets = null)
+        public MenuBarExtensionsShellExtension(IPlanBApplication planBApplication, ShellManagerService shellManagerService, Settings settings, WindowMetadataService metadata = null, MenuBarWidgetService widgets = null)
         {
             _planBApplication = planBApplication;
-            _commandService = commandService;
             _settings = settings;
             _shellManager = shellManagerService;
             _metadata = metadata;
@@ -43,10 +41,9 @@ namespace PlanBDesktop.MenuBarExtensions
             if (_started) return;
             MenuExtras.AddRange(new SystemTrayMenuBarExtension(_shellManager, _settings, _metadata),
                                 new VolumeMenuBarExtension(_settings),
-                                new ActionCenterMenuBarExtension(_settings),
-                                new ClockMenuBarExtension(_commandService, _settings),
-                                new SearchMenuBarExtension(_settings),
-                                new ConsoleMenuBarExtension());
+                                new ConsoleMenuBarExtension(),
+                                new ClockMenuBarExtension(_settings),
+                                new SearchMenuBarExtension(_settings));
 
             MenuExtras.AddTo(_planBApplication.MenuBarExtensions);
             _started = true;

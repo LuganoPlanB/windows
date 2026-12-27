@@ -503,7 +503,6 @@ namespace PlanBDesktop
             if (!EnvironmentHelper.IsWindows10OrBetter)
             {
                 chkEnableMenuBarBlur.Visibility = Visibility.Collapsed;
-                chkEnableMenuExtraActionCenter.Visibility = Visibility.Collapsed;
                 chkEnableMenuExtraVolume.Visibility = Visibility.Collapsed;
             }
         }
