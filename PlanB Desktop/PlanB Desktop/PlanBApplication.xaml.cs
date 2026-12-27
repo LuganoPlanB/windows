@@ -290,7 +290,19 @@ namespace PlanBDesktop
 
         public static string StartupPath => Path.GetDirectoryName((Assembly.GetEntryAssembly() ?? Assembly.GetExecutingAssembly()).Location);
 
-        public static Version ProductVersion => (Assembly.GetEntryAssembly() ?? Assembly.GetExecutingAssembly()).GetName().Version;
+        public static Version ProductVersion
+        {
+            get
+            {
+                var assembly = Assembly.GetEntryAssembly() ?? Assembly.GetExecutingAssembly();
+#if DEBUG
+                // Keep reporting the Git-derived build number when the assembly identity is fixed for Hot Reload.
+                if (Version.TryParse(assembly.GetCustomAttribute<AssemblyFileVersionAttribute>()?.Version, out var version))
+                    return version;
+#endif
+                return assembly.GetName().Version;
+            }
+        }
 
         public static string PlanBApplicationDataFolder => ApplicationIdentity.Profile.LocalDirectory;
 

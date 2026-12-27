@@ -1,0 +1,11 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- SPDX-FileCopyrightText: 2026-2027 Denis Roio, Plan B foundation -->
+<Project>
+  <!-- Hot Reload cannot update assembly references when the Git-derived identity changes. -->
+  <Target Name="SetDebugAssemblyIdentity" BeforeTargets="GenerateAssemblyNBGVVersionInfo"
+          Condition="'$(Configuration)' == 'Debug' and '$(PlanBRelease)' != 'true' and '$(MajorMinorVersion)' != ''">
+    <PropertyGroup>
+      <AssemblyVersion>$(MajorMinorVersion).0.0</AssemblyVersion>
+    </PropertyGroup>
+  </Target>
+</Project>
