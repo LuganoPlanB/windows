@@ -27,7 +27,7 @@ namespace PlanBDesktop.Tests
 
         [Theory]
         [InlineData("commands", "list", 11)]
-        [InlineData("widgets", "list", 14)]
+        [InlineData("widgets", "list", 15)]
         public void ListsProductionDefinitionsWithoutApplicationOrProfile(string noun, string verb, int count)
         {
             var result = Run(noun, verb, "--json");
@@ -46,6 +46,7 @@ namespace PlanBDesktop.Tests
             else
             {
                 Assert.Contains("stacks", ids);
+                Assert.Contains("console", ids);
                 Assert.Contains("quicklaunch", ids);
                 Assert.Contains("windows", ids);
                 Assert.DoesNotContain("show-desktop", ids);
