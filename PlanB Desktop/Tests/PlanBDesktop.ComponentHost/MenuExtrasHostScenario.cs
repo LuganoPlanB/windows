@@ -6,7 +6,6 @@ using PlanBDesktop.Common;
 using PlanBDesktop.Infrastructure.ObjectModel;
 using PlanBDesktop.Infrastructure.Services;
 using PlanBDesktop.MenuBarExtensions;
-using PlanBDesktop.MenuBarExtensions.Commands;
 using PlanBDesktop.Tests.Fixtures;
 using ManagedShell.WindowsTray;
 using System;
@@ -53,13 +52,13 @@ namespace PlanBDesktop.Testing
             try
             {
                 var settings = new Settings { Language = "en_US", EnableSysTray = true, EnableMenuExtraClock = true,
-                    EnableMenuExtraSearch = true, EnableMenuExtraVolume = true, EnableMenuExtraActionCenter = true, EnableMenuBarMultiMon = false };
+                    EnableMenuExtraSearch = true, EnableMenuExtraVolume = true, EnableMenuBarMultiMon = false };
                 SyntheticSettings.Publish(settings);
                 application.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("pack://application:,,,/PlanBDesktop;component/Themes/PlanB.xaml") });
                 var facade = new SettingsLiveReloadScenario.ApplicationFacade(application.Dispatcher);
                 shell = new(settings); metadata = new WindowMetadataService(new WindowIdentityLookup(), null);
-                widgets = new(facade); extension = new(facade, shell, null, settings, metadata, widgets);
-                extension.Start(); extension.Start(); Require(facade.MenuBarExtensions.Count == 6, "idempotent-extension-start");
+                widgets = new(facade); extension = new(facade, shell, settings, metadata, widgets);
+                extension.Start(); extension.Start(); Require(facade.MenuBarExtensions.Count == 5, "idempotent-extension-start");
                 var legacy = new Extra(false); var failing = new Extra(true); facade.MenuBarExtensions.Add(legacy); facade.MenuBarExtensions.Add(failing);
                 var first = new Grid(); var second = new Grid();
                 var body = new StackPanel { Margin = new Thickness(16) };
@@ -141,12 +140,6 @@ namespace PlanBDesktop.Testing
                         Require(ReferenceEquals(originalTray, first.Children.OfType<SystemTray>().Single()), "tray-retained-on-reorder");
                         facade.MenuBarExtensions.Reverse(); widgets.Refresh(primary, first, "primary");
                         widgets.Remove(secondary); await ComponentScenario.Present(window);
-                        var calendar = new ToggleCalendarCommand(new[] { extension }, settings);
-                        Require(calendar.Execute(), "existing-calendar-command-route");
-                        var clockMenu = (MenuItem)clock.FindName("ClockMenuItem"); Require(clockMenu.IsSubmenuOpen, "calendar-command-opens-real-popup");
-                        foreach (var item in first.Children.OfType<Clock>().Concat(second.Children.OfType<Clock>()))
-                            ((MenuItem)item.FindName("ClockMenuItem")).IsSubmenuOpen = false;
-                        calendar.Dispose();
                         widgets.Refresh(secondary, second, "secondary"); BindSynthetic();
                         await ComponentScenario.Present(window); IsolateBalloonInput();
                         // Deliberately unsafe projection must first be visible to the real UIA client.
@@ -154,6 +147,7 @@ namespace PlanBDesktop.Testing
                         await ComponentScenario.Present(window);
                         Require(AppNamePrivacyFixtures.FindLeaks((await ProgramsRecoveryScenario.Uia(window)).Select(row => row.Name + " " + row.Help)).Count > 0, "uia-canary-positive-control");
                         body.Children.Remove(unsafeText);
+                        var clockMenu = (MenuItem)clock.FindName("ClockMenuItem");
                         clockMenu.Focus(); Require(clockMenu.IsKeyboardFocused, "real-clock-keyboard-focus");
                         await Capture("");
                         var secondClock = second.Children.OfType<Clock>().Single();
@@ -181,7 +175,7 @@ namespace PlanBDesktop.Testing
                         Require(Field(clock, "_clock") == null && Field(originalTray, "_isLoaded") is false &&
                             ((IDictionary)Field(originalTray, "_promotions")).Count == 0, "stopped-clock-tray-timers-and-subscriptions-baseline");
                         extension.Start(); extension.Start();
-                        Require(facade.MenuBarExtensions.OfType<UserControlMenuBarExtension>().Count() == 7, "repeat-start-keeps-compatibility-slot");
+                        Require(facade.MenuBarExtensions.OfType<UserControlMenuBarExtension>().Count() == 6, "repeat-start-keeps-compatibility-slot");
                         widgets.Refresh(primary, first, "primary"); extension.Stop();
                         Require(native.Remove(), "native-icon-delete-before-owner-disposal");
                         report["status"] = "passed";

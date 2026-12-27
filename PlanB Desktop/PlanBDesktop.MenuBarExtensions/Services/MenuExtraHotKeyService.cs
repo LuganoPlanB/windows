@@ -12,7 +12,6 @@ namespace PlanBDesktop.MenuBarExtensions.Services
 {
     public sealed class MenuExtraHotKeyService : PlanBBackgroundService
     {
-        private HotKey _calendarHotKey;
         private HotKey _searchHotKey;
         private bool disposed;
         private readonly Dispatcher dispatcher;
@@ -36,17 +35,6 @@ namespace PlanBDesktop.MenuBarExtensions.Services
 
             switch (e.PropertyName)
             {
-                case nameof(_settings.EnableMenuExtraClock):
-                    if (_settings.EnableMenuExtraClock)
-                    {
-                        RegisterCalendarHotKey();
-                    }
-                    else
-                    {
-                        UnregisterCalendarHotKey();
-                    }
-
-                    break;
                 case nameof(_settings.EnableMenuExtraSearch):
                     if (_settings.EnableMenuExtraSearch)
                     {
@@ -63,27 +51,8 @@ namespace PlanBDesktop.MenuBarExtensions.Services
 
         private void RegisterHotkeys()
         {
-            try { RegisterCalendarHotKey(); }
-            catch { System.Diagnostics.Trace.TraceWarning("Calendar hotkey unavailable at startup."); }
             try { RegisterSearchHotKey(); }
             catch { System.Diagnostics.Trace.TraceWarning("Search hotkey unavailable at startup."); }
-        }
-
-        private void RegisterCalendarHotKey()
-        {
-            OnDispatcher(() =>
-            {
-                if (disposed) return;
-                _calendarHotKey = HotKeyManager.Replace(_calendarHotKey,
-                    new HotKey(Key.D, HotKeyModifier.Win | HotKeyModifier.Alt | HotKeyModifier.NoRepeat, OnToggleCalendar, false), _settings.EnableMenuExtraClock);
-            });
-        }
-
-        private void UnregisterCalendarHotKey()
-        {
-            _calendarHotKey?.Unregister();
-            _calendarHotKey?.Dispose();
-            _calendarHotKey = null;
         }
 
         private void RegisterSearchHotKey()
@@ -109,11 +78,7 @@ namespace PlanBDesktop.MenuBarExtensions.Services
             _settings.PropertyChanged -= Settings_PropertyChanged;
             try
             {
-                OnDispatcher(() =>
-                {
-                    try { UnregisterCalendarHotKey(); }
-                    finally { UnregisterSearchHotKey(); }
-                });
+                OnDispatcher(UnregisterSearchHotKey);
             }
             finally { base.Dispose(); }
         }
@@ -122,11 +87,6 @@ namespace PlanBDesktop.MenuBarExtensions.Services
         {
             if (dispatcher.CheckAccess()) action();
             else dispatcher.Invoke(action);
-        }
-
-        private void OnToggleCalendar(HotKey obj)
-        {
-            _commandService.InvokeCommand("ToggleCalendar");
         }
 
         private void OnToggleSearch(HotKey obj)

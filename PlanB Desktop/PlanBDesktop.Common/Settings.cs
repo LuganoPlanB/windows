@@ -460,13 +460,6 @@ namespace PlanBDesktop.Common
             set => Set(ref _enableMenuExtraVolume, value);
         }
 
-        private bool _enableMenuExtraActionCenter = true;
-        public bool EnableMenuExtraActionCenter
-        {
-            get => _enableMenuExtraActionCenter;
-            set => Set(ref _enableMenuExtraActionCenter, value);
-        }
-
         private bool _enableMenuExtraClock = true;
         public bool EnableMenuExtraClock
         {

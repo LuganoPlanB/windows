@@ -24,7 +24,7 @@ internal sealed class ConsoleChip : UserControl
 
     internal ConsoleChip()
     {
-        var icon = new AnimatedSvgIcon { Asset = "cpu", Width = 36, Height = 22 };
+        var icon = new AnimatedSvgIcon { Asset = "cpu", Width = 36, Height = 22, IsHitTestVisible = false };
         icon.SetResourceReference(AnimatedSvgIcon.TintProperty, "MenuHeaderForeground");
         var outline = new GeometryDrawing(null, new Pen(Brushes.White, 2),
             Geometry.Parse("M8,8H24V24H8Z M13,13H19V19H13Z M13,5V8 M19,5V8 M13,24V27 M19,24V27 M5,13H8 M5,19H8 M24,13H27 M24,19H27"));
@@ -32,23 +32,33 @@ internal sealed class ConsoleChip : UserControl
         System.Windows.Data.BindingOperations.SetBinding(pen, Pen.BrushProperty,
             new System.Windows.Data.Binding("Tint") { Source = icon });
         icon.Fallback = new DrawingImage(outline);
+        var toolTip = new ToolTip { Content = "Quick console" };
+        toolTip.SetResourceReference(Control.BackgroundProperty, "MenuBackgroundGradient");
+        toolTip.SetResourceReference(Control.ForegroundProperty, "MenuItemForeground");
+        toolTip.SetResourceReference(Control.FontFamilyProperty, "GlobalFontFamily");
+        toolTip.SetResourceReference(Control.FontSizeProperty, "MediumFontSize");
         var button = new Button
         {
             Content = icon, Padding = new Thickness(0), BorderThickness = new Thickness(0),
-            Background = Brushes.Transparent, ToolTip = "Quick console · Type or dictate"
+            FocusVisualStyle = null, ToolTip = toolTip
         };
+        button.SetResourceReference(Control.TemplateProperty, "PlanBConsoleChipTemplate");
         AutomationProperties.SetName(button, "Quick console");
         button.Click += (_, _) =>
         {
             if (panel != null) { Dismiss(); return; }
             panel = new QuickConsole();
-            panel.Closed += (_, _) => panel = null;
+            panel.Closed += (_, _) =>
+            {
+                panel = null;
+                icon.IsLooping = false;
+            };
             panel.Deactivated += (_, _) =>
             {
                 if (!IsMouseOver) Dismiss();
-                else panel?.StopListening();
             };
             panel.Open(this);
+            icon.IsLooping = panel != null;
         };
         Content = button;
         Unloaded += (_, _) => Dismiss();

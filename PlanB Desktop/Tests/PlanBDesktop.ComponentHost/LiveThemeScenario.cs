@@ -153,7 +153,7 @@ namespace PlanBDesktop.Testing
                 navigationHost.Configure(new[] { "plan-b", "programs" }, Array.Empty<string>(), new[] { "clock" });
                 var context = new NavigationContext(catalog, commands, settings, null, () => 400, () => navigation.Open(true), (_, _) => throw new InvalidOperationException("Launch refused"));
                 navigation = new NavigationBarPresentation(navigationHost, context, facade, null, null, null);
-                clock = new Clock(new ClockHost(window), commands, settings); navigationHost.Attach("clock", "clock", clock); body.Children.Add(navigationHost);
+                clock = new Clock(new ClockHost(window), settings); navigationHost.Attach("clock", "clock", clock); body.Children.Add(navigationHost);
                 taskHost = new HorizontalRegionHost { Height = 44 }; taskHost.Configure(Array.Empty<string>(), new[] { "windows" }, new[] { "task-list" });
                 tasks = new TaskbarWidgets(); widgets = new TaskWidgetRuntime();
                 var taskContext = new TaskWidgetContext(settings, catalog, null, null, window, "theme", Array.Empty<object>(), Array.Empty<object>(), widgets.Geometry,
@@ -246,7 +246,6 @@ namespace PlanBDesktop.Testing
                         int selectedCategory = categories.SelectedIndex;
                         Require(selectedCategory >= 0 && categories.Items.Count > 0, "actual-category-selection-nonempty");
                         navigation.Open(true);
-                        var calendar = (System.Windows.Controls.Calendar)clock.FindName("monthCalendar"); calendar.SelectedDate = new DateTime(2026, 12, 22);
                         stage = "reload";
                         await Reload("appearance={palette='test',font='Segoe UI',font_size=14,opacity=0.9,spacing=2}\nclock.format='HH:mm:ss'\nclock.date='ddd dd MMM WW'");
                         Require(diagnostic == null && AppearanceConfigurationState.Current.ClockFormat == "HH:mm:ss", "complete-live-candidate");
@@ -263,7 +262,7 @@ namespace PlanBDesktop.Testing
                         known = appearance.Overlay;
                         await Reload("appearance={background='#ffffff',font_size=99}\nclock.format='ss'");
                         Require(diagnostic != null && ReferenceEquals(known, appearance.Overlay) && AppearanceConfigurationState.Current.ClockFormat == "WW", "bad-last-token-preserves-resources-and-clock");
-                        Require(categories.SelectedIndex == selectedCategory && calendar.SelectedDate == new DateTime(2026, 12, 22), "actual-menu-selection-and-calendar-retained");
+                        Require(categories.SelectedIndex == selectedCategory, "actual-menu-selection-retained");
                         await Reload("appearance={palette='test',font_size=18,spacing=3}\nclock.format='HH:mm'\nclock.date='ddd dd MMM'");
                         stage = "compensation";
                         EventHandler reject = (_, _) => { if (AppearanceConfigurationState.Current.FontSize == 20) throw new InvalidOperationException("owned fault"); };

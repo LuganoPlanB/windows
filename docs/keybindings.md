@@ -55,7 +55,7 @@ Native owner inventory:
 
 | Owner | Current behavior |
 | --- | --- |
-| DesktopBindingService | Enabled saved menu chords, Win+Alt+D for enabled clock, Win+S for enabled search, and accepted declarative global bindings |
+| DesktopBindingService | Enabled saved menu chords, Win+S for enabled search, and accepted declarative global bindings |
 | TaskInputSession and controls | Local mouse/keyboard intents; no global mouse hook |
 
 Conflict projection mirrors the enabled feature guards. `DesktopBindingService`

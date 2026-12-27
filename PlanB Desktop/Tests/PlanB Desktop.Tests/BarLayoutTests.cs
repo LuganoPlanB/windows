@@ -58,12 +58,23 @@ namespace PlanBDesktop.Tests
             Assert.Equal(23, menu.Size);
             Assert.Equal(new[] { "plan-b", "programs", "places" }, menu.Left);
             Assert.Equal(new[] { "stacks" }, menu.Center);
-            Assert.Equal(new[] { "tray", "volume", "action-center", "clock", "search", "console", "compatibility" }, menu.Right);
+            Assert.Equal(new[] { "tray", "volume", "console", "clock", "search", "compatibility" }, menu.Right);
             Assert.Equal(AppBarEdge.Bottom, tasks.Position);
             Assert.Equal(new[] { "quicklaunch" }, tasks.Left);
             Assert.Equal(new[] { "windows" }, tasks.Center);
             Assert.Equal(new[] { "task-list" }, tasks.Right);
             Assert.Null(candidate.BindingDiagnostic);
+        }
+
+        [Theory]
+        [InlineData("menubar.right=['volume','action-center','clock']")]
+        [InlineData("menubar.right=['volume','console','action-center','clock']")]
+        public void LegacyNotificationSlotLoadsTheConsoleOnce(string text)
+        {
+            var candidate = Compile(text);
+            Assert.True(candidate.Success, candidate.Diagnostic?.ToString());
+            var menu = Assert.Single(candidate.Bars.Bars, bar => bar.Id == "menubar");
+            Assert.Equal(new[] { "volume", "console", "clock" }, menu.Right);
         }
 
         [Theory]

@@ -19,7 +19,6 @@ namespace PlanBDesktop.Services
             Add<AboutPlanBCommand>(services, "shell.about");
             Add<PlanBDesktop.MenuBar.Commands.TogglePlanBMenuCommand>(services, "shell.toggle-menu");
             Add<PlanBDesktop.MenuBar.Commands.ToggleProgramsMenuCommand>(services, "shell.toggle-programs-menu");
-            Add<PlanBDesktop.MenuBarExtensions.Commands.ToggleCalendarCommand>(services, "shell.toggle-calendar");
             Add<PlanBDesktop.MenuBarExtensions.Commands.ToggleSearchCommand>(services, "shell.toggle-search");
             Add<OpenPlanBSettingsCommand>(services, "shell.open-settings");
             // These concrete handlers retain their existing interactive prompts.

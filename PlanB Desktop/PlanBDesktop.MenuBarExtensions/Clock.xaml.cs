@@ -1,13 +1,19 @@
 ﻿// SPDX-FileCopyrightText: Copyright (C) 2026-2027 Denis Roio, Plan B foundation
 // SPDX-License-Identifier: Apache-2.0 AND GPL-3.0-or-later
 
+using ManagedShell.Common.Helpers;
+using ManagedShell.Interop;
 using PlanBDesktop.Common;
 using System;
 using System.Globalization;
+using System.Runtime.InteropServices;
+using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Threading;
 using PlanBDesktop.Application.Interfaces;
+using Keys = System.Windows.Forms.Keys;
 
 namespace PlanBDesktop.MenuBarExtensions
 {
@@ -15,18 +21,16 @@ namespace PlanBDesktop.MenuBarExtensions
     {
         internal IMenuBar Host;
 
-        private readonly ICommandService _commandService;
         private readonly Settings _settings;
 
         private DispatcherTimer _clock;
 
-        public Clock(IMenuBar host, ICommandService commandService, Settings settings)
+        public Clock(IMenuBar host, Settings settings)
         {
             InitializeComponent();
 
             Host = host;
 
-            _commandService = commandService;
             _settings = settings;
         }
 
@@ -78,20 +82,71 @@ namespace PlanBDesktop.MenuBarExtensions
             return AppearanceConfiguration.RenderClock(dateTime, format, null, CultureInfo.CurrentCulture);
         }
 
-        private void OpenTimeDateCPL(object sender, RoutedEventArgs e)
+        /// <summary>Opens the Windows notification center from the clock.</summary>
+        private async void OpenNotifications(object sender, RoutedEventArgs e)
         {
-            _commandService.InvokeCommand("OpenDateTimeControlPanel");
+            if (!OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000))
+            {
+                ShellHelper.ShowActionCenter();
+                return;
+            }
+
+            const int monitorDefaultToNull = 0;
+            var monitor = NativeMethods.MonitorFromWindow(Host?.GetHandle() ?? IntPtr.Zero, monitorDefaultToNull);
+            if (monitor != IntPtr.Zero && await Task.Run(() => TryOpenNotificationsOnMonitor(monitor))) return;
+            if (!IsLoaded) return;
+
+            const uint extendedKey = 1;
+            const uint keyUp = 2;
+            NativeMethods.INPUT[] shortcut =
+            [
+                KeyboardInput(Keys.LWin, extendedKey), KeyboardInput(Keys.N, 0),
+                KeyboardInput(Keys.N, keyUp), KeyboardInput(Keys.LWin, extendedKey | keyUp)
+            ];
+            NativeMethods.SendInput((uint)shortcut.Length, shortcut, Marshal.SizeOf<NativeMethods.INPUT>());
         }
 
-        private void ClockMenuItem_SubmenuOpened(object sender, RoutedEventArgs e)
+        /// <summary>Invokes Explorer's notification button on the requested monitor through UI Automation.</summary>
+        private static bool TryOpenNotificationsOnMonitor(IntPtr monitor)
         {
-            monthCalendar.DisplayDate = DateTime.Now;
+            var notificationButton = new PropertyCondition(AutomationElement.AutomationIdProperty, "NotificationCenterButton");
+            foreach (var taskbarClass in new[] { "Shell_TrayWnd", "Shell_SecondaryTrayWnd" })
+            {
+                var taskbar = IntPtr.Zero;
+                while ((taskbar = NativeMethods.FindWindowEx(IntPtr.Zero, taskbar, taskbarClass, IntPtr.Zero)) != IntPtr.Zero)
+                {
+                    if (NativeMethods.MonitorFromWindow(taskbar, 0) != monitor) continue;
+
+                    try
+                    {
+                        var button = AutomationElement.FromHandle(taskbar).FindFirst(TreeScope.Descendants, notificationButton);
+                        if (button == null || !button.Current.IsEnabled) continue;
+                        if (button.TryGetCurrentPattern(InvokePattern.Pattern, out var invoke))
+                        {
+                            ((InvokePattern)invoke).Invoke();
+                            return true;
+                        }
+                        if (button.TryGetCurrentPattern(TogglePattern.Pattern, out var toggle))
+                        {
+                            ((TogglePattern)toggle).Toggle();
+                            return true;
+                        }
+                    }
+                    catch (Exception error) when (error is ElementNotAvailableException or ElementNotEnabledException
+                        or InvalidOperationException or ArgumentException or COMException)
+                    {
+                        // Explorer can rebuild a taskbar while monitors change or Explorer restarts.
+                    }
+                }
+            }
+            return false;
         }
 
-        public void ToggleClockDisplay()
+        private static NativeMethods.INPUT KeyboardInput(Keys key, uint flags) => new()
         {
-            ClockMenuItem.IsSubmenuOpen = !ClockMenuItem.IsSubmenuOpen;
-        }
+            type = 1, // INPUT_KEYBOARD
+            mkhi = new() { ki = new() { wVk = (ushort)key, dwFlags = flags } }
+        };
 
         private void UserControl_Unloaded(object sender, RoutedEventArgs e)
         {
@@ -101,24 +156,6 @@ namespace PlanBDesktop.MenuBarExtensions
         {
             AppearanceConfigurationState.Changed -= AppearanceChanged;
             if (_clock != null) { _clock.Stop(); _clock.Tick -= Clock_Tick; _clock = null; }
-            ClockMenuItem.IsSubmenuOpen = false;
-        }
-        
-        private static int GetIsoWeekNumber(DateTime date)
-        {
-#if NETCOREAPP
-            return ISOWeek.GetWeekOfYear(date);
-#else
-            // ISO 8601 week number calculation for older .NET versions
-            DayOfWeek day = CultureInfo.InvariantCulture.Calendar.GetDayOfWeek(date);
-            if (day >= DayOfWeek.Monday && day <= DayOfWeek.Wednesday)
-            {
-                date = date.AddDays(3);
-            }
-
-            return CultureInfo.InvariantCulture.Calendar
-                .GetWeekOfYear(date, CalendarWeekRule.FirstFourDayWeek, DayOfWeek.Monday);
-#endif
         }
     }
 }

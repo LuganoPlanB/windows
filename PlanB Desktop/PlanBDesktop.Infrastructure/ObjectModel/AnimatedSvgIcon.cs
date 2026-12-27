@@ -26,6 +26,9 @@ namespace PlanBDesktop.Infrastructure.ObjectModel
             nameof(Fallback), typeof(ImageSource), typeof(AnimatedSvgIcon), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
         public static readonly DependencyProperty TintProperty = DependencyProperty.Register(
             nameof(Tint), typeof(SolidColorBrush), typeof(AnimatedSvgIcon), new PropertyMetadata(Brushes.White, Rebuild));
+        public static readonly DependencyProperty IsLoopingProperty = DependencyProperty.Register(
+            nameof(IsLooping), typeof(bool), typeof(AnimatedSvgIcon),
+            new PropertyMetadata(false, (target, _) => ((AnimatedSvgIcon)target).UpdateLoop()));
 
         private ObjectAnimationUsingKeyFrames playback;
         private Settings settings;
@@ -33,6 +36,8 @@ namespace PlanBDesktop.Infrastructure.ObjectModel
         public string Asset { get => (string)GetValue(AssetProperty); set => SetValue(AssetProperty, value); }
         public ImageSource Fallback { get => (ImageSource)GetValue(FallbackProperty); set => SetValue(FallbackProperty, value); }
         public SolidColorBrush Tint { get => (SolidColorBrush)GetValue(TintProperty); set => SetValue(TintProperty, value); }
+        /// <summary>Repeats the animation while the icon is visible and animations are enabled.</summary>
+        public bool IsLooping { get => (bool)GetValue(IsLoopingProperty); set => SetValue(IsLoopingProperty, value); }
 
         public AnimatedSvgIcon()
         {
@@ -48,14 +53,34 @@ namespace PlanBDesktop.Infrastructure.ObjectModel
                 settings = null;
                 UpdateDrawing();
             };
-            IsVisibleChanged += (_, _) => { if (!IsVisible) Stop(); };
+            IsVisibleChanged += (_, _) =>
+            {
+                if (!IsVisible) Stop();
+                else if (IsLooping) UpdateLoop();
+            };
         }
 
         /// <summary>Plays the icon animation once if menu and system animations are enabled.</summary>
         public void Play()
         {
-            if (settings?.AnimateMenuIcons != true || !IsVisible || !SystemParameters.ClientAreaAnimation || playback == null) return;
+            if (IsLooping || !CanAnimate) return;
             BeginAnimation(FrameProperty, playback, HandoffBehavior.SnapshotAndReplace);
+        }
+
+        private bool CanAnimate =>
+            settings?.AnimateMenuIcons == true && IsVisible && SystemParameters.ClientAreaAnimation && playback != null;
+
+        private void UpdateLoop()
+        {
+            if (!IsLooping || !CanAnimate)
+            {
+                Stop();
+                return;
+            }
+
+            var loop = playback.Clone();
+            loop.RepeatBehavior = RepeatBehavior.Forever;
+            BeginAnimation(FrameProperty, loop, HandoffBehavior.SnapshotAndReplace);
         }
 
         protected override void OnPreviewMouseLeftButtonDown(MouseButtonEventArgs e)
@@ -133,6 +158,7 @@ namespace PlanBDesktop.Infrastructure.ObjectModel
             timeline.Duration = new Duration(end);
             timeline.Freeze();
             playback = timeline;
+            if (IsLooping) UpdateLoop();
         }
 
         private static TimeSpan Seconds(XElement element, string name) =>

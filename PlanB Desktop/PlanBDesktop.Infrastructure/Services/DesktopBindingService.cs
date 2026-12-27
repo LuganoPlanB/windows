@@ -70,14 +70,13 @@ namespace PlanBDesktop.Infrastructure.Services
         private void Changed(object sender, PropertyChangedEventArgs args)
         {
             if (args.PropertyName is nameof(Settings.PlanBMenuHotKey) or nameof(Settings.EnablePlanBMenuHotKey) or
-                nameof(Settings.EnableProgramsMenu) or nameof(Settings.EnableMenuExtraClock) or
+                nameof(Settings.EnableProgramsMenu) or
                 nameof(Settings.EnableMenuExtraSearch))
             {
                 var command = args.PropertyName switch
                 {
                     nameof(Settings.PlanBMenuHotKey) or nameof(Settings.EnablePlanBMenuHotKey) => "TogglePlanBMenu",
                     nameof(Settings.EnableProgramsMenu) => "ToggleProgramsMenu",
-                    nameof(Settings.EnableMenuExtraClock) => "ToggleCalendar",
                     nameof(Settings.EnableMenuExtraSearch) => "ToggleSearch",
                     _ => "ToggleSearch"
                 };
@@ -86,7 +85,6 @@ namespace PlanBDesktop.Infrastructure.Services
         }
         private bool Enabled(string action) => action switch
         {
-            "shell.toggle-calendar" => settings.EnableMenuExtraClock,
             "shell.toggle-search" => settings.EnableMenuExtraSearch,
             "shell.toggle-menu" => settings.EnablePlanBMenuHotKey,
             "shell.toggle-programs-menu" => settings.EnableProgramsMenu,
@@ -118,7 +116,6 @@ namespace PlanBDesktop.Infrastructure.Services
             }
             void Saved(string[] chord, string command) { if (chord != null) Add(string.Join('+', chord), command); }
             if (settings.EnablePlanBMenuHotKey) Saved(settings.PlanBMenuHotKey, "TogglePlanBMenu");
-            if (settings.EnableMenuExtraClock) Add("Win+Alt+D", "ToggleCalendar");
             if (settings.EnableMenuExtraSearch) Add("Win+S", "ToggleSearch");
             foreach (var entry in document.Entries.Where(entry => entry.Chord.HasValue))
             {
@@ -147,7 +144,7 @@ namespace PlanBDesktop.Infrastructure.Services
                     }
                     catch (InvalidOperationException) when (owner.FailedChord is { } failed &&
                         legacyCommands.TryGetValue(failed, out var command) &&
-                        (tolerateLegacyConflicts || (reconsider is "ToggleCalendar" or "ToggleSearch" && command == reconsider)) &&
+                        (tolerateLegacyConflicts || (reconsider == "ToggleSearch" && command == reconsider)) &&
                         !document.Entries.Any(entry => entry.Chord == failed) && desired.Remove(failed))
                     {
                         unavailableLegacy[failed] = command;

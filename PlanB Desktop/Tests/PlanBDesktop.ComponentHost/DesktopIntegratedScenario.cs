@@ -138,7 +138,7 @@ namespace PlanBDesktop.Testing
                 if (transitions) PhysicalOwnedProfile.Mark(PhysicalDesktopPolicy.ReadReview(options["physical-review"], options["physical-review-sha256"]));
                 var settings = new Settings { Language = "en_US", EnableMenuBar = true, EnableTaskbar = true,
                     EnableSysTray = false, EnableMenuExtraClock = true,
-                    EnableMenuExtraVolume = false, EnableMenuExtraSearch = false, EnableMenuExtraActionCenter = false,
+                    EnableMenuExtraVolume = false, EnableMenuExtraSearch = false,
                     EnablePlacesMenu = false, EnableMenuBarShadow = false, EnableMenuBarBlur = false,
                     EnableTaskbarThumbnails = false, ShowTaskbarLabels = true, FullWidthTaskBar = true,
                     EnableMenuBarMultiMon = false, EnableTaskbarMultiMon = false, TaskbarGroupingStyle = 1,
@@ -183,7 +183,7 @@ namespace PlanBDesktop.Testing
                 typeof(WindowMetadataService).GetProperty("OperationObserved", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(metadata, new Action<string>(id =>
                 { operationCounts.AddOrUpdate(id, 1, (_, old) => old + 1); if (Environment.CurrentManagedThreadId == uiThread) Interlocked.Increment(ref uiOperations); }));
                 var commandService = host.Services.GetRequiredService<ICommandService>(); commandService.Start();
-                extension = new(facade, shell, commandService, settings, null, host.Services.GetRequiredService<MenuBarWidgetService>()); extension.Start();
+                extension = new(facade, shell, settings, null, host.Services.GetRequiredService<MenuBarWidgetService>()); extension.Start();
                 host.Services.GetRequiredService<MenuConfigurationIntegration>().Bind();
                 var inventory = (IList)((ICollectionView)shell.ShellManager.Tasks.GroupedWindows).SourceCollection;
                 Require(inventory.Count == 0 && !inventory.IsReadOnly, "isolated-inventory");

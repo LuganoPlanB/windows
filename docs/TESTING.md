@@ -86,10 +86,10 @@ LiveTheme also checks intrinsic text dimensions, every ancestor clip, nonempty
 glyph pixels, the task-list icon and its painted focus cue before capture.
 
 The guarded physical `LiveTheme` scenario uses actual navigation and task widgets,
-clock/calendar and horizontal region layout in one owned component window. Input
+clock and horizontal region layout in one owned component window. Input
 catalog/configuration files live only under its owned output and are removed
 before the final receipt. Canonical profiles stay absent and Explorer remains
-visible. It exercises palette notifications, retained category/calendar state,
+visible. It exercises palette notifications, retained category state,
 bad final tokens, later-participant compensation, native high-contrast events
 and bounded clock rendering. The wrapper snapshots high-contrast flags and
 restores/verifies them even after child failure, without persisting changes.
@@ -208,13 +208,12 @@ an operator desktop. The fixture hosts real built-in extensions through the
 production WPF widget service, controlled bar hosts, synthetic icon inventories
 and owned native notification icons. Two presentation identities test monitor
 unload; this is not physical multi-monitor or docking evidence. Existing OS/shell
-eligibility still controls volume/action center and search provider availability.
+eligibility still controls volume and search provider availability.
 The shared native owner starts before either presentation is constructed. Both
 presentations bind fixed owned synthetic collections; live notification input is
 detached from these test surfaces. Assertions require exactly the synthetic tray
 rows on each capture. Promotion cleanup is exercised through the production
-promotion method with a synthetic icon. The calendar command is exercised with
-only the primary clock mounted to avoid competing WPF popups.
+promotion method with a synthetic icon.
 
 Retain `MenuExtrasHost-after-cold-{1366x768,1920x1080}.json`,
 `menu-extras-host-{Low,High}.{png,uia.json}` and

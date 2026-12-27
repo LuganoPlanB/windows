@@ -21,7 +21,7 @@ meaning. Sizes are thicknesses in device independent pixels, from 23 through
 or `right` for the compatible launcher profile below. No implicit coercion or ignored fields are allowed.
 
 The default menu order is Plan-B, Programs, Places; flexible Stacks; then tray,
-volume, action center, clock, search, [quick console](quick-console.md) and the legacy extension compatibility slot.
+volume, [quick console](quick-console.md), clock, search and the legacy extension compatibility slot.
 The default task order is Quick Launch; windows; then task-list.
 Existing feature enablement still determines which controls are available.
 Menu thickness is 23; task thickness follows the button height plus the existing
@@ -69,7 +69,7 @@ override fields inherit, missing screens keep the override dormant. Resulting
 placements are validated before registration.
 
 Built-in widget IDs are `plan-b`, `programs`, `places`, `menu`, `stacks`, `tray`,
-`volume`, `action-center`, `clock`, `search`, `console`, `compatibility`, `quicklaunch`,
+`volume`, `console`, `clock`, `search`, `compatibility`, `quicklaunch`,
 `windows`, `task-list`. `compatibility` preserves legacy menu
 extras. The original taskbar admits task widgets; the original menu admits menu
 widgets. Combined bars admit both. A widget may appear once per screen; repeated

@@ -166,8 +166,8 @@ namespace PlanBDesktop.Tests
             });
             var service = host.Services.GetRequiredService<ICommandService>();
             service.Start();
-            Assert.Equal(34, CommandRegistry.Compatibility.Count);
-            Assert.Equal(34, service.Commands.Count);
+            Assert.Equal(33, CommandRegistry.Compatibility.Count);
+            Assert.Equal(33, service.Commands.Count);
             foreach (var pair in CommandRegistry.Compatibility)
             {
                 var published = Assert.Single(service.Commands.Where(info => info.Identifier == pair.Value));
@@ -194,7 +194,7 @@ namespace PlanBDesktop.Tests
                 typeof(PlanBDesktop.Commands.AboutPlanBCommandInfo).Assembly,
                 typeof(PlanBDesktop.AppGrabber.Commands.AddToProgramsCommandInfo).Assembly,
                 typeof(PlanBDesktop.MenuBar.Commands.TogglePlanBMenuCommandInfo).Assembly,
-                typeof(PlanBDesktop.MenuBarExtensions.Commands.ToggleCalendarCommandInfo).Assembly
+                typeof(PlanBDesktop.MenuBarExtensions.Commands.ToggleSearchCommandInfo).Assembly
             };
             var ids = assemblies.Distinct().SelectMany(assembly => assembly.GetTypes())
                 .Where(type => !type.IsAbstract && type.IsPublic && typeof(IPlanBCommandInfo).IsAssignableFrom(type) &&

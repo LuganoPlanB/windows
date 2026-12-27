@@ -242,7 +242,6 @@ namespace PlanBDesktop
                     services.AddSingleton<IPlanBCommand, AddToQuickLaunchCommand>();
                     services.AddSingleton<IPlanBCommand, TogglePlanBMenuCommand>();
                     services.AddSingleton<IPlanBCommand, ToggleProgramsMenuCommand>();
-                    services.AddSingleton<IPlanBCommand, ToggleCalendarCommand>();
                     services.AddSingleton<IPlanBCommand, ToggleSearchCommand>();
                     services.AddDesktopActions();
                 })

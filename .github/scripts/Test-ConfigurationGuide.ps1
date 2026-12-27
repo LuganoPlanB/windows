@@ -124,11 +124,11 @@ try {
     if ((Test-Path $config) -or [Convert]::ToHexString([IO.File]::ReadAllBytes((Join-Path $quarantine 'desktop.toml'))) -cne [Convert]::ToHexString($original)) { throw 'Quarantine lost data or defaults created directory' }
     Pass 'reversible quarantine and absent defaults'
     $actions = @(Invoke-Guide 'commands' | ConvertFrom-Json)
-    if ($actions.Count -ne 11 -or $actions.Id -cnotcontains 'catalog.launch' -or $actions.Id -contains 'shell.toggle-desktop-overlay') {
+    if ($actions.Count -ne 10 -or $actions.Id -cnotcontains 'catalog.launch' -or $actions.Id -contains 'shell.toggle-desktop-overlay') {
         throw "Command catalog differs: $($actions.Id -join ', ')"
     }
     $widgets = @(Invoke-Guide 'widgets' | ConvertFrom-Json)
-    if ($widgets.Count -ne 15 -or $widgets -cnotcontains 'console' -or $widgets -cnotcontains 'windows' -or $widgets -contains 'show-desktop') {
+    if ($widgets.Count -ne 14 -or $widgets -cnotcontains 'console' -or $widgets -cnotcontains 'windows' -or $widgets -contains 'show-desktop') {
         throw "Widget catalog differs: $($widgets -join ', ')"
     }
     Pass 'documented public catalogs'
