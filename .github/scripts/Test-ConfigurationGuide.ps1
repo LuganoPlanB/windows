@@ -128,7 +128,7 @@ try {
         throw "Command catalog differs: $($actions.Id -join ', ')"
     }
     $widgets = @(Invoke-Guide 'widgets' | ConvertFrom-Json)
-    if ($widgets.Count -ne 14 -or $widgets -cnotcontains 'windows' -or $widgets -contains 'show-desktop') {
+    if ($widgets.Count -ne 15 -or $widgets -cnotcontains 'console' -or $widgets -cnotcontains 'windows' -or $widgets -contains 'show-desktop') {
         throw "Widget catalog differs: $($widgets -join ', ')"
     }
     Pass 'documented public catalogs'
