@@ -4,6 +4,8 @@
 // Modifications are licensed under GPL-3.0-or-later.
 
 using PlanBDesktop.Common;
+using PlanBDesktop.Common.Localization;
+using PlanBDesktop.Infrastructure.Services;
 using ManagedShell.Common.Helpers;
 using ManagedShell.Interop;
 using ManagedShell.WindowsTray;
@@ -14,6 +16,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Threading;
+using BatteryChargeStatus = System.Windows.Forms.BatteryChargeStatus;
 
 namespace PlanBDesktop.MenuBarExtensions
 {
@@ -41,8 +44,6 @@ namespace PlanBDesktop.MenuBarExtensions
         private bool _isLoaded;
         private NotifyIcon _notifyIcon;
         private Settings _settings;
-        private bool _isBattery;
-        private bool _wasCharging;
 
         public SystemTrayIcon()
         {
@@ -68,9 +69,7 @@ namespace PlanBDesktop.MenuBarExtensions
             _settings = Host?.Settings;
             if (_settings != null) _settings.PropertyChanged += Settings_PropertyChanged;
             _notifyIcon.NotificationBalloonShown += TrayIcon_NotificationBalloonShown;
-            _isBattery = _notifyIcon.GUID.ToString().Equals(NotificationArea.POWER_GUID, StringComparison.OrdinalIgnoreCase);
-            if (_isBattery) Microsoft.Win32.SystemEvents.PowerModeChanged += BatteryPowerChanged;
-            UpdateBatteryIcon();
+            ConfigureTrayIcon();
 
             // If a notification was received before we started listening, it will be here. Show the first one that is not expired.
             NotificationBalloon firstUnexpiredNotification = _notifyIcon.MissedNotifications.FirstOrDefault(balloon => balloon.Received.AddMilliseconds(GetAdjustedBalloonTimeout(balloon)) > DateTime.Now);
@@ -86,9 +85,9 @@ namespace PlanBDesktop.MenuBarExtensions
 
         private void UserControl_Unloaded(object sender, RoutedEventArgs e)
         {
-            if (_isBattery) Microsoft.Win32.SystemEvents.PowerModeChanged -= BatteryPowerChanged;
-            _isBattery = _wasCharging = false;
-            BatteryIcon.Visibility = Visibility.Collapsed;
+            QuickSettingsButton.Visibility = Visibility.Collapsed;
+            QuickSettingsToolTip.Content = null;
+            BatteryIcon.ClearValue(Image.SourceProperty);
             NotifyIconImage.Visibility = Visibility.Visible;
             _balloonTimer?.Stop();
             if (_balloonTimer != null) _balloonTimer.Tick -= BalloonTimer_Tick;
@@ -118,35 +117,55 @@ namespace PlanBDesktop.MenuBarExtensions
                 return;
             }
 
-            if (e.PropertyName == nameof(Settings.AnimateMenuIcons)) UpdateBatteryIcon();
             if (e.PropertyName == "Theme")
             {
                 applyEffects();
             }
         }
 
-        private void BatteryPowerChanged(object sender, Microsoft.Win32.PowerModeChangedEventArgs e) =>
-            Dispatcher.BeginInvoke(new Action(UpdateBatteryIcon));
-
-        private void UpdateBatteryIcon()
+        /// <summary>Uses the shared Quick Settings button for the Explorer volume and power entries.</summary>
+        private void ConfigureTrayIcon()
         {
-            bool show = _isBattery && _settings?.AnimateMenuIcons == true;
-            NotifyIconImage.Visibility = show ? Visibility.Collapsed : Visibility.Visible;
-            BatteryIcon.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
-            if (!show)
+            if (!OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000)) return;
+
+            string iconGuid = _notifyIcon.GUID.ToString();
+            bool isBattery = iconGuid.Equals(NotificationArea.POWER_GUID, StringComparison.OrdinalIgnoreCase);
+            bool isWifi = iconGuid.Equals(NotificationArea.VOLUME_GUID, StringComparison.OrdinalIgnoreCase);
+            if (!isBattery && !isWifi) return;
+
+            NotifyIconImage.Visibility = Visibility.Collapsed;
+            WifiIcon.Visibility = isWifi ? Visibility.Visible : Visibility.Collapsed;
+            BatteryIcon.Visibility = isBattery ? Visibility.Visible : Visibility.Collapsed;
+            QuickSettingsButton.Visibility = Visibility.Visible;
+            if (isBattery)
+                BatteryIcon.SetBinding(Image.SourceProperty, nameof(NotifyIcon.Icon));
+        }
+
+        /// <summary>Reads the current connection or battery status as its tooltip opens.</summary>
+        private void QuickSettingsButton_ToolTipOpening(object sender, ToolTipEventArgs e)
+        {
+            if (WifiIcon.IsVisible)
             {
-                _wasCharging = false;
+                QuickSettingsToolTip.Content = WindowsWifiConnection.GetConnectedSsid() ?? DisplayString.sMenuBar_OpenQuickSettings;
                 return;
             }
 
             var power = System.Windows.Forms.SystemInformation.PowerStatus;
-            bool charging = power.BatteryChargeStatus != System.Windows.Forms.BatteryChargeStatus.Unknown &&
-                power.BatteryChargeStatus.HasFlag(System.Windows.Forms.BatteryChargeStatus.Charging);
-            BatteryIcon.Asset = charging ? "battery-charging" : "battery";
-            BatteryIcon.AnimateOnHover = charging;
-            BatteryIcon.ToolTip = power.BatteryLifePercent.ToString("P0");
-            if (charging && !_wasCharging) Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(BatteryIcon.Play));
-            _wasCharging = charging;
+            var status = power.BatteryChargeStatus;
+            float charge = power.BatteryLifePercent;
+            QuickSettingsToolTip.Content = status != BatteryChargeStatus.Unknown &&
+                !status.HasFlag(BatteryChargeStatus.NoSystemBattery) && charge is >= 0 and <= 1
+                ? charge.ToString("P0")
+                : _notifyIcon?.Title;
+            e.Handled = QuickSettingsToolTip.Content is null or "";
+        }
+
+        /// <summary>Opens the same Windows Quick Settings flyout from either entry.</summary>
+        private void QuickSettingsButton_Click(object sender, RoutedEventArgs e)
+        {
+            Host?.SetTrayHostSizeData();
+            // This ManagedShell helper sends Win+A, which opens Quick Settings on Windows 11.
+            ShellHelper.ShowActionCenter();
         }
 
         private void applyEffects()
@@ -209,6 +228,9 @@ namespace PlanBDesktop.MenuBarExtensions
 
         private void Image_MouseEnter(object sender, MouseEventArgs e)
         {
+            if (WifiIcon.IsVisible)
+                WifiIcon.Play();
+
             Decorator sendingDecorator = sender as Decorator;
             var trayIcon = sendingDecorator.DataContext as NotifyIcon;
 

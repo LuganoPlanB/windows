@@ -204,6 +204,7 @@ namespace PlanBDesktop.Common.Localization
             { "sStacks_Empty", "This folder is empty." },
             { "sMenuBar_OpenDateTimeSettings", "Open Date & Time settings" },
             { "sMenuBar_OpenActionCenter", "Open Action Center" },
+            { "sMenuBar_OpenQuickSettings", "Open Quick Settings" },
             { "sMenuBar_ToggleNotificationArea", "Toggle notification area icons" },
             { "sMenuBar_Volume", "Volume" },
             { "sMenuBar_OpenSoundSettings", "Open Sound Settings" },

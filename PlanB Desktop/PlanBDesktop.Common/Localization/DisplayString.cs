@@ -413,6 +413,7 @@ namespace PlanBDesktop.Common.Localization
         public static string sMenuBar_OpenDateTimeSettings => getString();
 
         public static string sMenuBar_OpenActionCenter => getString();
+        public static string sMenuBar_OpenQuickSettings => getString();
 
         public static string sMenuBar_ToggleNotificationArea => getString();
 

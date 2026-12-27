@@ -33,7 +33,6 @@ namespace PlanBDesktop.Infrastructure.ObjectModel
         public string Asset { get => (string)GetValue(AssetProperty); set => SetValue(AssetProperty, value); }
         public ImageSource Fallback { get => (ImageSource)GetValue(FallbackProperty); set => SetValue(FallbackProperty, value); }
         public SolidColorBrush Tint { get => (SolidColorBrush)GetValue(TintProperty); set => SetValue(TintProperty, value); }
-        public bool AnimateOnHover { get; set; } = true;
 
         public AnimatedSvgIcon()
         {
@@ -52,22 +51,17 @@ namespace PlanBDesktop.Infrastructure.ObjectModel
             IsVisibleChanged += (_, _) => { if (!IsVisible) Stop(); };
         }
 
+        /// <summary>Plays the icon animation once if menu and system animations are enabled.</summary>
         public void Play()
         {
             if (settings?.AnimateMenuIcons != true || !IsVisible || !SystemParameters.ClientAreaAnimation || playback == null) return;
             BeginAnimation(FrameProperty, playback, HandoffBehavior.SnapshotAndReplace);
         }
 
-        protected override void OnMouseEnter(MouseEventArgs e)
+        protected override void OnPreviewMouseLeftButtonDown(MouseButtonEventArgs e)
         {
-            base.OnMouseEnter(e);
-            if (AnimateOnHover) Play();
-        }
-
-        protected override void OnMouseLeave(MouseEventArgs e)
-        {
-            base.OnMouseLeave(e);
-            Stop();
+            base.OnPreviewMouseLeftButtonDown(e);
+            Play();
         }
 
         protected override void OnRender(DrawingContext context)
