@@ -4,11 +4,14 @@ using System;
 using System.Linq;
 using System.Reflection;
 using System.Threading;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Automation.Peers;
 using System.Windows.Controls;
 using System.Windows.Data;
+using System.Windows.Media;
+using System.Windows.Threading;
 using PlanBDesktop.Common;
 using PlanBDesktop.Taskbar;
 using PlanBDesktop.Taskbar.Converters;
@@ -184,6 +187,29 @@ namespace PlanBDesktop.Tests
             element.RaiseEvent(new RoutedEventArgs(FrameworkElement.UnloadedEvent));
             TaskNameBinding.SetEnabled(element, false);
             TaskNameBinding.SetEnabled(new DependencyObject(), true); // Unsupported targets are inert.
+        });
+
+        [Fact]
+        public void WorkerIconChangeReachesLoadedGroupOnItsDispatcher() => Sta(() =>
+        {
+            var dispatcher = Dispatcher.CurrentDispatcher;
+            var window = Window("Synthetic task");
+            var members = new System.Collections.ObjectModel.ObservableCollection<object> { window };
+            var readOnly = new System.Collections.ObjectModel.ReadOnlyObservableCollection<object>(members);
+            using var group = new TaskGroup(readOnly);
+            var element = new GroupItem { DataContext = group };
+            TaskNameBinding.SetEnabled(element, true);
+            element.RaiseEvent(new RoutedEventArgs(FrameworkElement.LoadedEvent));
+
+            var image = new DrawingImage();
+            image.Freeze();
+            Task.Run(() => window.Icon = image).GetAwaiter().GetResult();
+            Assert.NotSame(image, group.Icon);
+
+            dispatcher.Invoke(() => { }, DispatcherPriority.Background);
+            Assert.Same(image, group.Icon);
+            Assert.Equal(Fallback, AutomationProperties.GetName(element));
+            TaskNameBinding.SetEnabled(element, false);
         });
 
         private static ApplicationWindow Window(string title)

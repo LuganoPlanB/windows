@@ -26,7 +26,7 @@
   <Target Name="StageLibffssw" BeforeTargets="AssignTargetPaths"
           Condition="'$(DesignTimeBuild)' != 'true' and '$(TargetFramework)' != '' and '$(OS)' == 'Windows_NT' and '$(RuntimeIdentifier)' == 'win-x64'">
     <PropertyGroup>
-      <_LibffsswStage>$([System.IO.Path]::GetFullPath('$(IntermediateOutputPath)libffssw', '$(MSBuildProjectDirectory)'))</_LibffsswStage>
+      <_LibffsswStage>$([MSBuild]::NormalizePath('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)', 'libffssw'))</_LibffsswStage>
     </PropertyGroup>
     <Exec Command="pwsh -NoLogo -NoProfile -NonInteractive -File &quot;$(MSBuildThisFileDirectory)../../scripts/Get-Libffssw.ps1&quot; -OutputDirectory &quot;$(_LibffsswStage)&quot;" />
     <ItemGroup>

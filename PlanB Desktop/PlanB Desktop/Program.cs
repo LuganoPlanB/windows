@@ -46,6 +46,11 @@ namespace PlanBDesktop
         [STAThread]
         public static int Main(string[] args)
         {
+#if DEBUG
+            if (args.Length == 1 && (string.Equals(args[0], "--quit", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(args[0], "-quit", StringComparison.OrdinalIgnoreCase)))
+                return DebugShutdown.Request();
+#endif
             try { return Run(args); }
             catch (Exception ex)
             {
@@ -261,7 +266,11 @@ namespace PlanBDesktop
                 .Build();
 
             var app = _host.Services.GetRequiredService<IPlanBApplication>();
+#if DEBUG
+            return DebugShutdown.Run(app);
+#else
             return app.Run();
+#endif
         }
 
         private static bool GetMutex()

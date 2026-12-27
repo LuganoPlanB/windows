@@ -14,6 +14,7 @@ using System.Linq;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Windows.Media;
+using System.Windows.Threading;
 using ManagedShell.Common.Enums;
 using ManagedShell.Common.Helpers;
 using System.Threading;
@@ -28,6 +29,7 @@ namespace PlanBDesktop.Taskbar.SupportingClasses
         private readonly Dictionary<ApplicationWindow, BoundsRelay> _boundsRelays = new(ReferenceEqualityComparer.Instance);
         private bool _active;
         private readonly Settings _settings;
+        private readonly Dispatcher _ownerDispatcher;
         private readonly SynchronizationContext _dispatcher;
         private readonly Func<ApplicationWindow, string> _imagePath;
         private readonly Func<string, IconSize, ImageSource> _loadIcon;
@@ -110,6 +112,7 @@ namespace PlanBDesktop.Taskbar.SupportingClasses
             Windows = windows ?? new ReadOnlyObservableCollection<object>(new ObservableCollection<object>());
             _names = names;
             _settings = settings;
+            _ownerDispatcher = Dispatcher.FromThread(Thread.CurrentThread);
             _dispatcher = dispatcher ?? SynchronizationContext.Current;
             _imagePath = imagePath ?? (window => window.WinFileName);
             _loadIcon = loadIcon ?? ((path, size) => IconImageConverter.GetImageFromAssociatedIcon(path, size));
@@ -314,8 +317,17 @@ namespace PlanBDesktop.Taskbar.SupportingClasses
             internal void Query(ref NativeMethods.ShortRect rect) => group.ForwardButtonRect(window, ref rect);
         }
 
+        /// <summary>Relays ManagedShell notifications on the dispatcher that owns the group.</summary>
         private void ApplicationWindow_PropertyChanged(object sender, PropertyChangedEventArgs e)
         {
+            if (_ownerDispatcher != null && !_ownerDispatcher.CheckAccess())
+            {
+                _ownerDispatcher.InvokeAsync(() => ApplicationWindow_PropertyChanged(sender, e));
+                return;
+            }
+
+            if (sender is not ApplicationWindow window || !_subscribed.Contains(window)) return;
+
             switch (e.PropertyName)
             {
                 case "State":
