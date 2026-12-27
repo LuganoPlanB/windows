@@ -58,7 +58,7 @@ namespace PlanBDesktop.Tests
             Assert.Equal(23, menu.Size);
             Assert.Equal(new[] { "plan-b", "programs", "places" }, menu.Left);
             Assert.Equal(new[] { "stacks" }, menu.Center);
-            Assert.Equal(new[] { "tray", "volume", "action-center", "clock", "search", "compatibility" }, menu.Right);
+            Assert.Equal(new[] { "tray", "volume", "action-center", "clock", "search", "console", "compatibility" }, menu.Right);
             Assert.Equal(AppBarEdge.Bottom, tasks.Position);
             Assert.Equal(new[] { "quicklaunch" }, tasks.Left);
             Assert.Equal(new[] { "windows" }, tasks.Center);

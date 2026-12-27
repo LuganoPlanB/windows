@@ -1,0 +1,4 @@
+<!-- SPDX-FileCopyrightText: Copyright (C) 2026-2027 Denis Roio, Plan B foundation -->
+<!-- SPDX-License-Identifier: Apache-2.0 AND GPL-3.0-or-later -->
+<!-- Standalone packaged process requires a versioned Windows TFM. -->
+<Project />

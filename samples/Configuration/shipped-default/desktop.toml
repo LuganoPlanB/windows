@@ -8,7 +8,7 @@ autohide = false
 size = 23
 left = ["plan-b", "programs", "places"]
 center = ["stacks"]
-right = ["tray", "volume", "action-center", "clock", "search", "compatibility"]
+right = ["tray", "volume", "action-center", "clock", "search", "console", "compatibility"]
 [taskbar]
 position = "bottom"
 autohide = false
