@@ -42,7 +42,7 @@
             <DockPanel Grid.Column="0" VerticalAlignment="Top" ClipToBounds="True">
                 <Menu x:Name="LeadingMenu" DockPanel.Dock="Left" VerticalAlignment="Top"
                       Style="{StaticResource PlanBMenuBarMainContainerStyle}">
-                    <MenuItem x:Name="PlanBMenu" Style="{StaticResource PlanBMenuItemPlanBMenuStyle}">
+                    <MenuItem x:Name="PlanBMenu" Style="{DynamicResource PlanBMenuItemPlanBMenuStyle}">
                         <MenuItem.Header>
                             <icons:AnimatedSvgIcon x:Name="MenuIcon" Asset="bold"
                                                    Fallback="{DynamicResource MenuIcon}" Tint="{DynamicResource MenuHeaderForeground}"

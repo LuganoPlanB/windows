@@ -20,6 +20,19 @@
         <ResourceDictionary>
             <local:NotificationBalloonTitleConverter x:Key="balloonTitleConverter" />
             <local:NotificationBalloonWidthConverter x:Key="balloonWidthConverter" />
+            <DrawingImage x:Key="QuickSettingsIcon">
+                <DrawingImage.Drawing>
+                    <DrawingGroup>
+                        <GeometryDrawing Brush="Transparent" Geometry="M0,0 H32 V32 H0 Z" />
+                        <GeometryDrawing Geometry="M5.5,13 Q16,4.7 26.5,13 M9,16.5 Q16,11.4 23,16.5 M12.5,20 Q16,17.8 19.5,20 M16,24 h0.1">
+                            <GeometryDrawing.Pen>
+                                <Pen Brush="{DynamicResource MenuHeaderForeground}" Thickness="2"
+                                     StartLineCap="Round" EndLineCap="Round" />
+                            </GeometryDrawing.Pen>
+                        </GeometryDrawing>
+                    </DrawingGroup>
+                </DrawingImage.Drawing>
+            </DrawingImage>
         </ResourceDictionary>
     </UserControl.Resources>
     <StackPanel Style="{DynamicResource NotifyIconPanel}">
@@ -32,8 +45,27 @@
                 ToolTip="{Binding Path=(local:TrayApplicationName.Name), ElementName=TrayIconControl}"
                 ToolTipService.Placement="Bottom">
             <Grid>
-                <icons:AnimatedSvgIcon x:Name="BatteryIcon" Width="16" Height="16" Margin="0,0,0,1"
-                                       Tint="{DynamicResource MenuHeaderForeground}" Visibility="Collapsed" />
+                <Button x:Name="QuickSettingsButton" Width="22" Height="22" Visibility="Collapsed"
+                        Click="QuickSettingsButton_Click" OverridesDefaultStyle="True" ToolTipService.Placement="Bottom"
+                        ToolTipService.InitialShowDelay="0" ToolTipOpening="QuickSettingsButton_ToolTipOpening"
+                        AutomationProperties.Name="{Binding Path=(l10n:DisplayString.sMenuBar_OpenQuickSettings)}">
+                    <Button.ToolTip>
+                        <ToolTip x:Name="QuickSettingsToolTip" />
+                    </Button.ToolTip>
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border Background="Transparent">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                        </ControlTemplate>
+                    </Button.Template>
+                    <Grid IsHitTestVisible="False">
+                        <icons:AnimatedSvgIcon x:Name="WifiIcon" Width="22" Height="22" Asset="wifi"
+                                               Fallback="{StaticResource QuickSettingsIcon}"
+                                               Tint="{DynamicResource MenuHeaderForeground}" Visibility="Collapsed" />
+                        <Image x:Name="BatteryIcon" Width="22" Height="22" Visibility="Collapsed" />
+                    </Grid>
+                </Button>
                 <Image Source="{Binding Path=Icon, Mode=OneWay}"
                    AutomationProperties.Name="{Binding Path=(local:TrayApplicationName.Name), ElementName=TrayIconControl}"
                    Name="NotifyIconImage"

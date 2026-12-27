@@ -698,6 +698,11 @@
 			</DataTrigger>
 		</Style.Triggers>
     </Style>
+    <Style TargetType="{x:Type ToolTip}">
+        <Setter Property="Background" Value="{DynamicResource MenuBackgroundGradient}" />
+        <Setter Property="Foreground" Value="{DynamicResource MenuItemForeground}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource MenuBorderBrush}" />
+    </Style>
     <Style x:Key="{x:Type MenuItem}"
            TargetType="{x:Type MenuItem}">
         <Setter Property="Foreground"
@@ -1076,30 +1081,6 @@
 							<Setter Property="Height"
                                     Value="{DynamicResource AppearanceMenuHeaderHeight}" />
 						</Trigger>
-						<MultiTrigger>
-							<MultiTrigger.Conditions>
-								<Condition Property="Role"
-                                           Value="TopLevelHeader" />
-								<Condition Property="IsMouseOver"
-                                           Value="True" />
-								<Condition Property="IsSubmenuOpen"
-                                           Value="False" />
-							</MultiTrigger.Conditions>
-							<Setter Property="Background"
-                                    TargetName="Border"
-                                    Value="{DynamicResource ResourceKey=MenuHeaderHoverBackground}" />
-						</MultiTrigger>
-						<MultiTrigger>
-							<MultiTrigger.Conditions>
-								<Condition Property="Role"
-                                           Value="TopLevelHeader" />
-								<Condition Property="IsSubmenuOpen"
-                                           Value="True" />
-							</MultiTrigger.Conditions>
-							<Setter Property="Background"
-                                    TargetName="Border"
-                                    Value="{DynamicResource ResourceKey=MenuHeaderPressedGradient}" />
-						</MultiTrigger>
 					</ControlTemplate.Triggers>
 				</ControlTemplate>
 			</Setter.Value>
@@ -1137,27 +1118,6 @@
                             </Grid>
                         </Border>
                     </Border>
-                    <!-- These triggers re-configure the four arrangements of MenuItem to show different levels of menu via Role -->
-                    <ControlTemplate.Triggers>
-                        <MultiTrigger>
-                            <MultiTrigger.Conditions>
-                                <Condition Property="IsMouseOver"
-                                           Value="True" />
-                                <Condition Property="IsSubmenuOpen"
-                                           Value="False" />
-                            </MultiTrigger.Conditions>
-                            <Setter Property="Background"
-                                    TargetName="Border"
-                                    Value="{DynamicResource ResourceKey=MenuHeaderHoverBackground}" />
-                        </MultiTrigger>
-                        <!-- Role = TopLevelHeader : this is the root menu item in a menu; the Popup expands down -->
-                        <Trigger Property="IsPressed"
-                                 Value="true">
-                            <Setter Property="Background"
-                                    TargetName="Border"
-                                    Value="{DynamicResource ResourceKey=MenuHeaderPressedGradient}" />
-                        </Trigger>
-                    </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
@@ -1244,30 +1204,6 @@
                             <Setter Property="Height"
                                     Value="22" />
                         </Trigger>
-                        <MultiTrigger>
-                            <MultiTrigger.Conditions>
-                                <Condition Property="Role"
-                                           Value="TopLevelHeader" />
-                                <Condition Property="IsMouseOver"
-                                           Value="True" />
-                                <Condition Property="IsSubmenuOpen"
-                                           Value="False" />
-                            </MultiTrigger.Conditions>
-                            <Setter Property="Background"
-                                    TargetName="Border"
-                                    Value="{DynamicResource ResourceKey=MenuHeaderHoverBackground}" />
-                        </MultiTrigger>
-                        <MultiTrigger>
-                            <MultiTrigger.Conditions>
-                                <Condition Property="Role"
-                                           Value="TopLevelHeader" />
-                                <Condition Property="IsSubmenuOpen"
-                                           Value="True" />
-                            </MultiTrigger.Conditions>
-                            <Setter Property="Background"
-                                    TargetName="Border"
-                                    Value="{DynamicResource ResourceKey=MenuHeaderPressedGradient}" />
-                        </MultiTrigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>

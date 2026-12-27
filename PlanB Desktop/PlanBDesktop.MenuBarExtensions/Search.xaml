@@ -11,7 +11,7 @@
              xmlns:l10n="clr-namespace:PlanBDesktop.Common.Localization;assembly=PlanBDesktop.Common">
     <Menu Style="{StaticResource PlanBMenuBarMainContainerStyle}">
         <MenuItem x:Name="PlanBSearchMenu"
-                  Style="{StaticResource PlanBMenuItemPlanBSearchMenuStyle}"
+                  Style="{DynamicResource PlanBMenuItemPlanBSearchMenuStyle}"
                   ItemContainerStyle="{StaticResource PlanBMenuItemContainerStyle}"
                   SubmenuOpened="FocusSearchBox">
             <MenuItem.Header>

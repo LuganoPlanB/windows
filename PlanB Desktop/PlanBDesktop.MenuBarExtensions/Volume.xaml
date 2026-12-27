@@ -12,7 +12,7 @@
              Unloaded="UserControl_Unloaded">
     <Menu Style="{StaticResource PlanBMenuBarMainContainerStyle}">
         <MenuItem x:Name="miOpenVolume"
-                  Style="{StaticResource PlanBMenuItemButtonMenuStyle}"
+                  Style="{DynamicResource PlanBMenuItemButtonMenuStyle}"
                   ItemContainerStyle="{StaticResource PlanBMenuItemContainerStyle}"
                   Click="miOpenVolume_Click"
                   ToolTip="{Binding Path=(l10n:DisplayString.sMenuBar_Volume)}"
