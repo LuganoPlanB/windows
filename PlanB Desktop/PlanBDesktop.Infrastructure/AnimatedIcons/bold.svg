@@ -1,5 +1,6 @@
 <!-- SPDX-License-Identifier: MIT -->
 <!-- SPDX-FileCopyrightText: 2018-2026 useAnimations (https://useanimations.com) -->
+<!-- SPDX-FileCopyrightText: Copyright (C) 2026-2027 Denis Roio, Plan B foundation -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
   <defs>
     <path id="p0" d="M6,12 C6,12 15,12 15,12 C17.21,12 19,13.79 19,16 C19,18.21 17.21,20 15,20 C15,20 6,20 6,20 C6,20 6,12 6,12z M6,4 C6,4 14,4 14,4 C16.21,4 18,5.79 18,8 C18,10.21 16.21,12 14,12 C14,12 6,12 6,12 C6,12 6,4 6,4z" fill="none" stroke="currentColor" stroke-width="2" opacity="1" transform="matrix(1,0,0,1,4,4) matrix(1,0,0,1,0,0)"/>

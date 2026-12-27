@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Copyright (C) 2026-2027 Denis Roio, Plan B foundation
+// SPDX-FileCopyrightText: Copyright (C) 2026-2027 Denis Roio, Plan B foundation
 
 // Offline contracts. Pass the pinned action's dist/index.js as argv[2].
 const assert = require('node:assert/strict');

@@ -1,5 +1,5 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
-<!-- SPDX-FileCopyrightText: 2026-2027 Denis Roio, Plan B foundation -->
+<!-- SPDX-FileCopyrightText: Copyright (C) 2026-2027 Denis Roio, Plan B foundation -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
   <defs>
     <path id="bubble" d="M9,7 H23 Q26,7 26,10 V19 Q26,22 23,22 H15 L9,26 V22 Q6,22 6,19 V10 Q6,7 9,7 Z" fill="none" stroke="currentColor" stroke-width="2" opacity="1"/>

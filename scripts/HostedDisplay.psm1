@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# Copyright (C) 2026-2027 Denis Roio, Plan B foundation
+# SPDX-FileCopyrightText: Copyright (C) 2026-2027 Denis Roio, Plan B foundation
 
 # Invoked only by HostedDesktop.ps1 after its pinned disposable-runner preflight.
 Set-StrictMode -Version Latest
