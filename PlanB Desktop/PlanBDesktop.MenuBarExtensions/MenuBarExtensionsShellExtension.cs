@@ -45,7 +45,8 @@ namespace PlanBDesktop.MenuBarExtensions
                                 new VolumeMenuBarExtension(_settings),
                                 new ActionCenterMenuBarExtension(_settings),
                                 new ClockMenuBarExtension(_commandService, _settings),
-                                new SearchMenuBarExtension(_settings));
+                                new SearchMenuBarExtension(_settings),
+                                new ConsoleMenuBarExtension());
 
             MenuExtras.AddTo(_planBApplication.MenuBarExtensions);
             _started = true;

@@ -141,7 +141,7 @@ namespace PlanBDesktop.Common
                                 error ??= BarLayoutPolicy.Error(definition,change,region.Item1,"unsupported-vertical-widget");
                             if (!seen.TryAdd(widget, region.Item1)) error ??= BarLayoutPolicy.Conflict("duplicate-widget", (definition, change, region.Item1), (definition, change, seen[widget]));
                             if (id == "menubar" && widget is "windows" or "task-list" or "quicklaunch" ||
-                                id == "taskbar" && widget is "plan-b" or "programs" or "places" or "stacks" or "menu" or "tray" or "clock" or "volume" or "search" or "action-center" or "compatibility")
+                                id == "taskbar" && widget is "plan-b" or "programs" or "places" or "stacks" or "menu" or "tray" or "clock" or "volume" or "search" or "console" or "action-center" or "compatibility")
                                 error ??= BarLayoutPolicy.Error(definition, change, region.Item1, "unsupported-widget-host");
                         }
                     if (seen.Count == 0) error ??= BarLayoutPolicy.Error(definition, change, "left", "empty-bar");
@@ -164,7 +164,7 @@ namespace PlanBDesktop.Common
             }
             var mode = settings.Bars;
             var menu = Build("menubar", builtin["menubar"], mode.MenuEdge, 23, mode.MenuAutoHide, mode.MenuMultiMonitor ? "all" : "primary",
-                new[] { "plan-b", "programs", "places" }, new[] { "stacks" }, new[] { "tray", "volume", "action-center", "clock", "search", "compatibility" });
+                new[] { "plan-b", "programs", "places" }, new[] { "stacks" }, new[] { "tray", "volume", "action-center", "clock", "search", "console", "compatibility" });
             var tasks = Build("taskbar", builtin["taskbar"], mode.TaskbarEdge, taskThickness,
                 mode.TaskbarMode.Known == TaskbarDisplayMode.AutoHide, mode.TaskbarMultiMonitor ? "all" : "primary", new[] { "quicklaunch" }, new[] { "windows" }, new[] { "task-list" }, mode.TaskbarMode.Known != TaskbarDisplayMode.Unreserved);
             if (mode.MenuEnabled && !replaced.Contains("menubar")) bars.Insert(0, menu);

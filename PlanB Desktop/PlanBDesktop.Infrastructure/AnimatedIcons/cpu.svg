@@ -1,0 +1,110 @@
+<!-- SPDX-License-Identifier: MIT -->
+<!-- SPDX-FileCopyrightText: 2018-2026 useAnimations (https://useanimations.com/icons/cpu) -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <defs>
+    <path id="p0" d="M9,9 C9,9 15,9 15,9 C15,9 15,15 15,15 C15,15 9,15 9,15 C9,15 9,9 9,9Z" stroke="currentColor" stroke-width="2" fill="none" opacity="1" transform="matrix(1,0,0,1,4,4)"/>
+    <path id="p1" d="M9,1 C9,1 9,4 9,4M15,1 C15,1 15,4 15,4" stroke="currentColor" stroke-width="2" fill="none" opacity="1" transform="matrix(1,0,0,1,4,4)"/>
+    <path id="p2" d="M20,9 C20,9 23,9 23,9M20,14 C20,14 23,14 23,14" stroke="currentColor" stroke-width="2" fill="none" opacity="1" transform="matrix(1,0,0,1,4,4)"/>
+    <path id="p3" d="M9,20 C9,20 9,23 9,23M15,20 C15,20 15,23 15,23" stroke="currentColor" stroke-width="2" fill="none" opacity="1" transform="matrix(1,0,0,1,4,4)"/>
+    <path id="p4" d="M1,9 C1,9 4,9 4,9M1,14 C1,14 4,14 4,14" stroke="currentColor" stroke-width="2" fill="none" opacity="1" transform="matrix(1,0,0,1,4,4)"/>
+    <path id="p5" d="M6,4 C6,4 18,4 18,4 C19.105,4 20,4.895 20,6 C20,6 20,18 20,18 C20,19.105 19.105,20 18,20 C18,20 6,20 6,20 C4.895,20 4,19.105 4,18 C4,18 4,6 4,6 C4,4.895 4.895,4 6,4Z" stroke="currentColor" stroke-width="2" fill="none" opacity="1" transform="matrix(1,0,0,1,4,4)"/>
+    <path id="p6" d="M9,9 C9,9 15,9 15,9 C15,9 15,15 15,15 C15,15 9,15 9,15 C9,15 9,9 9,9Z" stroke="currentColor" stroke-width="2" fill="none" opacity="1" transform="matrix(0.9546,0,0,0.9546,4.5445,4.5445)"/>
+    <path id="p7" d="M9,9 C9,9 15,9 15,9 C15,9 15,15 15,15 C15,15 9,15 9,15 C9,15 9,9 9,9Z" stroke="currentColor" stroke-width="2" fill="none" opacity="1" transform="matrix(0.9178,0,0,0.9178,4.9859,4.9859)"/>
+    <path id="p8" d="M9,9 C9,9 15,9 15,9 C15,9 15,15 15,15 C15,15 9,15 9,15 C9,15 9,9 9,9Z" stroke="currentColor" stroke-width="2" fill="none" opacity="1" transform="matrix(0.8912,0,0,0.8912,5.3054,5.3054)"/>
+    <path id="p9" d="M9,9 C9,9 15,9 15,9 C15,9 15,15 15,15 C15,15 9,15 9,15 C9,15 9,9 9,9Z" stroke="currentColor" stroke-width="2" fill="none" opacity="1" transform="matrix(0.88,0,0,0.88,5.44,5.44)"/>
+    <path id="p10" d="M9,1 C9,1 9,4 9,4M15,1 C15,1 15,4 15,4" stroke="currentColor" stroke-width="2" fill="none" opacity="1" transform="matrix(1,0,0,1,4,3.5463)"/>
+    <path id="p11" d="M9,9 C9,9 15,9 15,9 C15,9 15,15 15,15 C15,15 9,15 9,15 C9,15 9,9 9,9Z" stroke="currentColor" stroke-width="2" fill="none" opacity="1" transform="matrix(0.9487,0,0,0.9487,4.6153,4.6153)"/>
+    <path id="p12" d="M9,1 C9,1 9,4 9,4M15,1 C15,1 15,4 15,4" stroke="currentColor" stroke-width="2" fill="none" opacity="1" transform="matrix(1,0,0,1,4,3.1785)"/>
+    <path id="p13" d="M9,9 C9,9 15,9 15,9 C15,9 15,15 15,15 C15,15 9,15 9,15 C9,15 9,9 9,9Z" stroke="currentColor" stroke-width="2" fill="none" opacity="1" transform="matrix(1.0089,0,0,1.0089,3.893,3.893)"/>
+    <path id="p14" d="M9,1 C9,1 9,4 9,4M15,1 C15,1 15,4 15,4" stroke="currentColor" stroke-width="2" fill="none" opacity="1" transform="matrix(1,0,0,1,4,2.9122)"/>
+    <path id="p15" d="M9,9 C9,9 15,9 15,9 C15,9 15,15 15,15 C15,15 9,15 9,15 C9,15 9,9 9,9Z" stroke="currentColor" stroke-width="2" fill="none" opacity="1" transform="matrix(1.0607,0,0,1.0607,3.2711,3.2711)"/>
+    <path id="p16" d="M9,1 C9,1 9,4 9,4M15,1 C15,1 15,4 15,4" stroke="currentColor" stroke-width="2" fill="none" opacity="1" transform="matrix(1,0,0,1,4,2.8)"/>
+    <path id="p17" d="M20,9 C20,9 23,9 23,9M20,14 C20,14 23,14 23,14" stroke="currentColor" stroke-width="2" fill="none" opacity="1" transform="matrix(1,0,0,1,4.4537,4)"/>
+    <path id="p18" d="M9,9 C9,9 15,9 15,9 C15,9 15,15 15,15 C15,15 9,15 9,15 C9,15 9,9 9,9Z" stroke="currentColor" stroke-width="2" fill="none" opacity="1" transform="matrix(1.1028,0,0,1.1028,2.7667,2.7667)"/>
+    <path id="p19" d="M9,1 C9,1 9,4 9,4M15,1 C15,1 15,4 15,4" stroke="currentColor" stroke-width="2" fill="none" opacity="1" transform="matrix(1,0,0,1,4,2.8673)"/>
+    <path id="p20" d="M20,9 C20,9 23,9 23,9M20,14 C20,14 23,14 23,14" stroke="currentColor" stroke-width="2" fill="none" opacity="1" transform="matrix(1,0,0,1,4.8215,4)"/>
+    <path id="p21" d="M9,9 C9,9 15,9 15,9 C15,9 15,15 15,15 C15,15 9,15 9,15 C9,15 9,9 9,9Z" stroke="currentColor" stroke-width="2" fill="none" opacity="1" transform="matrix(1.1323,0,0,1.1323,2.413,2.413)"/>
+    <path id="p22" d="M9,1 C9,1 9,4 9,4M15,1 C15,1 15,4 15,4" stroke="currentColor" stroke-width="2" fill="none" opacity="1" transform="matrix(1,0,0,1,4,3.0781)"/>
+    <path id="p23" d="M20,9 C20,9 23,9 23,9M20,14 C20,14 23,14 23,14" stroke="currentColor" stroke-width="2" fill="none" opacity="1" transform="matrix(1,0,0,1,5.0878,4)"/>
+    <path id="p24" d="M9,9 C9,9 15,9 15,9 C15,9 15,15 15,15 C15,15 9,15 9,15 C9,15 9,9 9,9Z" stroke="currentColor" stroke-width="2" fill="none" opacity="1" transform="matrix(1.144,0,0,1.144,2.272,2.272)"/>
+    <path id="p25" d="M9,1 C9,1 9,4 9,4M15,1 C15,1 15,4 15,4" stroke="currentColor" stroke-width="2" fill="none" opacity="1" transform="matrix(1,0,0,1,4,3.4)"/>
+    <path id="p26" d="M20,9 C20,9 23,9 23,9M20,14 C20,14 23,14 23,14" stroke="currentColor" stroke-width="2" fill="none" opacity="1" transform="matrix(1,0,0,1,5.2,4)"/>
+    <path id="p27" d="M9,20 C9,20 9,23 9,23M15,20 C15,20 15,23 15,23" stroke="currentColor" stroke-width="2" fill="none" opacity="1" transform="matrix(1,0,0,1,4,4.4537)"/>
+    <path id="p28" d="M9,9 C9,9 15,9 15,9 C15,9 15,15 15,15 C15,15 9,15 9,15 C9,15 9,9 9,9Z" stroke="currentColor" stroke-width="2" fill="none" opacity="1" transform="matrix(1.1339,0,0,1.1339,2.3932,2.3932)"/>
+    <path id="p29" d="M9,1 C9,1 9,4 9,4M15,1 C15,1 15,4 15,4" stroke="currentColor" stroke-width="2" fill="none" opacity="1" transform="matrix(1,0,0,1,4,3.7219)"/>
+    <path id="p30" d="M20,9 C20,9 23,9 23,9M20,14 C20,14 23,14 23,14" stroke="currentColor" stroke-width="2" fill="none" opacity="1" transform="matrix(1,0,0,1,5.1327,4)"/>
+    <path id="p31" d="M9,20 C9,20 9,23 9,23M15,20 C15,20 15,23 15,23" stroke="currentColor" stroke-width="2" fill="none" opacity="1" transform="matrix(1,0,0,1,4,4.8215)"/>
+    <path id="p32" d="M9,9 C9,9 15,9 15,9 C15,9 15,15 15,15 C15,15 9,15 9,15 C9,15 9,9 9,9Z" stroke="currentColor" stroke-width="2" fill="none" opacity="1" transform="matrix(1.1023,0,0,1.1023,2.7726,2.7726)"/>
+    <path id="p33" d="M9,1 C9,1 9,4 9,4M15,1 C15,1 15,4 15,4" stroke="currentColor" stroke-width="2" fill="none" opacity="1" transform="matrix(1,0,0,1,4,3.9326)"/>
+    <path id="p34" d="M20,9 C20,9 23,9 23,9M20,14 C20,14 23,14 23,14" stroke="currentColor" stroke-width="2" fill="none" opacity="1" transform="matrix(1,0,0,1,4.9219,4)"/>
+    <path id="p35" d="M9,20 C9,20 9,23 9,23M15,20 C15,20 15,23 15,23" stroke="currentColor" stroke-width="2" fill="none" opacity="1" transform="matrix(1,0,0,1,4,5.0878)"/>
+    <path id="p36" d="M9,9 C9,9 15,9 15,9 C15,9 15,15 15,15 C15,15 9,15 9,15 C9,15 9,9 9,9Z" stroke="currentColor" stroke-width="2" fill="none" opacity="1" transform="matrix(1.054,0,0,1.054,3.352,3.352)"/>
+    <path id="p37" d="M20,9 C20,9 23,9 23,9M20,14 C20,14 23,14 23,14" stroke="currentColor" stroke-width="2" fill="none" opacity="1" transform="matrix(1,0,0,1,4.6,4)"/>
+    <path id="p38" d="M9,20 C9,20 9,23 9,23M15,20 C15,20 15,23 15,23" stroke="currentColor" stroke-width="2" fill="none" opacity="1" transform="matrix(1,0,0,1,4,5.2)"/>
+    <path id="p39" d="M1,9 C1,9 4,9 4,9M1,14 C1,14 4,14 4,14" stroke="currentColor" stroke-width="2" fill="none" opacity="1" transform="matrix(1,0,0,1,3.5463,4)"/>
+    <path id="p40" d="M9,9 C9,9 15,9 15,9 C15,9 15,15 15,15 C15,15 9,15 9,15 C9,15 9,9 9,9Z" stroke="currentColor" stroke-width="2" fill="none" opacity="1" transform="matrix(1.0057,0,0,1.0057,3.9314,3.9314)"/>
+    <path id="p41" d="M20,9 C20,9 23,9 23,9M20,14 C20,14 23,14 23,14" stroke="currentColor" stroke-width="2" fill="none" opacity="1" transform="matrix(1,0,0,1,4.2781,4)"/>
+    <path id="p42" d="M9,20 C9,20 9,23 9,23M15,20 C15,20 15,23 15,23" stroke="currentColor" stroke-width="2" fill="none" opacity="1" transform="matrix(1,0,0,1,4,5.1327)"/>
+    <path id="p43" d="M1,9 C1,9 4,9 4,9M1,14 C1,14 4,14 4,14" stroke="currentColor" stroke-width="2" fill="none" opacity="1" transform="matrix(1,0,0,1,3.1785,4)"/>
+    <path id="p44" d="M9,9 C9,9 15,9 15,9 C15,9 15,15 15,15 C15,15 9,15 9,15 C9,15 9,9 9,9Z" stroke="currentColor" stroke-width="2" fill="none" opacity="1" transform="matrix(0.9741,0,0,0.9741,4.3108,4.3108)"/>
+    <path id="p45" d="M20,9 C20,9 23,9 23,9M20,14 C20,14 23,14 23,14" stroke="currentColor" stroke-width="2" fill="none" opacity="1" transform="matrix(1,0,0,1,4.0674,4)"/>
+    <path id="p46" d="M9,20 C9,20 9,23 9,23M15,20 C15,20 15,23 15,23" stroke="currentColor" stroke-width="2" fill="none" opacity="1" transform="matrix(1,0,0,1,4,4.9219)"/>
+    <path id="p47" d="M1,9 C1,9 4,9 4,9M1,14 C1,14 4,14 4,14" stroke="currentColor" stroke-width="2" fill="none" opacity="1" transform="matrix(1,0,0,1,2.9122,4)"/>
+    <path id="p48" d="M9,9 C9,9 15,9 15,9 C15,9 15,15 15,15 C15,15 9,15 9,15 C9,15 9,9 9,9Z" stroke="currentColor" stroke-width="2" fill="none" opacity="1" transform="matrix(0.964,0,0,0.964,4.432,4.432)"/>
+    <path id="p49" d="M9,20 C9,20 9,23 9,23M15,20 C15,20 15,23 15,23" stroke="currentColor" stroke-width="2" fill="none" opacity="1" transform="matrix(1,0,0,1,4,4.6)"/>
+    <path id="p50" d="M1,9 C1,9 4,9 4,9M1,14 C1,14 4,14 4,14" stroke="currentColor" stroke-width="2" fill="none" opacity="1" transform="matrix(1,0,0,1,2.8,4)"/>
+    <path id="p51" d="M9,9 C9,9 15,9 15,9 C15,9 15,15 15,15 C15,15 9,15 9,15 C9,15 9,9 9,9Z" stroke="currentColor" stroke-width="2" fill="none" opacity="1" transform="matrix(0.966,0,0,0.966,4.4078,4.4078)"/>
+    <path id="p52" d="M9,20 C9,20 9,23 9,23M15,20 C15,20 15,23 15,23" stroke="currentColor" stroke-width="2" fill="none" opacity="1" transform="matrix(1,0,0,1,4,4.2781)"/>
+    <path id="p53" d="M1,9 C1,9 4,9 4,9M1,14 C1,14 4,14 4,14" stroke="currentColor" stroke-width="2" fill="none" opacity="1" transform="matrix(1,0,0,1,2.8673,4)"/>
+    <path id="p54" d="M9,9 C9,9 15,9 15,9 C15,9 15,15 15,15 C15,15 9,15 9,15 C9,15 9,9 9,9Z" stroke="currentColor" stroke-width="2" fill="none" opacity="1" transform="matrix(0.9723,0,0,0.9723,4.3319,4.3319)"/>
+    <path id="p55" d="M9,20 C9,20 9,23 9,23M15,20 C15,20 15,23 15,23" stroke="currentColor" stroke-width="2" fill="none" opacity="1" transform="matrix(1,0,0,1,4,4.0674)"/>
+    <path id="p56" d="M1,9 C1,9 4,9 4,9M1,14 C1,14 4,14 4,14" stroke="currentColor" stroke-width="2" fill="none" opacity="1" transform="matrix(1,0,0,1,3.0781,4)"/>
+    <path id="p57" d="M9,9 C9,9 15,9 15,9 C15,9 15,15 15,15 C15,15 9,15 9,15 C9,15 9,9 9,9Z" stroke="currentColor" stroke-width="2" fill="none" opacity="1" transform="matrix(0.982,0,0,0.982,4.216,4.216)"/>
+    <path id="p58" d="M1,9 C1,9 4,9 4,9M1,14 C1,14 4,14 4,14" stroke="currentColor" stroke-width="2" fill="none" opacity="1" transform="matrix(1,0,0,1,3.4,4)"/>
+    <path id="p59" d="M9,9 C9,9 15,9 15,9 C15,9 15,15 15,15 C15,15 9,15 9,15 C9,15 9,9 9,9Z" stroke="currentColor" stroke-width="2" fill="none" opacity="1" transform="matrix(0.9917,0,0,0.9917,4.1001,4.1001)"/>
+    <path id="p60" d="M1,9 C1,9 4,9 4,9M1,14 C1,14 4,14 4,14" stroke="currentColor" stroke-width="2" fill="none" opacity="1" transform="matrix(1,0,0,1,3.7219,4)"/>
+    <path id="p61" d="M9,9 C9,9 15,9 15,9 C15,9 15,15 15,15 C15,15 9,15 9,15 C9,15 9,9 9,9Z" stroke="currentColor" stroke-width="2" fill="none" opacity="1" transform="matrix(0.998,0,0,0.998,4.0242,4.0242)"/>
+    <path id="p62" d="M1,9 C1,9 4,9 4,9M1,14 C1,14 4,14 4,14" stroke="currentColor" stroke-width="2" fill="none" opacity="1" transform="matrix(1,0,0,1,3.9326,4)"/>
+  </defs>
+  <g opacity="1"><use href="#p0"/><use href="#p1"/><use href="#p2"/><use href="#p3"/><use href="#p4"/><use href="#p5"/></g>
+  <g opacity="0"><use href="#p0"/><use href="#p1"/><use href="#p2"/><use href="#p3"/><use href="#p4"/><use href="#p5"/><set attributeName="opacity" to="1" begin="0.00000s" dur="0.03333s"/></g>
+  <g opacity="0"><use href="#p6"/><use href="#p1"/><use href="#p2"/><use href="#p3"/><use href="#p4"/><use href="#p5"/><set attributeName="opacity" to="1" begin="0.03333s" dur="0.03333s"/></g>
+  <g opacity="0"><use href="#p7"/><use href="#p1"/><use href="#p2"/><use href="#p3"/><use href="#p4"/><use href="#p5"/><set attributeName="opacity" to="1" begin="0.06667s" dur="0.03333s"/></g>
+  <g opacity="0"><use href="#p8"/><use href="#p1"/><use href="#p2"/><use href="#p3"/><use href="#p4"/><use href="#p5"/><set attributeName="opacity" to="1" begin="0.10000s" dur="0.03333s"/></g>
+  <g opacity="0"><use href="#p9"/><use href="#p10"/><use href="#p2"/><use href="#p3"/><use href="#p4"/><use href="#p5"/><set attributeName="opacity" to="1" begin="0.13333s" dur="0.03333s"/></g>
+  <g opacity="0"><use href="#p11"/><use href="#p12"/><use href="#p2"/><use href="#p3"/><use href="#p4"/><use href="#p5"/><set attributeName="opacity" to="1" begin="0.16667s" dur="0.03333s"/></g>
+  <g opacity="0"><use href="#p13"/><use href="#p14"/><use href="#p2"/><use href="#p3"/><use href="#p4"/><use href="#p5"/><set attributeName="opacity" to="1" begin="0.20000s" dur="0.03333s"/></g>
+  <g opacity="0"><use href="#p15"/><use href="#p16"/><use href="#p17"/><use href="#p3"/><use href="#p4"/><use href="#p5"/><set attributeName="opacity" to="1" begin="0.23333s" dur="0.03333s"/></g>
+  <g opacity="0"><use href="#p18"/><use href="#p19"/><use href="#p20"/><use href="#p3"/><use href="#p4"/><use href="#p5"/><set attributeName="opacity" to="1" begin="0.26667s" dur="0.03333s"/></g>
+  <g opacity="0"><use href="#p21"/><use href="#p22"/><use href="#p23"/><use href="#p3"/><use href="#p4"/><use href="#p5"/><set attributeName="opacity" to="1" begin="0.30000s" dur="0.03333s"/></g>
+  <g opacity="0"><use href="#p24"/><use href="#p25"/><use href="#p26"/><use href="#p27"/><use href="#p4"/><use href="#p5"/><set attributeName="opacity" to="1" begin="0.33333s" dur="0.03333s"/></g>
+  <g opacity="0"><use href="#p28"/><use href="#p29"/><use href="#p30"/><use href="#p31"/><use href="#p4"/><use href="#p5"/><set attributeName="opacity" to="1" begin="0.36667s" dur="0.03333s"/></g>
+  <g opacity="0"><use href="#p32"/><use href="#p33"/><use href="#p34"/><use href="#p35"/><use href="#p4"/><use href="#p5"/><set attributeName="opacity" to="1" begin="0.40000s" dur="0.03333s"/></g>
+  <g opacity="0"><use href="#p36"/><use href="#p1"/><use href="#p37"/><use href="#p38"/><use href="#p39"/><use href="#p5"/><set attributeName="opacity" to="1" begin="0.43333s" dur="0.03333s"/></g>
+  <g opacity="0"><use href="#p40"/><use href="#p1"/><use href="#p41"/><use href="#p42"/><use href="#p43"/><use href="#p5"/><set attributeName="opacity" to="1" begin="0.46667s" dur="0.03333s"/></g>
+  <g opacity="0"><use href="#p44"/><use href="#p1"/><use href="#p45"/><use href="#p46"/><use href="#p47"/><use href="#p5"/><set attributeName="opacity" to="1" begin="0.50000s" dur="0.03333s"/></g>
+  <g opacity="0"><use href="#p48"/><use href="#p1"/><use href="#p2"/><use href="#p49"/><use href="#p50"/><use href="#p5"/><set attributeName="opacity" to="1" begin="0.53333s" dur="0.03333s"/></g>
+  <g opacity="0"><use href="#p51"/><use href="#p1"/><use href="#p2"/><use href="#p52"/><use href="#p53"/><use href="#p5"/><set attributeName="opacity" to="1" begin="0.56667s" dur="0.03333s"/></g>
+  <g opacity="0"><use href="#p54"/><use href="#p1"/><use href="#p2"/><use href="#p55"/><use href="#p56"/><use href="#p5"/><set attributeName="opacity" to="1" begin="0.60000s" dur="0.03333s"/></g>
+  <g opacity="0"><use href="#p57"/><use href="#p1"/><use href="#p2"/><use href="#p3"/><use href="#p58"/><use href="#p5"/><set attributeName="opacity" to="1" begin="0.63333s" dur="0.03333s"/></g>
+  <g opacity="0"><use href="#p59"/><use href="#p1"/><use href="#p2"/><use href="#p3"/><use href="#p60"/><use href="#p5"/><set attributeName="opacity" to="1" begin="0.66667s" dur="0.03333s"/></g>
+  <g opacity="0"><use href="#p61"/><use href="#p1"/><use href="#p2"/><use href="#p3"/><use href="#p62"/><use href="#p5"/><set attributeName="opacity" to="1" begin="0.70000s" dur="0.03333s"/></g>
+  <g opacity="0"><use href="#p0"/><use href="#p1"/><use href="#p2"/><use href="#p3"/><use href="#p4"/><use href="#p5"/><set attributeName="opacity" to="1" begin="0.73333s" dur="0.03333s"/></g>
+  <g opacity="0"><use href="#p0"/><use href="#p1"/><use href="#p2"/><use href="#p3"/><use href="#p4"/><use href="#p5"/><set attributeName="opacity" to="1" begin="0.76667s" dur="0.03333s"/></g>
+  <g opacity="0"><use href="#p0"/><use href="#p1"/><use href="#p2"/><use href="#p3"/><use href="#p4"/><use href="#p5"/><set attributeName="opacity" to="1" begin="0.80000s" dur="0.03333s"/></g>
+  <g opacity="0"><use href="#p0"/><use href="#p1"/><use href="#p2"/><use href="#p3"/><use href="#p4"/><use href="#p5"/><set attributeName="opacity" to="1" begin="0.83333s" dur="0.03333s"/></g>
+  <g opacity="0"><use href="#p0"/><use href="#p1"/><use href="#p2"/><use href="#p3"/><use href="#p4"/><use href="#p5"/><set attributeName="opacity" to="1" begin="0.86667s" dur="0.03333s"/></g>
+  <g opacity="0"><use href="#p0"/><use href="#p1"/><use href="#p2"/><use href="#p3"/><use href="#p4"/><use href="#p5"/><set attributeName="opacity" to="1" begin="0.90000s" dur="0.03333s"/></g>
+  <g opacity="0"><use href="#p0"/><use href="#p1"/><use href="#p2"/><use href="#p3"/><use href="#p4"/><use href="#p5"/><set attributeName="opacity" to="1" begin="0.93333s" dur="0.03333s"/></g>
+  <g opacity="0"><use href="#p0"/><use href="#p1"/><use href="#p2"/><use href="#p3"/><use href="#p4"/><use href="#p5"/><set attributeName="opacity" to="1" begin="0.96667s" dur="0.03333s"/></g>
+  <g opacity="0"><use href="#p0"/><use href="#p1"/><use href="#p2"/><use href="#p3"/><use href="#p4"/><use href="#p5"/><set attributeName="opacity" to="1" begin="1.00000s" dur="0.03333s"/></g>
+  <g opacity="0"><use href="#p0"/><use href="#p1"/><use href="#p2"/><use href="#p3"/><use href="#p4"/><use href="#p5"/><set attributeName="opacity" to="1" begin="1.03333s" dur="0.03333s"/></g>
+  <g opacity="0"><use href="#p0"/><use href="#p1"/><use href="#p2"/><use href="#p3"/><use href="#p4"/><use href="#p5"/><set attributeName="opacity" to="1" begin="1.06667s" dur="0.03333s"/></g>
+  <g opacity="0"><use href="#p0"/><use href="#p1"/><use href="#p2"/><use href="#p3"/><use href="#p4"/><use href="#p5"/><set attributeName="opacity" to="1" begin="1.10000s" dur="0.03333s"/></g>
+  <g opacity="0"><use href="#p0"/><use href="#p1"/><use href="#p2"/><use href="#p3"/><use href="#p4"/><use href="#p5"/><set attributeName="opacity" to="1" begin="1.13333s" dur="0.03333s"/></g>
+  <g opacity="0"><use href="#p0"/><use href="#p1"/><use href="#p2"/><use href="#p3"/><use href="#p4"/><use href="#p5"/><set attributeName="opacity" to="1" begin="1.16667s" dur="0.03333s"/></g>
+  <g opacity="0"><use href="#p0"/><use href="#p1"/><use href="#p2"/><use href="#p3"/><use href="#p4"/><use href="#p5"/><set attributeName="opacity" to="1" begin="1.20000s" dur="0.03333s"/></g>
+  <g opacity="0"><use href="#p0"/><use href="#p1"/><use href="#p2"/><use href="#p3"/><use href="#p4"/><use href="#p5"/><set attributeName="opacity" to="1" begin="1.23333s" dur="0.03333s"/></g>
+  <g opacity="0"><use href="#p0"/><use href="#p1"/><use href="#p2"/><use href="#p3"/><use href="#p4"/><use href="#p5"/><set attributeName="opacity" to="1" begin="1.26667s" dur="0.03333s"/></g>
+  <g opacity="0"><use href="#p0"/><use href="#p1"/><use href="#p2"/><use href="#p3"/><use href="#p4"/><use href="#p5"/><set attributeName="opacity" to="1" begin="1.30000s" dur="0.03333s"/></g>
+</svg>

@@ -1,0 +1,30 @@
+<!-- SPDX-FileCopyrightText: Copyright (C) 2026-2027 Denis Roio, Plan B foundation -->
+<!-- SPDX-License-Identifier: Apache-2.0 AND GPL-3.0-or-later -->
+
+<Window x:Class="PlanBDesktop.MenuBarExtensions.QuickConsole"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Quick console" WindowStyle="None" ResizeMode="NoResize"
+        ShowInTaskbar="False" AllowsTransparency="True" Topmost="True" Background="Transparent"
+        FontFamily="{DynamicResource GlobalFontFamily}" FontSize="{DynamicResource MediumFontSize}"
+        Foreground="{DynamicResource MenuHeaderForeground}">
+    <Border Background="{DynamicResource MenuBarBackground}" Padding="18,12,18,16"
+            BorderThickness="0,0,0,2" BorderBrush="{DynamicResource MenuHeaderPressedGradient}">
+        <Border.RenderTransform>
+            <TranslateTransform x:Name="Slide" />
+        </Border.RenderTransform>
+        <DockPanel>
+            <DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+                <TextBlock DockPanel.Dock="Right" Text="Esc   Close and clear" Opacity=".7"/>
+                <Button x:Name="Mic" HorizontalAlignment="Left" Background="Transparent"
+                        BorderThickness="0" Foreground="{DynamicResource MenuHeaderForeground}"
+                        Click="ToggleMicrophone" Content="Keyboard only" IsEnabled="False"/>
+            </DockPanel>
+            <TextBox x:Name="Editor" AutomationProperties.Name="Quick console input"
+                     AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
+                     Foreground="{DynamicResource MenuHeaderForeground}" CaretBrush="{DynamicResource MenuHeaderForeground}"
+                     FontFamily="{DynamicResource GlobalFontFamily}" FontSize="{DynamicResource MediumFontSize}"
+                     BorderThickness="0" Background="Transparent" />
+        </DockPanel>
+    </Border>
+</Window>

@@ -59,7 +59,7 @@ namespace PlanBDesktop.Testing
                 var facade = new SettingsLiveReloadScenario.ApplicationFacade(application.Dispatcher);
                 shell = new(settings); metadata = new WindowMetadataService(new WindowIdentityLookup(), null);
                 widgets = new(facade); extension = new(facade, shell, null, settings, metadata, widgets);
-                extension.Start(); extension.Start(); Require(facade.MenuBarExtensions.Count == 5, "idempotent-extension-start");
+                extension.Start(); extension.Start(); Require(facade.MenuBarExtensions.Count == 6, "idempotent-extension-start");
                 var legacy = new Extra(false); var failing = new Extra(true); facade.MenuBarExtensions.Add(legacy); facade.MenuBarExtensions.Add(failing);
                 var first = new Grid(); var second = new Grid();
                 var body = new StackPanel { Margin = new Thickness(16) };

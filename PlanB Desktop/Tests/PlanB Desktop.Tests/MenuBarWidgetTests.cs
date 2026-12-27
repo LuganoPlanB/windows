@@ -20,6 +20,28 @@ namespace PlanBDesktop.Tests
     public class MenuBarWidgetTests
     {
         [Fact]
+        public Task ConsoleStartsEmptyAndUsesBundledChip() => MenuSourcesTests.OnSta(() =>
+        {
+            var extension = new ConsoleMenuBarExtension();
+            var chip = extension.StartControl(new Bar());
+            var button = Assert.IsType<Button>(chip.Content);
+            var icon = Assert.IsType<AnimatedSvgIcon>(button.Content);
+            Assert.NotNull(icon.Fallback);
+            using var asset = typeof(AnimatedSvgIcon).Assembly.GetManifestResourceStream("AnimatedIcons/" + icon.Asset + ".svg");
+            Assert.NotNull(asset);
+            var panel = new QuickConsole();
+            try
+            {
+                var editor = Assert.IsType<TextBox>(panel.FindName("Editor"));
+                Assert.Empty(editor.Text);
+                Assert.True(editor.AcceptsReturn);
+                Assert.False(panel.ShowInTaskbar);
+            }
+            finally { panel.Close(); extension.StopControl(new Bar(), chip); }
+            return Task.CompletedTask;
+        });
+
+        [Fact]
         public Task ToggleOnlyClockPreservesOtherViewsAndRegistrationOrder() => MenuSourcesTests.OnSta(() =>
         {
             var app = new Facade(); var tray = new Extra("tray"); var clock = new Extra("clock"); var legacy = new Extra(null);
@@ -89,11 +111,11 @@ namespace PlanBDesktop.Tests
             var app = new Facade(); using var shell = new ShellManagerService(settings); using var widgets = new MenuBarWidgetService(app);
             var extension = new MenuBarExtensionsShellExtension(app, shell, null, settings, widgets: widgets);
             extension.Start(); extension.Start();
-            Assert.Equal(new[] { "tray", "volume", "action-center", "clock", "search" }, extension.MenuExtras.Cast<UserControlMenuBarExtension>().Select(e => e.WidgetDescriptor.Id));
-            Assert.Equal(5, app.MenuBarExtensions.Count); Assert.Equal(IntPtr.Zero, shell.ShellManager.NotificationArea.Handle);
+            Assert.Equal(new[] { "tray", "volume", "action-center", "clock", "search", "console" }, extension.MenuExtras.Cast<UserControlMenuBarExtension>().Select(e => e.WidgetDescriptor.Id));
+            Assert.Equal(6, app.MenuBarExtensions.Count); Assert.Equal(IntPtr.Zero, shell.ShellManager.NotificationArea.Handle);
             Assert.False(extension.MenuExtras.Cast<UserControlMenuBarExtension>().First(e => e.WidgetDescriptor.Id == "tray").IsEnabled(new Bar()));
             extension.Stop(); extension.Stop(); Assert.Empty(app.MenuBarExtensions); Assert.Empty(extension.MenuExtras);
-            extension.Start(); Assert.Equal(5, app.MenuBarExtensions.Count); extension.Stop();
+            extension.Start(); Assert.Equal(6, app.MenuBarExtensions.Count); extension.Stop();
             return Task.CompletedTask;
         });
 

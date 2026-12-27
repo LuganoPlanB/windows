@@ -53,7 +53,7 @@ namespace PlanBDesktop.Tests
         }
         [Theory]
         [InlineData("programs")] [InlineData("plan-b")] [InlineData("places")] [InlineData("stacks")] [InlineData("menu")]
-        [InlineData("tray")] [InlineData("volume")] [InlineData("action-center")] [InlineData("clock")] [InlineData("search")] [InlineData("compatibility")]
+        [InlineData("tray")] [InlineData("volume")] [InlineData("action-center")] [InlineData("clock")] [InlineData("search")] [InlineData("console")] [InlineData("compatibility")]
         public void EveryHorizontalOnlyWidgetIsRejectedOnASide(string widget)
         {
             var result = Compile($"[[bar]]\nid='side'\nposition='left'\nsize=64\nleft=['{widget}']");

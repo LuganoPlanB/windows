@@ -62,7 +62,7 @@ namespace PlanBDesktop.Tests
             Assert.True(plan.Success, plan.Diagnostic?.ToString());
             return plan.Bars.Select(b => $"{b.Id}@{b.Monitor}:{b.Position}:{b.Size}:{string.Join(',', b.Start)}|{string.Join(',', b.Center)}|{string.Join(',', b.End)}").ToArray();
         }
-        private const string Menu = "menubar@synthetic-primary:Top:23:plan-b,programs,places|stacks|tray,volume,action-center,clock,search,compatibility";
+        private const string Menu = "menubar@synthetic-primary:Top:23:plan-b,programs,places|stacks|tray,volume,action-center,clock,search,console,compatibility";
         private const string Tasks = "taskbar@synthetic-primary:Bottom:37:quicklaunch|windows|task-list";
 
         [Fact]
