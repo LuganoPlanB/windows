@@ -60,7 +60,7 @@ try {
         if ($actions.Count -ne 11 -or @($actions | Where-Object Id -eq 'catalog.launch').Count -ne 1) { throw 'Production command catalog mismatch' }
         Pass "$phase/commands"
         $widgets = @(Invoke-Cli @('widgets','list','--json') | ConvertFrom-Json)
-        if ($widgets.Count -ne 14 -or $widgets -notcontains 'windows') { throw 'Runtime widget catalog mismatch' }
+        if ($widgets.Count -ne 15 -or $widgets -cnotcontains 'console' -or $widgets -notcontains 'windows') { throw 'Runtime widget catalog mismatch' }
         Pass "$phase/widgets"
         $missing = Join-Path $root "missing-$phase"
         $valid = Invoke-Cli @('config','validate','--config',$missing,'--json') | ConvertFrom-Json
