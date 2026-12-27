@@ -54,5 +54,5 @@ internal sealed class ConsoleChip : UserControl
         Unloaded += (_, _) => Dismiss();
     }
 
-    internal void Dismiss() => panel?.Close();
+    internal void Dismiss() => panel?.Dismiss();
 }

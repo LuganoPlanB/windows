@@ -20,15 +20,30 @@ namespace PlanBDesktop.MenuBarExtensions;
 public partial class QuickConsole : Window
 {
     private CancellationTokenSource session;
+    private bool isClosing;
 
     public QuickConsole()
     {
         InitializeComponent();
         PreviewKeyDown += (_, e) =>
         {
-            if (e.Key == Key.Escape) { e.Handled = true; Close(); }
+            if (e.Key == Key.Escape) { e.Handled = true; Dismiss(); }
         };
         Closed += (_, _) => StopListening();
+    }
+
+    /// <summary>Closes the console unless WPF is already closing it.</summary>
+    internal void Dismiss()
+    {
+        if (!isClosing) Close();
+    }
+
+    protected override void OnClosing(CancelEventArgs e)
+    {
+        // Closing an active window can raise Deactivated and request another dismissal.
+        isClosing = true;
+        base.OnClosing(e);
+        if (e.Cancel) isClosing = false;
     }
 
     internal void Open(FrameworkElement chip)
