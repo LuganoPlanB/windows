@@ -87,7 +87,7 @@
                                     <Label Padding="0,0,0,4" Target="{Binding ElementName=ActiveApplicationAlias}"
                                            Foreground="{Binding Path=(TextElement.Foreground), ElementName=ActiveApplicationForm}"
                                            Content="{Binding Path=(l10n:DisplayString.sForegroundApplicationAlias)}" />
-                                    <TextBox x:Name="ActiveApplicationAlias" MaxLength="64"
+                                    <TextBox x:Name="ActiveApplicationAlias" MaxLength="1024"
                                              Background="{DynamicResource {x:Static SystemColors.WindowBrushKey}}"
                                              Foreground="{DynamicResource {x:Static SystemColors.WindowTextBrushKey}}" />
                                     <CheckBox x:Name="ActiveApplicationBrowser" Margin="0,8,0,0"
@@ -96,6 +96,8 @@
                                 </StackPanel>
                             </MenuItem.Header>
                         </MenuItem>
+                        <MenuItem x:Name="ActiveApplicationInfo"
+                                  Header="{Binding Path=(l10n:DisplayString.sForegroundApplicationShowInfo)}" />
                     </MenuItem>
                 </Menu>
             </DockPanel>

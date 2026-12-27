@@ -11,7 +11,13 @@ using PlanBDesktop.Common;
 
 namespace PlanBDesktop.MenuBar
 {
-    internal sealed record BrowserProfileCaption(string Name, bool Private = false, bool Guest = false);
+    internal sealed record BrowserProfileCaption(string Name, bool Private = false, bool Guest = false)
+    {
+        internal string AccessibilityName { get; init; }
+        internal string AutomationId { get; init; }
+        internal string ControlClass { get; init; }
+        public override string ToString() => nameof(BrowserProfileCaption);
+    }
 
     internal static class BrowserProfileLookup
     {
@@ -80,7 +86,15 @@ namespace PlanBDesktop.MenuBar
                 if (toolbar && current.ControlType == ControlType.Button &&
                     (edge ? current.ClassName == "EdgeAvatarToolbarButton" && current.AutomationId == "view_1009"
                         : current.ClassName is "AvatarToolbarButton" or "BraveAvatarToolbarButton"))
-                    return FromAccessibilityName(current.Name, edge);
+                {
+                    var accessibilityName = current.Name;
+                    return (FromAccessibilityName(accessibilityName, edge) ?? new BrowserProfileCaption(null)) with
+                    {
+                        AccessibilityName = accessibilityName,
+                        AutomationId = current.AutomationId,
+                        ControlClass = current.ClassName
+                    };
+                }
 
                 if (item.Depth >= 9) continue;
                 for (var child = walker.GetFirstChild(item.Element); child != null && pending.Count < 100;

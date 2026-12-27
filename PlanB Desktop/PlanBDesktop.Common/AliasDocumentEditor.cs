@@ -63,11 +63,11 @@ namespace PlanBDesktop.Common
             var edits = new Dictionary<string, AliasEdit>(StringComparer.Ordinal);
             foreach (var edit in changes)
             {
-                if (edit == null || !Enum.IsDefined(edit.Kind) || !AppNameText.TryKey(edit.Key, edit.Kind == ApplicationAliasKind.Executable, out var key) || edit.Label != null && (!AppNameText.TryNormalize(edit.Label, out var safe) || edit.Kind == ApplicationAliasKind.Aumid && key == safe))
+                if (edit == null || !Enum.IsDefined(edit.Kind) || !AppNameText.TryKey(edit.Key, edit.Kind == ApplicationAliasKind.Executable, out var key) || edit.Label != null && (!AppNameText.TryNormalizeAlias(edit.Label, out var safe) || edit.Kind == ApplicationAliasKind.Aumid && key == safe))
                     return Invalid();
                 string label = null;
                 if (edit.Label != null)
-                    AppNameText.TryNormalize(edit.Label, out label);
+                    AppNameText.TryNormalizeAlias(edit.Label, out label);
                 string identity = Identity(edit.Kind, key);
                 var normalized = new AliasEdit(edit.Kind, key, label);
                 if (edits.TryGetValue(identity, out var prior) && prior.Label != label)

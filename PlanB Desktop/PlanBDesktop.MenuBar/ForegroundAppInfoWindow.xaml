@@ -1,0 +1,38 @@
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- SPDX-FileCopyrightText: Copyright (C) 2026-2027 Denis Roio, Plan B foundation -->
+
+<Window x:Class="PlanBDesktop.MenuBar.ForegroundAppInfoWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l10n="clr-namespace:PlanBDesktop.Common.Localization;assembly=PlanBDesktop.Common"
+        Title="{Binding Path=(l10n:DisplayString.sForegroundApplicationInfoTitle)}"
+        Width="580" Height="460" WindowStartupLocation="CenterOwner"
+        WindowStyle="None" ResizeMode="NoResize" ShowInTaskbar="False" AllowsTransparency="True"
+        Background="Transparent" Foreground="{DynamicResource {x:Static SystemColors.WindowTextBrushKey}}"
+        FontFamily="{DynamicResource DesktopFontFamily}" FontWeight="{DynamicResource DesktopFontWeight}"
+        FontStyle="{DynamicResource DesktopFontStyle}" PreviewKeyDown="OnPreviewKeyDown">
+    <Grid>
+        <Border Background="{DynamicResource {x:Static SystemColors.WindowBrushKey}}"
+                BorderBrush="{DynamicResource {x:Static SystemColors.ActiveBorderBrushKey}}"
+                BorderThickness="1" CornerRadius="7" Opacity=".96" />
+        <DockPanel Margin="16">
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                <Button DockPanel.Dock="Right" Padding="10,3" Click="CloseWindow"
+                        Content="{Binding Path=(l10n:DisplayString.sTaskbar_Close)}" />
+                <TextBlock Text="{Binding Title, RelativeSource={RelativeSource AncestorType=Window}}"
+                           FontSize="{DynamicResource LargeFontSize}" VerticalAlignment="Center"
+                           Background="Transparent" MouseLeftButtonDown="DragHeader" />
+            </DockPanel>
+            <TextBox x:Name="Details" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
+                     AutomationProperties.Name="{Binding Title, RelativeSource={RelativeSource AncestorType=Window}}"
+                     Foreground="{DynamicResource {x:Static SystemColors.WindowTextBrushKey}}">
+                <TextBox.Template>
+                    <ControlTemplate TargetType="TextBox">
+                        <ScrollViewer x:Name="PART_ContentHost" HorizontalScrollBarVisibility="Disabled"
+                                      VerticalScrollBarVisibility="{TemplateBinding VerticalScrollBarVisibility}" />
+                    </ControlTemplate>
+                </TextBox.Template>
+            </TextBox>
+        </DockPanel>
+    </Grid>
+</Window>

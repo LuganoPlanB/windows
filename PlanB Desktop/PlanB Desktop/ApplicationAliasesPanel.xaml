@@ -61,7 +61,7 @@
                             <TextBlock Text="{Binding CurrentSource, Converter={StaticResource AliasText}}" TextWrapping="Wrap" FontSize="11" />
                         </StackPanel>
                         <StackPanel Grid.Column="2">
-                            <TextBox Text="{Binding ProposedAlias, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Width="150" Margin="0,2,6,2" MaxLength="128"
+                            <TextBox Text="{Binding ProposedAlias, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Width="150" Margin="0,2,6,2" MaxLength="1024"
                                      Foreground="{DynamicResource {x:Static SystemColors.WindowTextBrushKey}}" Background="{DynamicResource {x:Static SystemColors.WindowBrushKey}}"
                                      AutomationProperties.Name="{Binding Caption}" ToolTip="{Binding Path=(l10n:DisplayString.sSettings_Aliases_Proposed)}" />
                             <TextBlock Text="{Binding Path=(l10n:DisplayString.sSettings_Aliases_ResetHelp)}" Visibility="{Binding IsReset, Converter={StaticResource VisibleWhen}}" TextWrapping="Wrap" FontSize="11" />

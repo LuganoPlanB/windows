@@ -64,7 +64,7 @@ namespace PlanBDesktop.Common
                 foreach (var entry in entries)
                 {
                     if (!AppNameText.TryKey(entry.Key, executable, out var key) ||
-                        !AppNameText.TryNormalize(entry.Value, out var label) ||
+                        !AppNameText.TryNormalizeAlias(entry.Value, out var label) ||
                         (!executable && string.Equals(key, label, StringComparison.Ordinal)))
                         throw new ArgumentException($"Invalid alias at {location}[{index}].", location);
                     if (!copy.TryAdd(key, label))

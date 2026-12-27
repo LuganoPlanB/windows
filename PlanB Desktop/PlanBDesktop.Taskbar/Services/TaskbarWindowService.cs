@@ -197,7 +197,8 @@ namespace PlanBDesktop.Taskbar.Services
                 next = new TaskDisplayNames(_shellManager.Tasks.GroupedWindows, _metadata,
                     window => ((ApplicationWindow)window).Handle,
                     new DispatcherSynchronizationContext(Dispatcher.CurrentDispatcher),
-                    new AppNameResolver(genericLabel: Common.Localization.DisplayString.sSettings_Taskbar_GroupByApplication));
+                    new AppNameResolver(genericLabel: Common.Localization.DisplayString.sSettings_Taskbar_GroupByApplication),
+                    settings: _settings);
                 timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
                 timer.Tick += RefreshNames; timer.Start();
                 _names = next; _identityTimer = timer;

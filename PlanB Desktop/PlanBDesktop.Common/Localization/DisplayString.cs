@@ -650,6 +650,9 @@ namespace PlanBDesktop.Common.Localization
 
         public static string sForegroundApplicationAlias => getString();
         public static string sForegroundApplicationBrowser => getString();
+        public static string sForegroundApplicationShowInfo => getString();
+        public static string sForegroundApplicationInfoTitle => getString();
+        public static string sForegroundApplicationInfoUnavailable => getString();
         public static string sForegroundApplicationPrivate => getString();
         public static string sForegroundApplicationGuest => getString();
         public static string sSettings_Taskbar_EnableTaskbarMultiMon => getString();

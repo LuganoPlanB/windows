@@ -64,7 +64,7 @@ namespace PlanBDesktop.Taskbar.SupportingClasses
             switch (context)
             {
                 case ApplicationWindow window:
-                    label = names?.GetName(window)?.Name.Label ?? fallback;
+                    label = names?.GetWindowDisplayName(window) ?? fallback;
                     suffix = names?.GetOrdinal(window) ?? 0;
                     break;
                 case TaskGroup tasks:

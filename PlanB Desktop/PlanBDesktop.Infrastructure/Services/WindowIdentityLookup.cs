@@ -42,7 +42,8 @@ namespace PlanBDesktop.Infrastructure.Services
         public override string ToString() => nameof(WindowMetadataKey);
     }
     internal sealed record WindowMetadataCapture(IntPtr Window, uint ProcessId, long ProcessStarted, string WindowAumid,
-        string ProcessAumid, string ImagePath, ImageRevision ImageRevision, string PackageRevision, bool AumidUnavailable = false)
+        string ProcessAumid, string ImagePath, ImageRevision ImageRevision, string PackageRevision, bool AumidUnavailable = false,
+        bool WindowAumidUnavailable = false)
     {
         internal WindowMetadataKey Key(string culture) => new WindowMetadataKey(
             string.IsNullOrEmpty(WindowAumid) ? ProcessAumid : WindowAumid, ImagePath, ImageRevision, PackageRevision, culture);
@@ -117,7 +118,8 @@ namespace PlanBDesktop.Infrastructure.Services
                 process != null && !Optional(() => source.IsProcessCurrent(pid, process.Started))) return null;
             return new WindowMetadataCapture(window, pid, process?.Started ?? 0, explicitId, process?.Aumid,
                 process?.ImagePath, imageRevision, packageRevision,
-                windowIdUnavailable || string.IsNullOrEmpty(explicitId) && process?.AumidUnavailable != false);
+                windowIdUnavailable || string.IsNullOrEmpty(explicitId) && process?.AumidUnavailable != false,
+                WindowAumidUnavailable: windowIdUnavailable);
         }
 
         internal AppNameInput ReadMetadata(WindowMetadataKey key, CancellationToken token = default)
