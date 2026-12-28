@@ -312,7 +312,7 @@ namespace PlanBDesktop.Tests
             { using var result = await source.OpenAsync(request); Assert.Empty(result.Rows); Assert.NotNull(result.Status); }
             actions.Windows = new[] { new WindowActionReference(Window, new object()) };
             using var production = new MenuSources(catalog, actions, actions, MenuSourceConfiguration.Empty, System.Windows.Threading.Dispatcher.CurrentDispatcher, null);
-            using var running = await production.OpenAsync(new("running")); Assert.Equal("Application", Assert.Single(running.Rows).Label);
+            using var running = await production.OpenAsync(new("running")); Assert.Equal(PlanBDesktop.Common.Localization.DisplayString.sSettings_Taskbar_GroupByApplication, Assert.Single(running.Rows).Label);
             using var places = await production.OpenAsync(new("places")); Assert.All(places.Rows, row => Assert.NotNull(row.Children));
             Assert.Contains("place.home", production.FolderIds);
             Assert.Equal(0, actions.Invocations);

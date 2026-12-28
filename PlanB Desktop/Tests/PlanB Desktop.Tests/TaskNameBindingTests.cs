@@ -188,7 +188,7 @@ namespace PlanBDesktop.Tests
         {
             var first = Window("tab-CANARY-L1"); var second = Window("Budget-private-2026.xlsx");
             var windows = new System.Collections.ObjectModel.ObservableCollection<object> { first, second };
-            using var names = new TaskDisplayNames(windows, null, _ => new IntPtr(7), new QueuedNameContext());
+            using var names = new TaskDisplayNames(windows, null, _ => new IntPtr(7), new QueuedNameContext(), new AppNameResolver(genericLabel: Fallback));
             var collection = new Group("PlanB.Fixture.Missing", first);
             var element = new GroupItem { DataContext = collection };
             TaskNameBinding.SetOwner(element, names); TaskNameBinding.SetEnabled(element, true);

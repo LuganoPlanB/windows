@@ -185,7 +185,7 @@ namespace PlanBDesktop.Tests
         {
             var app = new ApplicationInfo { Path = path, Target = path, Name = "Budget-private-2026.xlsx" };
             Assert.True(CatalogApplicationNames.IsApplication(app));
-            Assert.Equal("Application", app.DisplayName);
+            Assert.Equal(PlanBDesktop.Common.Localization.DisplayString.sSettings_Taskbar_GroupByApplication, app.DisplayName);
         }
 
         [Fact]
