@@ -49,7 +49,7 @@ namespace PlanBDesktop.Tests
         {
             var converter = new NotificationBalloonTitleConverter();
             var balloon = new NotificationBalloon();
-            Assert.Equal("Application", converter.Convert(balloon, typeof(string), null, CultureInfo.InvariantCulture));
+            Assert.Equal(PlanBDesktop.Common.Localization.DisplayString.sSettings_Taskbar_GroupByApplication, converter.Convert(balloon, typeof(string), null, CultureInfo.InvariantCulture));
             typeof(NotificationBalloon).GetProperty("Title").SetValue(balloon, "Actual notification\ntitle");
             Assert.Equal("Actual notification title", converter.Convert(balloon, typeof(string), null, CultureInfo.InvariantCulture));
             typeof(NotificationBalloon).GetProperty("Info").SetValue(balloon, "Actual notification\rbody");
