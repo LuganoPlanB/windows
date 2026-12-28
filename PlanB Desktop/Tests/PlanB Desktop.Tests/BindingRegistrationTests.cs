@@ -165,10 +165,12 @@ namespace PlanBDesktop.Tests
             {
                 BindingConfigurationState.Stage(BindingDocument.Default);
                 var native = new Native();
-                var settings = new Settings { EnablePlanBMenuHotKey = false, EnableMenuExtraClock = true, EnableMenuExtraSearch = false };
+                var settings = new Settings { EnablePlanBMenuHotKey = false, EnableMenuExtraSearch = true };
+                Assert.True(BindingChord.TryParse("Win+S", out var search));
                 using (var service = new DesktopBindingService(settings, new CommandStub(), new Actions(), new Targets(), native.Acquire))
                 {
-                    service.Activate(); Assert.Single(native.Callbacks);
+                    service.Activate();
+                    Assert.Equal(search, Assert.Single(native.Callbacks.Keys));
                 }
                 Assert.Empty(native.Callbacks); Assert.Equal(1, native.Acquires); Assert.Equal(1, native.Releases);
             }
