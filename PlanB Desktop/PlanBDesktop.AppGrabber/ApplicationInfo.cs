@@ -235,10 +235,12 @@ namespace PlanBDesktop.AppGrabber
             }
             finally { displayReaders.Release(); }
         }
-        internal void NotifyDisplayChanged()
+        internal void NotifyDisplayChanged(CatalogNamePeers preparedContext = null)
         {
             CatalogApplicationNames.InvalidatePins(this);
-            NamePeers?.Invalidate();
+            // Preparation already assigned this context and notifies every peer.
+            // A reentrant observer can replace it before this app is notified.
+            if (!ReferenceEquals(NamePeers, preparedContext)) NamePeers?.Invalidate();
             OnPropertyChanged(nameof(DisplayName));
             OnPropertyChanged(nameof(AccessibleName));
             OnPropertyChanged(nameof(SecondaryText));

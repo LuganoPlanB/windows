@@ -72,7 +72,7 @@ namespace PlanBDesktop.AppGrabber
             var peers = source.Distinct(ReferenceEqualityComparer.Instance).Cast<ApplicationInfo>().ToArray();
             var context = new CatalogNamePeers(peers);
             foreach (var app in peers) app.NamePeers = context;
-            foreach (var app in peers) app.NotifyDisplayChanged();
+            foreach (var app in peers) app.NotifyDisplayChanged(context);
         }
         public static IReadOnlyList<ApplicationInfo> Search(IEnumerable<ApplicationInfo> apps, string query, int limit)
         {
@@ -98,6 +98,8 @@ namespace PlanBDesktop.AppGrabber
 
     internal sealed class CatalogNamePeers
     {
+        private const int IndexedOrdinalThreshold = 64;
+
         private ApplicationInfo[] peers;
         private Dictionary<ApplicationInfo, string> names;
         private readonly System.Windows.Threading.Dispatcher dispatcher = System.Windows.Threading.Dispatcher.FromThread(System.Threading.Thread.CurrentThread);
@@ -138,8 +140,39 @@ namespace PlanBDesktop.AppGrabber
                     {
                         var actions = (pinActions.TryGetValue(group.Key, out var pinned) ? pinned : Array.Empty<string>())
                             .Concat(group.Select(value => value.Path)).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+                        // Keep the small-group scan and index larger collision groups
+                        // for this rebuild only. Null is a distinct action from "".
+                        Dictionary<string, int> ordinals = null;
+                        int nullOrdinal = 0;
+                        if (actions.Length >= IndexedOrdinalThreshold)
+                        {
+                            ordinals = new Dictionary<string, int>(actions.Length, StringComparer.OrdinalIgnoreCase);
+                            for (int i = 0; i < actions.Length; i++)
+                            {
+                                if (actions[i] == null) nullOrdinal = i + 1;
+                                else ordinals.Add(actions[i], i + 1);
+                            }
+                        }
+
                         foreach (var item in group)
-                            names[item] = actions.Length > 1 ? $"{group.Key} ({Array.FindIndex(actions, path => string.Equals(path, item.Path, StringComparison.OrdinalIgnoreCase)) + 1})" : group.Key;
+                        {
+                            if (actions.Length <= 1)
+                            {
+                                names[item] = group.Key;
+                                continue;
+                            }
+                            int ordinal;
+                            if (ordinals == null)
+                            {
+                                string path = item.Path;
+                                ordinal = Array.FindIndex(actions, action => string.Equals(action, path, StringComparison.OrdinalIgnoreCase)) + 1;
+                            }
+                            else
+                            {
+                                ordinal = item.Path is string path ? ordinals.GetValueOrDefault(path) : nullOrdinal;
+                            }
+                            names[item] = $"{group.Key} ({ordinal})";
+                        }
                     }
                 }
                 return names.TryGetValue(app, out string name) ? name : app.DisplayName;

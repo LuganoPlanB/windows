@@ -206,6 +206,42 @@ namespace PlanBDesktop.Tests
         }
 
         [Fact]
+        public void PreparingPeersNotifiesOnceAndLaterNameChangesStillReachOtherPeers()
+        {
+            Exception failure = null;
+            var thread = new System.Threading.Thread(() =>
+            {
+                var dispatcher = System.Windows.Threading.Dispatcher.CurrentDispatcher;
+                try
+                {
+                    var first = new ApplicationInfo { Path = "one.txt", Name = "Tool" };
+                    var second = new ApplicationInfo { Path = "two.txt", Name = "Tool" };
+                    var captions = new List<string>();
+                    second.PropertyChanged += (_, e) =>
+                    {
+                        if (e.PropertyName == nameof(ApplicationInfo.AccessibleName))
+                            captions.Add(second.AccessibleName);
+                    };
+                    CatalogApplicationNames.Prepare(new[] { first, second });
+                    dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+                    Assert.Equal(new[] { "Tool (2)" }, captions);
+
+                    captions.Clear();
+                    first.Name = "Other";
+                    Assert.Empty(captions);
+                    dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+                    Assert.Equal(new[] { "Tool" }, captions);
+                }
+                catch (Exception ex) { failure = ex; }
+                finally { dispatcher.InvokeShutdown(); }
+            }) { IsBackground = true };
+            thread.SetApartmentState(System.Threading.ApartmentState.STA);
+            thread.Start();
+            Assert.True(thread.Join(TimeSpan.FromSeconds(15)), "Peer notification test timed out.");
+            if (failure != null) System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure).Throw();
+        }
+
+        [Fact]
         public void PublicAliasReloadNotifiesWithoutChangingStoredValues()
         {
             var app = new ApplicationInfo { Path = "editor.lnk", Target = "Code.exe", Name = "title-CANARY-L1" };
@@ -287,6 +323,34 @@ namespace PlanBDesktop.Tests
             thread.Start(); Assert.True(thread.Join(TimeSpan.FromSeconds(15)), "Mixed scope test timed out.");
             if (failure != null) System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure).Throw();
         }
+        [Fact]
+        public void LargePeerGroupRetainsPinOrderCaseCopiesAndNullablePaths()
+        {
+            var pins = new CategoryList(true).GetSpecialCategory(AppCategoryType.QuickLaunch);
+            ApplicationInfo Tool(string path) => new() { Name = "Tool", Path = path };
+            var firstPin = Tool("pin-one.txt");
+            var secondPin = Tool("pin-two.txt");
+            pins.Add(firstPin);
+            pins.Add(secondPin);
+            var peers = Enumerable.Range(0, 64).Select(i => Tool($"action-{i}.txt")).ToArray();
+            var pinCopy = Tool("PIN-ONE.TXT");
+            var missingPath = Tool(null);
+            var otherMissingPath = Tool(null);
+            var emptyPath = Tool("");
+
+            CatalogApplicationNames.Prepare(peers.Concat(new[] { pinCopy, missingPath, otherMissingPath, emptyPath, secondPin, firstPin }));
+            Assert.Equal("Tool (1)", firstPin.AccessibleName);
+            Assert.Equal("Tool (1)", pinCopy.AccessibleName);
+            Assert.Equal("Tool (3)", peers[0].AccessibleName);
+            Assert.Equal("Tool (66)", peers[^1].AccessibleName);
+            Assert.Equal("Tool (67)", missingPath.AccessibleName);
+            Assert.Equal("Tool (67)", otherMissingPath.AccessibleName);
+            Assert.Equal("Tool (68)", emptyPath.AccessibleName);
+            pins.Move(1, 0);
+            Assert.Equal("Tool (1)", secondPin.AccessibleName);
+            Assert.Equal("Tool (2)", pinCopy.AccessibleName);
+        }
+
         [Fact]
         public void PinsKeepLiveOrdinalsAcrossSearchScopesRemovalInsertionAndReorder()
         {
