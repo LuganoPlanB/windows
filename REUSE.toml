@@ -83,6 +83,7 @@ path = [
     "PlanB Desktop/Tests/PlanBDesktop.FolderView.Benchmarks/packages.lock.json",
     "PlanB Desktop/Tests/PlanBDesktop.FolderView.Tests/packages.lock.json",
     "PlanB Desktop/Tests/PlanBDesktop.RecoveryFixture/packages.lock.json",
+    "PlanB Desktop/Tests/PlanBDesktop.SearchBaselineHost/packages.lock.json",
     "coverage-policy.json",
     "global.json",
     "samples/TrustedWidget/packages.lock.json",
