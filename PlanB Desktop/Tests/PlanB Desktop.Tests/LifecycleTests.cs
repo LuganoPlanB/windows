@@ -9,6 +9,7 @@ using System.Windows;
 using System.Windows.Threading;
 using Microsoft.Extensions.Hosting;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.IO;
 using System.Diagnostics;
 using System.Xml.Linq;
@@ -17,6 +18,7 @@ using PlanBDesktop.Common;
 using PlanBDesktop.Services;
 using PlanBDesktop.Infrastructure.Services;
 using PlanBDesktop.Application.Interfaces;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
 using Xunit.Abstractions;
@@ -193,34 +195,7 @@ namespace PlanBDesktop.Tests
                     Assert.False(app.IsShuttingDown);
                     Assert.Equal(0, armed);
                     Assert.Empty(host.Calls);
-                    string themeDirectory = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
-                    try
-                    {
-                        LifecycleRecovery.Current = new LifecycleRecovery(themeDirectory, () => DateTime.UtcNow);
-                        string valid = Path.Combine(themeDirectory, "valid");
-                        File.WriteAllText(Path.Combine(themeDirectory, "child.xaml"),
-                            "<ResourceDictionary xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\" xmlns:x=\"http://schemas.microsoft.com/winfx/2006/xaml\"><SolidColorBrush x:Key=\"HostedRelativeBrush\" Color=\"Red\"/></ResourceDictionary>");
-                        File.WriteAllText(valid + ".xaml",
-                            "<ResourceDictionary xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\"><ResourceDictionary.MergedDictionaries><ResourceDictionary Source=\"child.xaml\"/></ResourceDictionary.MergedDictionaries></ResourceDictionary>");
-                        string broken = Path.Combine(themeDirectory, "broken");
-                        File.WriteAllText(broken + ".xaml", "<ResourceDictionary malformed");
-                        using var themes = new PlanBApplicationThemeService(NullLogger<PlanBApplicationThemeService>.Instance, new Settings());
-                        themes.SetTheme(valid);
-                        Assert.False(LifecycleRecovery.Current.IsRecovery);
-                        Assert.Equal(System.Windows.Media.Colors.Red,
-                            ((System.Windows.Media.SolidColorBrush)app.Resources["HostedRelativeBrush"]).Color);
-                        themes.SetTheme(broken);
-                        Assert.True(LifecycleRecovery.Current.IsRecovery);
-                        using (var released = File.Open(broken + ".xaml", FileMode.Open, FileAccess.ReadWrite, FileShare.None))
-                            Assert.True(released.CanWrite);
-                        int dictionaries = app.Resources.MergedDictionaries.Count;
-                        int records = File.ReadAllLines(Path.Combine(themeDirectory, "lifecycle.jsonl")).Length;
-                        themes.SetTheme(valid); // A valid load must also be bypassed in recovery.
-                        Assert.Equal(dictionaries, app.Resources.MergedDictionaries.Count);
-                        Assert.Equal(records, File.ReadAllLines(Path.Combine(themeDirectory, "lifecycle.jsonl")).Length);
-                        Assert.Contains("theme load failed", File.ReadAllText(Path.Combine(themeDirectory, "lifecycle.jsonl")));
-                    }
-                    finally { app.Resources.MergedDictionaries.Clear(); LifecycleRecovery.Current = null; Directory.Delete(themeDirectory, true); }
+                    AssertThemeSelection(app);
                     var queued = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
                     host.ReloadPipe = "PlanB.lifecycle.reload." + Guid.NewGuid().ToString("N");
                     host.ReloadEndpoint = new DesktopReloadEndpoint(token =>
@@ -270,6 +245,229 @@ namespace PlanBDesktop.Tests
             // Shutdown leaves Current pointing at that thread after it exits.
             Assert.Null(System.Windows.Application.Current);
             BindingRegistrationTests.AssertCallingDispatcherBindingLifetime();
+        }
+
+        [DllImport("kernel32.dll", EntryPoint = "CreateHardLinkW", CharSet = CharSet.Unicode, SetLastError = true)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool CreateHardLink(string link, string target, IntPtr reserved);
+
+        private sealed class ThemeLog : ILogger<PlanBApplicationThemeService>
+        {
+            public string Error { get; set; }
+            public int Warnings { get; private set; }
+            public int AccentWatchFailures { get; private set; }
+
+            public bool IsEnabled(LogLevel level) => true;
+            public IDisposable BeginScope<T>(T state) where T : notnull => null;
+            public void Log<T>(LogLevel level, EventId id, T state, Exception error, Func<T, Exception, string> format)
+            {
+                if (level == LogLevel.Error) Error = format(state, error);
+                if (level == LogLevel.Warning)
+                {
+                    Warnings++;
+                    if (format(state, error).StartsWith("Unable to follow Windows accent changes", StringComparison.Ordinal))
+                        AccentWatchFailures++;
+                }
+            }
+        }
+
+        private static void AssertThemeSelection(PlanBApplication app)
+        {
+            string directory = Path.Combine(Path.GetTempPath(), "PlanB-Lifecycle-Themes-" + Guid.NewGuid().ToString("N"));
+            string[] locations = { Path.Combine(directory, "first"), Path.Combine(directory, "second"), Path.Combine(directory, "linked") };
+            string first = Path.Combine(locations[0], "Themes");
+            string second = Path.Combine(locations[1], "Themes");
+            const string empty = """<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" />""";
+            const string relative = """
+                <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
+                  <ResourceDictionary.MergedDictionaries>
+                    <ResourceDictionary Source="support/child.xaml" />
+                  </ResourceDictionary.MergedDictionaries>
+                </ResourceDictionary>
+                """;
+            string valid = Path.Combine(first, "valid.xaml");
+            string broken = Path.Combine(first, "broken.xaml");
+            string vanished = Path.Combine(first, "vanished.xaml");
+            string replaced = Path.Combine(first, "replaced.xaml");
+            string badMetadata = Path.Combine(first, "wrong-metadata.xaml");
+            var attempted = new List<string>();
+            var opened = new List<string>();
+            try
+            {
+                string support = Path.Combine(first, "support");
+                Directory.CreateDirectory(support);
+                Directory.CreateDirectory(second);
+                File.WriteAllText(Path.Combine(support, "child.xaml"), """
+                    <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                                        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                      <SolidColorBrush x:Key="HostedRelativeBrush" Color="Red" />
+                    </ResourceDictionary>
+                    """);
+                File.WriteAllText(valid, relative);
+                File.WriteAllText(Path.Combine(second, "VALID.xaml"), empty);
+                File.WriteAllText(Path.Combine(second, "second-only.XAML"), empty);
+                string dotted = Path.Combine(first, "dotted.v2.xaml");
+                File.WriteAllText(dotted, relative);
+                File.WriteAllText(vanished, empty);
+                File.WriteAllText(replaced, empty);
+                File.WriteAllText(broken, "<ResourceDictionary malformed");
+                File.WriteAllText(badMetadata, """
+                    <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                                        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                      <SolidColorBrush x:Key="FollowThemeColors" Color="Red" />
+                    </ResourceDictionary>
+                    """);
+                File.WriteAllText(Path.Combine(first, "Default.xaml"), empty);
+                File.WriteAllText(Path.Combine(first, "double.xaml.xaml"), empty);
+                File.WriteAllText(Path.Combine(first, "ignored.xamlx"), empty);
+                string target = Path.Combine(directory, "other");
+                string otherThemes = Path.Combine(target, "Themes");
+                Directory.CreateDirectory(otherThemes);
+                string other = Path.Combine(otherThemes, "outside.xaml");
+                File.WriteAllText(other, empty);
+                File.CreateSymbolicLink(Path.Combine(second, "linked-file.xaml"), other);
+                string alias = Path.Combine(second, "same-file.xaml");
+                Assert.True(CreateHardLink(alias, other, IntPtr.Zero), "Hard link fixture error " + Marshal.GetLastWin32Error());
+                Directory.CreateSymbolicLink(locations[2], target);
+
+                var invalidSettings = new Settings { Theme = "double.xaml.xaml" };
+                using (var migration = new PlanBApplicationThemeService(NullLogger<PlanBApplicationThemeService>.Instance,
+                    invalidSettings, locations, PlanBApplicationThemeService.OpenThemeFile))
+                    Assert.Equal("double.xaml.xaml", invalidSettings.Theme);
+                var settings = new Settings { Theme = "valid.XAML" };
+                var log = new ThemeLog();
+                using var themes = new PlanBApplicationThemeService(log, settings, locations, path =>
+                    {
+                        attempted.Add(path);
+                        if (path == vanished) File.Delete(path);
+                        if (path == replaced)
+                        {
+                            File.Delete(path);
+                            File.CreateSymbolicLink(path, other);
+                        }
+                        Stream stream = PlanBApplicationThemeService.OpenThemeFile(path);
+                        if (stream != null) opened.Add(path);
+                        return stream;
+                    });
+                Assert.Equal("valid", settings.Theme);
+                Assert.Equal(new[] { "Default", "broken", "dotted.v2", "replaced", "second-only", "valid", "vanished", "wrong-metadata" },
+                    themes.GetThemes());
+
+                StartSelection("compiled");
+                themes.SetTheme("dEfAuLt.XAML");
+                Assert.NotNull(app.Resources["TaskListMenuIcon"]);
+                Assert.False(LifecycleRecovery.Current.IsRecovery);
+                Assert.Empty(attempted);
+
+                foreach (var (name, expectedPath) in new (string Name, string Path)[]
+                {
+                    ("missing", null),
+                    ("nested/child", null),
+                    ("outside", null),
+                    ("linked-file", null),
+                    (invalidSettings.Theme, null),
+                    ("same-file", alias),
+                    ("vanished", vanished),
+                    ("replaced", replaced),
+                })
+                {
+                    string journal = StartSelection("fallback-" + Guid.NewGuid().ToString("N"));
+                    themes.SetTheme(name);
+                    if (expectedPath == null) Assert.Empty(attempted);
+                    else Assert.Equal(expectedPath, Assert.Single(attempted));
+                    Assert.Empty(opened);
+                    Assert.False(LifecycleRecovery.Current.IsRecovery);
+                    Assert.NotNull(app.Resources["TaskListMenuIcon"]);
+                    Assert.Null(log.Error);
+                    Assert.DoesNotContain("theme load failed", File.ReadAllText(journal));
+                }
+
+                StartSelection("dotted");
+                themes.SetTheme("dotted.v2");
+                Assert.Equal(dotted, Assert.Single(opened));
+                Assert.NotNull(app.Resources["HostedRelativeBrush"]);
+                settings.Theme = "kept-even-when-missing";
+                Assert.Equal("kept-even-when-missing", settings.Theme);
+                Assert.False(LifecycleRecovery.Current.IsRecovery);
+                Assert.Null(app.Resources["HostedRelativeBrush"]);
+                Assert.NotNull(app.Resources["TaskListMenuIcon"]);
+                Assert.Equal(9, log.Warnings);
+
+                StartSelection("second-root");
+                themes.SetTheme("SECOND-ONLY");
+                Assert.Equal(Path.Combine(second, "second-only.XAML"), Assert.Single(opened));
+                Assert.False(LifecycleRecovery.Current.IsRecovery);
+
+                string malformedJournal = StartSelection("malformed");
+                themes.SetTheme("VaLiD.Xaml");
+                Assert.Equal(valid, Assert.Single(attempted));
+                Assert.Equal(valid, Assert.Single(opened));
+                Assert.False(LifecycleRecovery.Current.IsRecovery);
+                Assert.Equal(System.Windows.Media.Colors.Red,
+                    Assert.IsType<System.Windows.Media.SolidColorBrush>(app.Resources["HostedRelativeBrush"]).Color);
+                using (var released = File.Open(valid, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+                    Assert.True(released.CanWrite);
+                var retained = System.Linq.Enumerable.ToArray(app.Resources.MergedDictionaries);
+
+                themes.SetTheme("broken");
+                Assert.Equal(new[] { valid, broken }, attempted);
+                Assert.Equal(new[] { valid, broken }, opened);
+                Assert.True(LifecycleRecovery.Current.IsRecovery);
+                Assert.Equal(retained, app.Resources.MergedDictionaries);
+                Assert.Contains("theme load failed", File.ReadAllText(malformedJournal));
+                using (var released = File.Open(broken, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+                    Assert.True(released.CanWrite);
+
+                int records = File.ReadAllLines(malformedJournal).Length;
+                themes.SetTheme("valid");
+                Assert.Equal(new[] { valid, broken }, attempted);
+                Assert.Equal(records, File.ReadAllLines(malformedJournal).Length);
+
+                string rollbackJournal = StartSelection("rollback");
+                themes.SetTheme("wrong-metadata");
+                Assert.Equal(badMetadata, Assert.Single(opened));
+                Assert.True(LifecycleRecovery.Current.IsRecovery);
+                Assert.Equal(retained, app.Resources.MergedDictionaries);
+                Assert.Contains("theme load failed", File.ReadAllText(rollbackJournal));
+
+                foreach (string shipped in new[] { "Flat", "White", "Flat Accent" })
+                {
+                    StartSelection(shipped);
+                    string file = Path.Combine(first, shipped + ".xaml");
+                    File.Copy(Path.Combine(AppContext.BaseDirectory, "Themes", shipped + ".xaml"), file);
+                    Assert.Contains(shipped, themes.GetThemes());
+                    themes.SetTheme("Default");
+                    themes.SetTheme(shipped);
+                    Assert.Equal(file, Assert.Single(opened));
+                    Assert.False(LifecycleRecovery.Current.IsRecovery, log.Error);
+                    Assert.True(app.Resources.MergedDictionaries[1].Contains("MenuBarBackground"), shipped);
+                }
+                int accentWatchFailures = log.AccentWatchFailures;
+                Assert.InRange(accentWatchFailures, 0, 1);
+                themes.SetTheme("Default");
+                Assert.DoesNotContain(app.Resources.MergedDictionaries, dictionary => dictionary.Contains("FollowThemeColors"));
+                themes.SetTheme("Flat Accent");
+                Assert.False(LifecycleRecovery.Current.IsRecovery, log.Error);
+                Assert.Equal(accentWatchFailures, log.AccentWatchFailures);
+                Assert.Equal(new[] { Path.Combine(first, "Flat Accent.xaml"), Path.Combine(first, "Flat Accent.xaml") }, opened);
+                Assert.True(app.Resources.MergedDictionaries[1].Contains("FollowThemeColors"));
+
+                string StartSelection(string name)
+                {
+                    attempted.Clear();
+                    opened.Clear();
+                    log.Error = null;
+                    string recovery = Path.Combine(directory, "recovery", name);
+                    LifecycleRecovery.Current = new LifecycleRecovery(recovery, () => DateTime.UtcNow);
+                    return Path.Combine(recovery, "lifecycle.jsonl");
+                }
+            }
+            finally
+            {
+                app.Resources.MergedDictionaries.Clear();
+                LifecycleRecovery.Current = null;
+                Directory.Delete(directory, recursive: true);
+            }
         }
 
         private static void ShutdownAndDrain(System.Windows.Application app)

@@ -74,6 +74,28 @@ namespace PlanBDesktop.Common
         // Parent handles remain pinned through temporary creation and replacement.
         internal IDisposable PinRoot(bool create) => PinRoot(create, allowMissing: false);
 
+        internal IDisposable PinExistingRoot() => PinRoot(create: false, allowMissing: true);
+
+        // The caller pins the containing directory and its ancestors. A file with
+        // multiple names can also be modified through a name outside that tree.
+        internal static FileStream OpenOptionalSingleLinkRead(string path)
+        {
+            var handle = Open(path, directory: false, allowMissing: true);
+            if (handle == null) return null;
+            try
+            {
+                if (!GetFileInformationByHandleEx(handle, 1, out FileStandardInfo info, (uint)Marshal.SizeOf<FileStandardInfo>()))
+                    throw new Win32Exception(Marshal.GetLastWin32Error());
+                if (info.NumberOfLinks != 1)
+                {
+                    handle.Dispose();
+                    return null;
+                }
+                return new FileStream(handle, FileAccess.Read);
+            }
+            catch { handle.Dispose(); throw; }
+        }
+
         private DirectoryPins PinRoot(bool create, bool allowMissing)
         {
             var pins = new DirectoryPins(root);
@@ -226,7 +248,7 @@ namespace PlanBDesktop.Common
                 if (allowMissing && error is 2 or 3) return null; // ERROR_FILE_NOT_FOUND or ERROR_PATH_NOT_FOUND.
                 throw new Win32Exception(error);
             }
-            if (!GetFileInformationByHandleEx(handle, 9, out var information, (uint)Marshal.SizeOf<AttributeTagInfo>()))
+            if (!GetFileInformationByHandleEx(handle, 9, out AttributeTagInfo information, (uint)Marshal.SizeOf<AttributeTagInfo>()))
             {
                 int error = Marshal.GetLastWin32Error();
                 handle.Dispose();
@@ -243,10 +265,22 @@ namespace PlanBDesktop.Common
 
         [StructLayout(LayoutKind.Sequential)]
         private struct AttributeTagInfo { public FileAttributes Attributes; public uint ReparseTag; }
+        [StructLayout(LayoutKind.Sequential)]
+        private struct FileStandardInfo
+        {
+            public long AllocationSize;
+            public long EndOfFile;
+            public uint NumberOfLinks;
+            public byte DeletePending;
+            public byte Directory;
+        }
         [DllImport("kernel32.dll", EntryPoint = "CreateFileW", CharSet = CharSet.Unicode, SetLastError = true)]
         private static extern SafeFileHandle CreateFile(string path, uint access, uint share, IntPtr security, uint creation, uint flags, IntPtr template);
         [DllImport("kernel32.dll", SetLastError = true)]
         [return: MarshalAs(UnmanagedType.Bool)]
         private static extern bool GetFileInformationByHandleEx(SafeFileHandle file, int informationClass, out AttributeTagInfo information, uint size);
+        [DllImport("kernel32.dll", SetLastError = true)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool GetFileInformationByHandleEx(SafeFileHandle file, int informationClass, out FileStandardInfo information, uint size);
     }
 }

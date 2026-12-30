@@ -4,14 +4,15 @@
 using PlanBDesktop.Application.Interfaces;
 using PlanBDesktop.Common;
 using ManagedShell.Common.Helpers;
-using ManagedShell.Common.Logging;
 using ManagedShell.Interop;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Markup;
 using Microsoft.Extensions.Logging;
 using System.Management;
 using PlanBDesktop.SupportingClasses;
@@ -20,10 +21,18 @@ namespace PlanBDesktop.Services
 {
     public sealed class PlanBApplicationThemeService : IThemeService, IDisposable
     {
-        private const string THEME_DEFAULT_FILE = "PlanB";
+        private const string THEME_DEFAULT_URI = "pack://application:,,,/PlanBDesktop;component/Themes/PlanB.xaml";
         private const string THEME_DEFAULT = "Default";
         private const string THEME_FOLDER = "Themes";
-        private const string THEME_EXT = "xaml";
+        private const string THEME_EXT = ".xaml";
+        private static readonly StringComparer ThemeNames = StringComparer.OrdinalIgnoreCase;
+        private static readonly char[] InvalidNameChars = Path.GetInvalidFileNameChars();
+        private static readonly HashSet<string> ReservedNames = new(ThemeNames)
+        {
+            "CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$",
+            "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9", "COM¹", "COM²", "COM³",
+            "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9", "LPT¹", "LPT²", "LPT³"
+        };
 
         private static readonly string[] THEME_LOCATIONS = {
             AppDomain.CurrentDomain.BaseDirectory,
@@ -31,86 +40,75 @@ namespace PlanBDesktop.Services
         };
         private readonly ILogger<PlanBApplicationThemeService> _logger;
         private readonly Settings _settings;
+        private readonly string[] _themeLocations;
+        private readonly Func<string, Stream> _openTheme;
         private RegistryEventWatcher _watcher;
+        private bool _colorWatcherUnavailable;
         private AppearanceRuntime _appearance;
         private (bool Active, DesktopFontPreference Font) _menuBarFontPreview;
 
         public PlanBApplicationThemeService(ILogger<PlanBApplicationThemeService> logger, Settings settings)
+            : this(logger, settings, THEME_LOCATIONS, OpenThemeFile)
+        {
+        }
+
+        internal PlanBApplicationThemeService(ILogger<PlanBApplicationThemeService> logger, Settings settings,
+            string[] themeLocations, Func<string, Stream> openTheme)
         {
             _logger = logger;
             _settings = settings;
+            _themeLocations = themeLocations;
+            _openTheme = openTheme;
             MigrateSettings();
             _settings.PropertyChanged += Settings_PropertyChanged;
         }
 
         private void MigrateSettings()
         {
-            if (_settings.Theme.EndsWith(".xaml"))
-            {
-                _settings.Theme = _settings.Theme.Replace(".xaml", "");
-            }
+            if (_settings.Theme?.EndsWith(THEME_EXT, StringComparison.OrdinalIgnoreCase) == true &&
+                NormalizeName(_settings.Theme) is { } name)
+                _settings.Theme = ThemeNames.Equals(name, THEME_DEFAULT) ? THEME_DEFAULT : name;
         }
 
         public void SetThemeFromSettings()
         {
             SetTheme(THEME_DEFAULT);
 
-            if (LifecycleRecovery.Current?.IsRecovery != true && _settings.Theme != THEME_DEFAULT)
-            {
-                SetTheme(_settings.Theme);
-            }
+            if (LifecycleRecovery.Current?.IsRecovery != true &&
+                !ThemeNames.Equals(NormalizeName(_settings.Theme), THEME_DEFAULT))
+                SetTheme(_settings.Theme, defaultActive: true);
 
             SetDarkMode();
             RefreshAppearance();
             RefreshDesktopFont();
         }
 
-        public void SetTheme(string theme)
+        public void SetTheme(string theme) => SetTheme(theme, defaultActive: false);
+
+        private void SetTheme(string theme, bool defaultActive)
         {
-            if (LifecycleRecovery.Current?.IsRecovery == true && theme != THEME_DEFAULT) return;
-            string themeFilePath = "";
-
-            if (theme == THEME_DEFAULT)
-            {
-                themeFilePath = Path.ChangeExtension(Path.Combine(THEME_FOLDER, THEME_DEFAULT_FILE), THEME_EXT);
-            }
-            else
-            {
-                foreach (var location in THEME_LOCATIONS)
-                {
-                    themeFilePath = Path.ChangeExtension(Path.Combine(location, THEME_FOLDER, theme), THEME_EXT);
-
-                    if (File.Exists(themeFilePath))
-                    {
-                        break;
-                    }
-                }
-
-                if (string.IsNullOrEmpty(themeFilePath))
-                {
-                    return;
-                }
-            }
-
+            string name = NormalizeName(theme);
+            bool useDefault = ThemeNames.Equals(name, THEME_DEFAULT);
+            if (LifecycleRecovery.Current?.IsRecovery == true && !useDefault) return;
             ResourceDictionary[] previous = null;
             try
             {
-                ResourceDictionary dictionary;
-                if (theme == THEME_DEFAULT)
-                    dictionary = new ResourceDictionary { Source = new Uri(themeFilePath, UriKind.RelativeOrAbsolute) };
-                else
+                ResourceDictionary dictionary = useDefault || name == null ? null : LoadCustomTheme(name);
+                if (!useDefault && dictionary == null)
                 {
-                    // Own the stream even when the XAML parser fails. ResourceDictionary.Source
-                    // can retain its URI stream after malformed custom XAML throws.
-                    using var stream = File.OpenRead(themeFilePath);
-                    dictionary = (ResourceDictionary)System.Windows.Markup.XamlReader.Load(stream,
-                        new System.Windows.Markup.ParserContext { BaseUri = new Uri(Path.GetFullPath(themeFilePath)) });
+                    _logger.LogWarning("Custom theme was unavailable or rejected. Using Default.");
+                    if (defaultActive) return;
+                    useDefault = true;
                 }
+                dictionary ??= new ResourceDictionary { Source = new Uri(THEME_DEFAULT_URI) };
                 previous = PlanBApplication.Current.Resources.MergedDictionaries.ToArray();
-                if (theme == THEME_DEFAULT) PlanBApplication.Current.Resources.MergedDictionaries.Clear();
+                if (useDefault) PlanBApplication.Current.Resources.MergedDictionaries.Clear();
                 PlanBApplication.Current.Resources.MergedDictionaries.Add(dictionary);
-                CheckForDynamicColor();
+                bool followColors = false;
+                foreach (var merged in PlanBApplication.Current.Resources.MergedDictionaries)
+                    if (merged.Contains("FollowThemeColors")) followColors |= (bool)merged["FollowThemeColors"];
                 RefreshAppearance();
+                SetDynamicColorWatcher(followColors);
             }
             catch (Exception e)
             {
@@ -119,29 +117,82 @@ namespace PlanBDesktop.Services
                     PlanBApplication.Current.Resources.MergedDictionaries.Clear();
                     foreach (var retained in previous) PlanBApplication.Current.Resources.MergedDictionaries.Add(retained);
                 }
-                LifecycleRecovery.Current?.RequireRecovery("theme load failed: " + theme);
-                ShellLogger.Error($"ThemeService: Unable to load theme {theme}: {e.Message}");
+                LifecycleRecovery.Current?.RequireRecovery("theme load failed: " + (name ?? THEME_DEFAULT));
+                _logger.LogError("Unable to load theme {Theme}: {ErrorType}: {Message}", name ?? THEME_DEFAULT, e.GetType().Name, e.Message);
             }
         }
 
-        /// <summary>
-        /// Looks up the merged dictionaries for the <b>FollowThemeColors</b> boolean value.<br/>
-        /// If found, the event watcher is defined and starts looking for changes to the AccentColor<br/>
-        /// in the Windows Registry.
-        /// </summary>
-        private void CheckForDynamicColor()
+        private ResourceDictionary LoadCustomTheme(string name)
         {
-            bool doesThemeFollowColors = PlanBApplication.Current.Resources.MergedDictionaries.Where(d =>
-                    d.Contains("FollowThemeColors") && (Boolean)d["FollowThemeColors"]).LongCount() > 0L;
-
-            if (doesThemeFollowColors)
+            foreach (var (_, path, stream) in EnumerateThemes(name))
             {
-                if (_watcher == null) _watcher = new RegistryEventWatcher(RegistryChangedEvent);
-                _watcher.StartWatcher();
+                // The enumerator pins the approved path while WPF reads the theme.
+                // Custom XAML is trusted and can load relative resources via BaseUri.
+                return XamlReader.Load(stream, new ParserContext { BaseUri = new Uri(path) }) as ResourceDictionary
+                    ?? throw new InvalidDataException("A theme must contain a resource dictionary.");
             }
-            else
+            return null;
+        }
+
+        internal static Stream OpenThemeFile(string path)
+        {
+            try { return DesktopConfigurationFiles.OpenOptionalSingleLinkRead(path); }
+            // A file that cannot be opened and checked is not an approved parser input.
+            catch (Exception error) when (error is IOException or Win32Exception) { return null; }
+        }
+
+        private static string NormalizeName(string name)
+        {
+            if (name?.EndsWith(THEME_EXT, StringComparison.OrdinalIgnoreCase) == true)
+                name = name[..^THEME_EXT.Length];
+            return IsThemeName(name) ? name : null;
+        }
+
+        private static bool IsThemeName(string name)
+        {
+            if (string.IsNullOrWhiteSpace(name) || name[^1] is ' ' or '.' ||
+                name.IndexOfAny(InvalidNameChars) >= 0 ||
+                name.EndsWith(THEME_EXT, StringComparison.OrdinalIgnoreCase))
+                return false;
+            int dot = name.IndexOf('.');
+            string firstPart = dot < 0 ? name : name[..dot];
+            return !ReservedNames.Contains(firstPart.TrimEnd(' '));
+        }
+
+        private void SetDynamicColorWatcher(bool followColors)
+        {
+            if (!followColors)
             {
-                if(_watcher != null ) _watcher.Dispose();
+                var previous = _watcher;
+                _watcher = null;
+                DisposeColorWatcher(previous);
+                return;
+            }
+            if (_watcher != null || _colorWatcherUnavailable) return;
+
+            RegistryEventWatcher watcher = null;
+            try
+            {
+                watcher = new RegistryEventWatcher(RegistryChangedEvent);
+                watcher.StartWatcher();
+                _watcher = watcher;
+            }
+            catch (Exception error) when (error is ManagementException or UnauthorizedAccessException or COMException)
+            {
+                // WMI can take seconds to deny a subscription. Keep the loaded
+                // colors and avoid retrying during theme changes in this session.
+                _colorWatcherUnavailable = true;
+                DisposeColorWatcher(watcher);
+                _logger.LogWarning("Unable to follow Windows accent changes: {Message}", error.Message);
+            }
+        }
+
+        private void DisposeColorWatcher(RegistryEventWatcher watcher)
+        {
+            try { watcher?.Dispose(); }
+            catch (Exception error) when (error is ManagementException or UnauthorizedAccessException or COMException)
+            {
+                _logger.LogWarning("Unable to stop watching Windows accent changes: {Message}", error.Message);
             }
         }
 
@@ -177,28 +228,48 @@ namespace PlanBDesktop.Services
 
         public List<string> GetThemes()
         {
-            List<string> themes = new List<string>
-            {
-                THEME_DEFAULT
-            };
+            var themes = new List<string> { THEME_DEFAULT };
+            themes.AddRange(EnumerateThemes(null).Select(entry => entry.Name).OrderBy(name => name, ThemeNames));
+            return themes;
+        }
 
-            foreach (var location in THEME_LOCATIONS)
+        private IEnumerable<(string Name, string Path, Stream Stream)> EnumerateThemes(string selected)
+        {
+            var seen = new HashSet<string>(ThemeNames) { THEME_DEFAULT };
+            foreach (string location in _themeLocations)
             {
-                string themePath = Path.Combine(location, THEME_FOLDER);
-                if (ShellHelper.Exists(themePath))
+                using var pins = ReadThemeDirectory(location, out var files);
+                foreach (string path in files.OrderBy(path => path, StringComparer.Ordinal))
                 {
-                    foreach (string subStr in Directory.GetFiles(themePath).Where(s => Path.GetExtension(s).Contains(THEME_EXT)))
-                    {
-                        string theme = Path.GetFileNameWithoutExtension(subStr);
-                        if (!themes.Contains(theme))
-                        {
-                            themes.Add(theme);
-                        }
-                    }
+                    if (!ThemeNames.Equals(Path.GetExtension(path), THEME_EXT)) continue;
+                    string name = Path.GetFileNameWithoutExtension(path);
+                    if (!IsThemeName(name) || seen.Contains(name) || (selected != null && !ThemeNames.Equals(name, selected)))
+                        continue;
+                    using var stream = selected == null ? OpenThemeFile(path) : _openTheme(path);
+                    if (stream == null) continue;
+                    seen.Add(name);
+                    yield return (name, path, stream);
                 }
             }
+        }
 
-            return themes;
+        private static IDisposable ReadThemeDirectory(string location, out string[] files)
+        {
+            files = Array.Empty<string>();
+            IDisposable pins = null;
+            try
+            {
+                var root = Path.GetFullPath(Path.Combine(location, THEME_FOLDER));
+                pins = new DesktopConfigurationFiles(root).PinExistingRoot();
+                if (pins != null)
+                    files = Directory.GetFiles(root, "*", new System.IO.EnumerationOptions { AttributesToSkip = FileAttributes.ReparsePoint });
+                return pins;
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException or Win32Exception or ArgumentException)
+            {
+                pins?.Dispose();
+                return null;
+            }
         }
 
         private void SetDarkMode()
@@ -278,7 +349,6 @@ namespace PlanBDesktop.Services
         public void Dispose()
         {
             Dispose(true);
-            if(_watcher != null) _watcher.Dispose();
             GC.SuppressFinalize(this);
         }
 
@@ -296,6 +366,7 @@ namespace PlanBDesktop.Services
             {
                 // free managed resources
                 _settings.PropertyChanged -= Settings_PropertyChanged;
+                SetDynamicColorWatcher(false);
                 _appearance?.Dispose();
             }
 

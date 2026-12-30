@@ -60,6 +60,7 @@ namespace PlanBDesktop.SupportingClasses
         /// </summary>
         public void Dispose()
         {
+            Dispose(true);
             GC.SuppressFinalize(this);
         }
 
@@ -67,12 +68,12 @@ namespace PlanBDesktop.SupportingClasses
         {
             if (!this.disposed)
             {
+                disposed = true;
                 if (disposing)
                 {
-                    this.StopWatcher();
-                    this._watcher.Dispose();
+                    try { if (_running) StopWatcher(); }
+                    finally { _watcher.Dispose(); }
                 }
-                disposed = true;
             }
         }
 
