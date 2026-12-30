@@ -240,7 +240,7 @@ namespace PlanBDesktop.Tests
             return stream.ToArray();
         }
 
-        private static void CreateJunction(string path, string target)
+        internal static void CreateJunction(string path, string target)
         {
             Directory.CreateDirectory(path);
             byte[] substitute = Encoding.Unicode.GetBytes(@"\??\" + target);

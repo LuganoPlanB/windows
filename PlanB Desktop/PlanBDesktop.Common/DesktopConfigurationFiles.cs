@@ -12,8 +12,8 @@ using Microsoft.Win32.SafeHandles;
 namespace PlanBDesktop.Common
 {
     // Short lived Windows handles pin every directory against replacement or
-    // reparse mutation until the approved file has been read. Reader paths never
-    // write; the explicit editor commit alone obtains guarded child-write sharing.
+    // reparse mutation until the file operation has completed. Operations that
+    // move files within the pinned leaf require guarded child-write sharing.
     internal sealed class DesktopConfigurationFiles
     {
         private const uint FileListDirectory = 0x0001;
@@ -122,16 +122,20 @@ namespace PlanBDesktop.Common
             }
             catch { pins.Dispose(); throw; }
         }
-        // Only the explicit alias editor needs the destination-directory write
-        // open performed by Move/Replace. Readers keep read-only sharing.
-        internal void AllowAliasChildWrites(IDisposable lease)
+        // Move/Replace opens the destination directory for writing.
+        // Readers keep read-only sharing.
+        internal void AllowAliasChildWrites(IDisposable lease) => AllowChildWrites(lease, ".aliases-");
+
+        internal void AllowUpdateCacheChildWrites(IDisposable lease) => AllowChildWrites(lease, ".update-");
+
+        private void AllowChildWrites(IDisposable lease, string guardPrefix)
         {
             if (lease is not DirectoryPins pins || pins.Root != root || pins.Handles.Count == 0 || pins.Guard != null)
-                throw new ArgumentException("Active alias directory lease required.", nameof(lease));
+                throw new ArgumentException("Active directory lease required.", nameof(lease));
             // An exclusively created, nondeletable child keeps the leaf nonempty:
             // Windows refuses SET_REPARSE_POINT on a nonempty directory. Delete
             // on close removes only this owned object, including process exit.
-            var guard = new FileStream(Path.Combine(root, ".aliases-" + Guid.NewGuid().ToString("N") + ".tmp"),
+            var guard = new FileStream(Path.Combine(root, guardPrefix + Guid.NewGuid().ToString("N") + ".tmp"),
                 FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None, 1, FileOptions.DeleteOnClose);
             SafeFileHandle writable;
             // Acquire and check the new no-delete handle before releasing
@@ -234,7 +238,7 @@ namespace PlanBDesktop.Common
         /// <summary>Returns null for an optional missing path without weakening handle validation.</summary>
         private static SafeFileHandle Open(string path, bool directory, bool allowChildWrites = false, bool allowMissing = false)
         {
-            // OPEN_REPARSE_POINT opens the link itself. Only the guarded editor
+            // OPEN_REPARSE_POINT opens the link itself. Only the guarded
             // handoff admits child writes; no directory lease admits deletion.
             // Metadata-only access does not establish read sharing. Pin every
             // directory with an actual listing lease; denied rights fail closed.
