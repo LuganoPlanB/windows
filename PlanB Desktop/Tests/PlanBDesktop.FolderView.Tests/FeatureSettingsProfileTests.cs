@@ -31,6 +31,27 @@ namespace PlanBDesktop.Tests
             Assert.Equal(original, File.ReadAllBytes(Profile));
         }
 
+        [Fact]
+        public void LegacyGroupingAndProgramPreferencesLoadWithoutChangingProfileBytes()
+        {
+            const string original = """
+                {"TaskbarGroupingStyle":0,"EnableProgramsMenu":true,"ProgramsMenuLayout":1,"DefaultProgramsCategory":"Synthetic","ShowTaskbarLabels":false}
+                """;
+            File.WriteAllText(Profile, original);
+            File.WriteAllText(Profile + ".bak", "{}");
+            var file = new SettingsFile<Settings>(Profile, new Settings(), Valid);
+            var snapshot = FeatureSettings.Capture(file.Settings);
+            Assert.Equal(0, snapshot.Tasks.Grouping.Raw);
+            Assert.Null(snapshot.Tasks.Grouping.Known);
+            Assert.False(snapshot.Tasks.Labels);
+            var serialized = JsonSerializer.Serialize(file.Settings);
+            Assert.DoesNotContain("EnableProgramsMenu", serialized);
+            Assert.DoesNotContain("ProgramsMenuLayout", serialized);
+            Assert.DoesNotContain("DefaultProgramsCategory", serialized);
+            Assert.Equal(original, File.ReadAllText(Profile));
+            Assert.Equal("{}", File.ReadAllText(Profile + ".bak"));
+        }
+
         [Theory]
         [InlineData("{}")]
         [InlineData("{\"$version\":0,\"Theme\":\"SyntheticTheme\",\"TaskbarMode\":1}")]
@@ -47,7 +68,7 @@ namespace PlanBDesktop.Tests
             var snapshot = FeatureSettings.Capture(file.Settings);
             Assert.Equal(file.Settings.TaskbarMode, snapshot.Bars.TaskbarMode.Raw);
             Assert.Equal(file.Settings.TaskbarButtonWidth, snapshot.Tasks.ButtonWidth);
-            Assert.Equal(file.Settings.DefaultProgramsCategory, snapshot.Tasks.DefaultCategory);
+            Assert.Equal(file.Settings.TaskbarGroupingStyle, snapshot.Tasks.Grouping.Raw);
             Assert.Equal(file.Settings.EnableTaskbarThumbnails, snapshot.Privacy.TaskPreviews);
             Assert.Equal(file.Settings.TaskbarMiddleClick, snapshot.Input.MiddleClick.Raw);
             Assert.Equal(file.Settings.EnablePlanBMenuHotKey, snapshot.Input.MenuHotKeyEnabled);

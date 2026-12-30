@@ -68,7 +68,7 @@ namespace PlanBDesktop.Testing
         }
         private static IEnumerable<T> Descendants<T>(DependencyObject root) where T:DependencyObject
         {if(root is T value)yield return value;for(int i=0;i<VisualTreeHelper.GetChildrenCount(root);i++)foreach(var child in Descendants<T>(VisualTreeHelper.GetChild(root,i)))yield return child;}
-        private const string Combined = "schema=1\n[[bar]]\nid='integrated'\nreplaces=['menubar','taskbar']\nsize=48\nleft=['programs','quicklaunch']\ncenter=['windows']\nright=['clock','task-list']\n";
+        private const string Combined = "schema=1\n[[bar]]\nid='integrated'\nreplaces=['menubar','taskbar']\nsize=48\nleft=['places','quicklaunch']\ncenter=['windows']\nright=['clock','task-list']\n";
         internal static async Task Run(Dictionary<string,string> options, System.Windows.Application app, IHost host, Settings settings,
             ShellManagerService shell, WindowManager manager, DesktopConfigurationService coordinator, HorizontalBarWindowService layout,
             List<ApplicationWindow> members, Dictionary<string,byte[]> preserved, string config, Dictionary<string,object> report, List<string> checks)
@@ -185,15 +185,15 @@ namespace PlanBDesktop.Testing
                 Require(view.ListButton.Focus(),phase+"-task-access-focus");view.ListButton.SetCurrentValue(ToggleButton.IsCheckedProperty,true);view.ListButton.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
                 await Until(()=>view.Popup.IsOpen && view.PopupList.Items.Count==members.Count && view.Popup.Child.IsVisible,phase+"-task-popup-visible");
                 IntPtr popupHandle=((HwndSource)PresentationSource.FromVisual(view.Popup.Child)).Handle;
-                var taskUia=await Task.Run(()=>AutomationElement.FromHandle(popupHandle).FindAll(TreeScope.Subtree,System.Windows.Automation.Condition.TrueCondition).Cast<AutomationElement>().Select(element=>{var row=element.Current;if(row.ProcessId!=self.Id)throw new InvalidOperationException("transition-foreign-popup-uia");return new ProgramsRecoveryScenario.UiaValue(row.Name,row.HelpText,row.AutomationId,row.ControlType.ProgrammaticName,row.IsEnabled,row.IsOffscreen,row.HasKeyboardFocus);}).ToList()).WaitAsync(TimeSpan.FromSeconds(15));
+                var taskUia=await Task.Run(()=>AutomationElement.FromHandle(popupHandle).FindAll(TreeScope.Subtree,System.Windows.Automation.Condition.TrueCondition).Cast<AutomationElement>().Select(element=>{var row=element.Current;if(row.ProcessId!=self.Id)throw new InvalidOperationException("transition-foreign-popup-uia");return new OwnedSurfaceCapture.UiaValue(row.Name,row.HelpText,row.AutomationId,row.ControlType.ProgrammaticName,row.IsEnabled,row.IsOffscreen,row.HasKeyboardFocus);}).ToList()).WaitAsync(TimeSpan.FromSeconds(15));
                 Require(AppNamePrivacyFixtures.FindLeaks(taskUia.Select(r=>r.Name+" "+r.Help)).Count==0 && !taskUia.Any(r=>r.Name.Contains("classic-one") || r.Name.Contains("classic-two")),phase+"-task-popup-uia-private");
                 view.ListButton.SetCurrentValue(ToggleButton.IsCheckedProperty,false);await Until(()=>!view.Popup.IsOpen,phase+"-task-popup-closed");
                 var navigation=manager.ConfigurationWindows.First(w=>w.IsConfigurationMenuBar);
                 await PhysicalInputFixture.Acquire(navigation,checks,states);
-                Require(navigation.ToggleNavigation(true),phase+"-programs-command-available");
+                Require(navigation.ToggleNavigation(),phase+"-places-command-available");
                 MenuItem open=null;
-                await Until(()=>{open=Descendants<MenuItem>(navigation).FirstOrDefault(m=>m.IsSubmenuOpen && m.IsVisible);return open!=null && open.Items.Count>0 && navigation.IsConfigurationPopupOpen;},phase+"-programs-menu-actually-visible");
-                open.SetCurrentValue(MenuItem.IsSubmenuOpenProperty,false);await Until(()=>!navigation.IsConfigurationPopupOpen,phase+"-programs-menu-closed");
+                await Until(()=>{open=Descendants<MenuItem>(navigation).FirstOrDefault(m=>m.IsSubmenuOpen && m.IsVisible);return open!=null && open.Items.Count>0 && navigation.IsConfigurationPopupOpen;},phase+"-places-menu-actually-visible");
+                open.SetCurrentValue(MenuItem.IsSubmenuOpenProperty,false);await Until(()=>!navigation.IsConfigurationPopupOpen,phase+"-places-menu-closed");
                 int grouping=settings.TaskbarGroupingStyle;var pointer=PhysicalDesktopNative.Cursor();var audit=new PreviewAudit();
                 try
                 {
@@ -213,7 +213,7 @@ namespace PlanBDesktop.Testing
                     await Move((FrameworkElement)group.FindName("btn"));
                     await Until(()=>group.IsMouseOver && group.ThumbWindow?.IsVisible==true,phase+"-production-hover-caption-visible");
                     Require(ReferenceEquals(group.ThumbWindow.Owner,taskWindow) && !group.ThumbWindow.ShowThumbnails && Descendants<DwmThumbnail>(group.ThumbWindow).All(t=>!t.IsRegistered) && audit.Registers==0 && audit.Peeks==0,phase+"-production-hover-suppresses-native-pixels");
-                    var uia=await ProgramsRecoveryScenario.Uia(group.ThumbWindow);
+                    var uia=await OwnedSurfaceCapture.Uia(group.ThumbWindow);
                     Require(AppNamePrivacyFixtures.FindLeaks(uia.Select(r=>r.Name+" "+r.Help)).Count==0 && !uia.Any(r=>r.Name.Contains("classic-one") || r.Name.Contains("classic-two")) && uia.Any(r=>r.Name.StartsWith("Draw",StringComparison.Ordinal)),phase+"-hover-caption-safe-uia");
                     states.Add(new{phase,previewRegisters=audit.Registers,previewPeekStarts=audit.Peeks,captionRows=Descendants<TaskThumbnail>(group.ThumbWindow).Count()});
                 }
@@ -235,7 +235,7 @@ namespace PlanBDesktop.Testing
                 {
                     string role=window is HorizontalBarWindow?"combined":window.IsConfigurationMenuBar?"menubar":"taskbar";
                     await PhysicalInputFixture.Acquire(window,checks,states);await ComponentScenario.Present(window);
-                    var uia=await ProgramsRecoveryScenario.Uia(window);
+                    var uia=await OwnedSurfaceCapture.Uia(window);
                     Require(AppNamePrivacyFixtures.FindLeaks(uia.Select(r=>r.Name+" "+r.Help)).Count==0 && !uia.Any(r=>(r.Name+" "+r.Help).Contains("classic-one") || (r.Name+" "+r.Help).Contains("classic-two")),name+"-"+role+"-uia-safe"+suffix);
                     string prefix="desktop-transitions-"+name+"-"+role+suffix+"-"+scale;
                     File.WriteAllText(Path.Combine(output,prefix+".uia.json"),JsonSerializer.Serialize(uia));

@@ -6,7 +6,7 @@ using System.Linq;
 
 namespace PlanBDesktop.Common
 {
-    internal enum MenuReferenceKind { Command, Application, Category, Folder, Submenu, Separator, Extensions, LegacyCommand, Extension }
+    internal enum MenuReferenceKind { Command, Folder, Submenu, Separator, Extensions, LegacyCommand, Extension }
 
     // Targets are identities, never captions or executable strings. LegacyCommand
     // is constructed only by the shipped compatibility tree, never by TOML.
@@ -32,7 +32,7 @@ namespace PlanBDesktop.Common
         internal static MenuDocument Default { get; } = CreateDefault();
         private static MenuDocument CreateDefault()
         {
-            var order = new[] { "AboutPlanB", "CheckForUpdates", "", "OpenAppGrabber", "OpenPlanBSettings", "OpenControlPanel",
+            var order = new[] { "AboutPlanB", "CheckForUpdates", "", "OpenPlanBSettings", "OpenControlPanel",
                 "OpenWindowsSettings", "extensions", "", "ShowRunDialog", "StartTaskManager", "", "ExitPlanB", "",
                 "Sleep", "Hibernate", "Restart", "ShutDown", "", "Lock", "LogOff" };
             var items = order.Select(id => new MenuReference(id switch
@@ -44,7 +44,6 @@ namespace PlanBDesktop.Common
             return new(new[]
             {
                 new MenuDefinition("plan-b", new("Plan B Windows"), null, items.ToArray()),
-                new MenuDefinition("programs", new(ResourceKey: "sProgramsMenu"), "programs", Array.Empty<MenuReference>()),
                 new MenuDefinition("places", new(ResourceKey: "sPlacesMenu"), "places", Array.Empty<MenuReference>())
             });
         }

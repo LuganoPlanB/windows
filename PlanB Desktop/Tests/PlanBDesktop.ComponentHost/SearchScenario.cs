@@ -16,7 +16,10 @@ using System.Windows.Media;
 using PlanBDesktop.Application.Interfaces;
 using PlanBDesktop.AppGrabber;
 using PlanBDesktop.Common;
+using PlanBDesktop.Infrastructure.ObjectModel;
+using PlanBDesktop.MenuBar;
 using PlanBDesktop.MenuBarExtensions;
+using PlanBDesktop.Taskbar;
 using PlanBDesktop.MenuBarExtensions.Commands;
 using PlanBDesktop.Tests.Fixtures;
 using ApplicationIdentity = PlanBDesktop.Common.ApplicationIdentity;
@@ -44,6 +47,7 @@ namespace PlanBDesktop.Testing
             System.Windows.Application app = null;
             Window window = null; AppearanceRuntime appearance = null; SearchMenuBarExtension extension = null; ApplicationSearchSession session = null;
             ToggleSearchCommand command = null; Search view = null, secondView = null;
+            NavigationBarPresentation navigation = null; HorizontalRegionHost navigationHost = null;
             IntPtr awareness = IntPtr.Zero;
             var initialHarvest = new TaskCompletionSource<IReadOnlyList<ApplicationInfo>>(TaskCreationOptions.RunContinuationsAsynchronously);
             var lifetime = new SearchScenarioCleanup();
@@ -55,6 +59,7 @@ namespace PlanBDesktop.Testing
             void CloseOwnedUi() => lifetime.Run(new (string, Action)[] {
                 ("search-popup-close", () => { view?.CloseSearch(); secondView?.CloseSearch(); }),
                 ("search-stop", () => extension?.Dispose()), ("search-command-dispose", () => command?.Dispose()),
+                ("retirement-navigation-dispose", () => navigation?.Dispose()), ("retirement-host-dispose", () => navigationHost?.Dispose()),
                 ("search-session-dispose", () => session?.Dispose()), ("search-appearance-dispose", () => appearance?.Dispose()),
                 ("search-alias-restore", () => CatalogApplicationNames.ReloadAliases(AppNameAliases.Empty))
             }, () => { if (window?.IsVisible == true) window.Close(); },
@@ -251,7 +256,70 @@ namespace PlanBDesktop.Testing
                         await Key(text, 0x1B); await Until(() => text.Text.Length == 0, "escape-clears-query");
                         await Key(text, 0x1B); await Until(() => !root.IsSubmenuOpen, "escape-closes-popup");
                         report["scans"] = scans; report["controlledAppDispatches"] = proxy.Launched.Count; report["controlledFileDispatches"] = files.Count;
+                        await CaptureRetainedBar();
                         report["status"] = "passed";
+
+                        async Task CaptureRetainedBar()
+                        {
+                            var commands = DispatchProxy.Create<ICommandService, SearchNavigationCommands>();
+                            navigationHost = new HorizontalRegionHost { Width = 200, HorizontalAlignment = HorizontalAlignment.Left };
+                            navigationHost.Configure(new[] { "plan-b", "places" }, Array.Empty<string>(), Array.Empty<string>());
+                            var context = new NavigationContext(catalog, commands, settings, null, () => navigationHost.ActualWidth);
+                            var facade = new SettingsLiveReloadScenario.ApplicationFacade(app.Dispatcher);
+                            navigation = new NavigationBarPresentation(navigationHost, context, facade, null, null, null);
+                            panel.Children.Add(navigationHost);
+                            var pinPanel = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 4, 0, 4) };
+                            foreach (var item in pins)
+                            {
+                                var icon = new DrawingImage(new GeometryDrawing(Brushes.CornflowerBlue, new Pen(Brushes.White, 1),
+                                    new RectangleGeometry(new Rect(0, 0, 14, 14), 2, 2)));
+                                icon.Freeze();
+                                item.Icon = icon;
+                                pinPanel.Children.Add(new QuickLaunchButton { Settings = settings, InputCatalog = catalog, DataContext = item, Width = 40, Height = 40 });
+                            }
+                            panel.Children.Add(pinPanel);
+                            await ComponentScenario.Present(window);
+                            var roots = Descendants<MenuItem>(navigationHost).Where(item => item.IsVisible).ToArray();
+                            Require(roots.Length == 2, "retirement-two-navigation-roots");
+                            var placesRoot = roots.Single(item => Equals(item.Header, Common.Localization.DisplayString.sPlacesMenu));
+                            var mainRoot = roots.Single(item => !ReferenceEquals(item, placesRoot));
+                            Require(navigation.HasRoot(), "retirement-main-root-available");
+                            await InputReady(mainRoot, "retirement-navigation-owned-ready");
+                            Require(mainRoot.Focus() && mainRoot.IsKeyboardFocused, "retirement-navigation-keyboard-focus");
+                            Require(navigation.Open(), "retirement-main-menu-opens");
+                            await Until(() => mainRoot.IsSubmenuOpen && MenuCompositionScenario.Popup(mainRoot).IsOpen, "retirement-main-popup-present");
+                            Require(navigation.Open(), "retirement-main-menu-closes");
+                            await Until(() => !mainRoot.IsSubmenuOpen, "retirement-main-popup-closed");
+                            Require(mainRoot.Focus(), "retirement-navigation-focus-restored");
+                            await ComponentScenario.Present(window);
+                            var navRows = await OwnedSurfaceCapture.Uia(window);
+                            Require(navRows.Any(row => row.Name == "Plan B Windows" && !row.Offscreen) &&
+                                navRows.Any(row => row.Name == Common.Localization.DisplayString.sPlacesMenu && !row.Offscreen), "retirement-navigation-visible-uia-names");
+                            Require(AppNamePrivacyFixtures.FindLeaks(navRows.Select(row => row.Name + " " + row.Help)).Count == 0, "retirement-navigation-safe-uia");
+                            Require(roots.All(root => root.IsMeasureValid && root.IsArrangeValid && root.ActualWidth + .5 >= root.DesiredSize.Width &&
+                                root.ActualHeight + .5 >= root.DesiredSize.Height), "retirement-navigation-roots-fit");
+                            report["retirement-menu"] = OwnedSurfaceCapture.Capture(window, navigationHost, output, "retirement-menu-" + scale + ".png", options);
+                            var pinViews = pinPanel.Children.Cast<QuickLaunchButton>().ToArray();
+                            Require(pinViews.Select(pin => pin.DataContext).SequenceEqual(new object[] { first, second }, ReferenceEqualityComparer.Instance),
+                                "retirement-pin-exact-order");
+                            var secondButton = (Button)pinViews[1].FindName("btn");
+                            int previous = proxy.Launched.Count;
+                            await Key(secondButton, 0x0D, establishFocus: true);
+                            await Until(() => proxy.Launched.Count == previous + 1, "retirement-pin-keyboard-dispatch");
+                            Require(ReferenceEquals(proxy.Launched.Last(), second), "retirement-pin-launches-exact-shortcut");
+                            var pinRows = await OwnedSurfaceCapture.Uia(window);
+                            var pinNames = pinViews.Select(pin => ((ApplicationInfo)pin.DataContext).AccessibleName).ToArray();
+                            Require(pinNames.Distinct(StringComparer.Ordinal).Count() == pinViews.Length &&
+                                pinNames.All(name => pinRows.Any(row => row.Name == name && row.Type == "ControlType.Button" && !row.Offscreen)) &&
+                                pinRows.Any(row => row.Name == second.AccessibleName && row.Type == "ControlType.Button" && row.Focused && !row.Offscreen),
+                                "retirement-each-pin-named-and-focused");
+                            Require(AppNamePrivacyFixtures.FindLeaks(pinRows.Select(row => row.Name + " " + row.Help)).Count == 0, "retirement-pins-safe-uia");
+                            Require(pinViews.All(pin => pin.IsMeasureValid && pin.IsArrangeValid && pin.ActualHeight >= pin.DesiredSize.Height &&
+                                pin.ActualWidth >= pin.DesiredSize.Width), "retirement-pins-fit");
+                            File.WriteAllText(Path.Combine(output, "retirement-menu-" + scale + ".uia.json"), JsonSerializer.Serialize(navRows));
+                            File.WriteAllText(Path.Combine(output, "retirement-quick-launch-" + scale + ".uia.json"), JsonSerializer.Serialize(pinRows));
+                            report["retirement-quick-launch"] = OwnedSurfaceCapture.Capture(window, pinPanel, output, "retirement-quick-launch-" + scale + ".png", options);
+                        }
 
                         async Task Invoke(string id)
                         {
@@ -283,13 +351,13 @@ namespace PlanBDesktop.Testing
                                 Require(blocks.Length > 0 && blocks.All(block => RenderedAppearanceProbe.Text(block, popup).Fits), name + "-unclipped-visible-label-" + Array.IndexOf(labels, label));
                             }
                             File.WriteAllText(Path.Combine(output, name + "-" + scale + ".uia.json"), JsonSerializer.Serialize(values));
-                            report[name] = ProgramsRecoveryScenario.Capture(window, popup, output, name + "-" + scale + ".png", options);
+                            report[name] = OwnedSurfaceCapture.Capture(window, popup, output, name + "-" + scale + ".png", options);
                         }
                     }
                     catch (Exception error)
                     {
                         report["failure"] = SearchScenarioProtocol.Failure(stage, error, lastInputReason);
-                        report["captureFailure"] = ProgramsRecoveryScenario.CaptureFailure.PublicEvidence(error);
+                        report["captureFailure"] = OwnedSurfaceCapture.CaptureFailure.PublicEvidence(error);
                         report["dispatchState"] = new { appLaunchCount = proxy.Launched.Count, fileLaunchCount = files.Count,
                             logicalOpen = view.IsOpen, appMode = view.IsAppMode, appRevision = session.Revision };
                     }
@@ -345,7 +413,7 @@ namespace PlanBDesktop.Testing
                     await Task.Delay(40); Require((GetAsyncKeyState(key) & 0x8000) == 0, "search-native-key-released");
                 }
             }
-            catch (Exception error) { report["failure"] = SearchScenarioProtocol.Failure(stage, error, lastInputReason); report["captureFailure"] = ProgramsRecoveryScenario.CaptureFailure.PublicEvidence(error); }
+            catch (Exception error) { report["failure"] = SearchScenarioProtocol.Failure(stage, error, lastInputReason); report["captureFailure"] = OwnedSurfaceCapture.CaptureFailure.PublicEvidence(error); }
             finally
             {
                 void Clean(string id, Action action) { try { action(); } catch (Exception error) { CleanupFailure(id, error); } }
@@ -369,10 +437,18 @@ namespace PlanBDesktop.Testing
         internal CategoryList Categories = new(); internal readonly List<ApplicationInfo> Launched = new();
         protected override object Invoke(MethodInfo method, object[] args) => method.Name switch
         {
-            "get_CategoryList" => Categories, "LaunchProgram" => Launch((ApplicationInfo)args[0]),
+            "get_CategoryList" => Categories, "get_QuickLaunch" => Categories.GetSpecialCategory(AppCategoryType.QuickLaunch), "LaunchProgram" => Launch((ApplicationInfo)args[0]),
             _ => throw new InvalidOperationException("Unexpected synthetic Search catalog operation")
         };
         private object Launch(ApplicationInfo app) { Launched.Add(app); return null; }
+    }
+    public class SearchNavigationCommands : DispatchProxy
+    {
+        protected override object Invoke(MethodInfo method, object[] args) => method.Name switch
+        {
+            "get_Commands" => new[] { new PlanBDesktop.Commands.AboutPlanBCommandInfo() },
+            _ => throw new InvalidOperationException("Unexpected synthetic navigation command")
+        };
     }
     public class SearchScenarioHost : DispatchProxy
     {

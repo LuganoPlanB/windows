@@ -24,7 +24,6 @@ namespace PlanBDesktop.MenuBar
     {
         internal MenuRenderer Renderer => _menuRenderer;
         private MenuRenderer _menuRenderer;
-        private readonly Dictionary<MenuItem, ProgramsMenu> _programControls = new();
         private readonly Dictionary<MenuItem, List<Action>> _placesReleases = new();
         private IConfigurableActionService _menuActions;
         private IConfigurableActionTargets _menuTargets;
@@ -35,17 +34,16 @@ namespace PlanBDesktop.MenuBar
         private Settings _settings => context.Settings;
         private readonly IPlanBApplication _planBApplication;
         private readonly Menu ComposedMenu;
-        private readonly MenuItem PlanBMenu, ProgramsMenu, PlacesMenu;
-        private readonly ProgramsMenu programsMenuControl;
+        private readonly MenuItem PlanBMenu, PlacesMenu;
         private readonly System.Windows.Threading.Dispatcher Dispatcher;
 
         internal NavigationMenus(NavigationContext context, IPlanBApplication application, Menu menu,
-            MenuItem main, MenuItem programs, MenuItem places, ProgramsMenu control,
+            MenuItem main, MenuItem places,
             IConfigurableActionService actions, IConfigurableActionTargets targets,
             System.Collections.Specialized.INotifyCollectionChanged running, PlanBDesktop.Infrastructure.ObjectModel.HorizontalRegionHost surface = null, Menu leadingMenu = null)
         {
             this.context = context; _planBApplication = application; ComposedMenu = menu;
-            PlanBMenu = main; ProgramsMenu = programs; PlacesMenu = places; programsMenuControl = control;
+            PlanBMenu = main; PlacesMenu = places;
             Dispatcher = menu.Dispatcher;
             _menuActions = actions ?? new EmptyActions(); _menuTargets = targets ?? new EmptyTargets();
             InitializeMenuComposition(running, surface, leadingMenu);
@@ -72,31 +70,11 @@ namespace PlanBDesktop.MenuBar
             // captured transaction notification list.
             if (_menuRenderer == null) return;
             _menuRenderer.Render(MenuConfigurationState.Current);
-            _menuRenderer.SourceVisibility("programs", _settings.EnableProgramsMenu);
             _menuRenderer.SourceVisibility("places", _settings.EnablePlacesMenu);
         }
         private MenuItem CreateLegacyRoot(MenuDefinition definition, bool defaults)
         {
             if (defaults && definition.Id == "plan-b") return PlanBMenu;
-            if (definition.Source == "programs")
-            {
-                var root = defaults ? ProgramsMenu : new MenuItem
-                {
-                    Style = ProgramsMenu.Style, ItemContainerStyle = ProgramsMenu.ItemContainerStyle,
-                    Header = new TextBlock { Text = MenuRenderer.Caption(definition.Caption, definition.Source) }, AllowDrop = true, StaysOpenOnClick = true
-                };
-                var control = defaults ? programsMenuControl : new ProgramsMenu { Context = context };
-                if (!defaults)
-                {
-                    root.Items.Add(new MenuItem { Header = control, StaysOpenOnClick = true });
-                }
-                root.SubmenuOpened += ProgramsOpened;
-                root.DragOver += ProgramsDragOver; root.Drop += ProgramsDrop;
-                control.OwnerMenuRoot = root; control.SetMenuLifetime(true);
-                _programControls[root] = control;
-                root.Visibility = _settings.EnableProgramsMenu ? Visibility.Visible : Visibility.Collapsed;
-                return root;
-            }
             if (definition.Source == "places")
             {
                 if (defaults) { PlacesMenu.SubmenuOpened -= PlacesMenu_Opened; PlacesMenu.SubmenuOpened += PlacesMenu_Opened; return PlacesMenu; }
@@ -110,36 +88,14 @@ namespace PlanBDesktop.MenuBar
         private void ReleaseLegacyRoot(MenuItem root)
         {
             if (_placesReleases.Remove(root, out var releases)) foreach (var release in releases) release();
-            if (_programControls.Remove(root, out var control))
-            {
-                control.SetMenuLifetime(false);
-                { root.SubmenuOpened -= ProgramsOpened; root.DragOver -= ProgramsDragOver; root.Drop -= ProgramsDrop; }
-            }
             root.SubmenuOpened -= PlacesMenu_Opened;
         }
         public void Dispose()
         {
             MenuConfigurationState.Changed -= MenuGenerationChanged;
             _menuRenderer?.Dispose(); _menuRenderer = null;
-            _programControls.Clear();
         }
 
-        internal void ProgramsOpened(object sender, RoutedEventArgs e)
-        {
-            if (!context.IsActive) return;
-            if (!ReferenceEquals(sender, e.Source) || sender is not MenuItem root || !_programControls.TryGetValue(root, out var control)) return;
-            control.ResetSearch(); control.FocusSearchBox();
-        }
-        internal void ProgramsDragOver(object sender, DragEventArgs e)
-        {
-            e.Effects = context.ProgramsDragEffects(e.Data, e.Effects);
-            e.Handled = true;
-        }
-        internal void ProgramsDrop(object sender, DragEventArgs e)
-        {
-            context.DropPrograms(e.Data);
-            e.Handled = true;
-        }
         private sealed class EmptyActions : IConfigurableActionService
         {
             public IReadOnlyCollection<ActionDescriptor> Descriptors => Array.Empty<ActionDescriptor>();

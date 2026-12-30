@@ -30,35 +30,30 @@ namespace PlanBDesktop.MenuBar
             icon.SetResourceReference(AnimatedSvgIcon.FallbackProperty, "MenuIcon");
             icon.SetResourceReference(AnimatedSvgIcon.TintProperty, "MenuHeaderForeground");
             main.Header = icon;
-            var programs = new MenuItem { Header = DisplayString.sProgramsMenu, AllowDrop = true, StaysOpenOnClick = true };
-            programs.SetResourceReference(ItemsControl.ItemContainerStyleProperty, "PlanBMenuItemContainerStyle");
-            var control = new ProgramsMenu { Context = context };
-            programs.Items.Add(new MenuItem { Header = control, StaysOpenOnClick = true });
             var places = new MenuItem { Header = DisplayString.sPlacesMenu };
             places.Items.Add(new MenuItem());
-            menus = new NavigationMenus(context, app, menu, main, programs, places, control, actions, targets, running, surface);
+            menus = new NavigationMenus(context, app, menu, main, places, actions, targets, running, surface);
             Refresh();
         }
         internal void Refresh()
         {
             menus.Renderer.Render(MenuConfigurationState.Current);
-            menus.Renderer.SourceVisibility("programs", settings.EnableProgramsMenu);
             menus.Renderer.SourceVisibility("places", settings.EnablePlacesMenu);
             if (surface.Includes("stacks") && stacks == null)
             { stacks = new StacksContainer { Context = context }; surface.Attach("stacks", "stacks", stacks); }
             else if (!surface.Includes("stacks") && stacks != null)
             { surface.Detach("stacks"); stacks.Context = null; stacks = null; }
         }
-        internal bool Open(bool programs)
+        internal bool Open()
         {
-            var root = programs ? menus.Renderer.FindSource("programs") : menus.Renderer.MainRoot;
+            var root = menus.Renderer.MainRoot;
             if (root == null || !root.IsEnabled || root.Visibility != Visibility.Visible) return false;
             surface.Reveal(root);
             root.SetCurrentValue(MenuItem.IsSubmenuOpenProperty, !root.IsSubmenuOpen); return true;
         }
-        internal bool HasRoot(bool programs)
+        internal bool HasRoot()
         {
-            var root = programs ? menus.Renderer.FindSource("programs") : menus.Renderer.MainRoot;
+            var root = menus.Renderer.MainRoot;
             return root != null && root.IsEnabled && root.Visibility == Visibility.Visible;
         }
         public void Dispose()

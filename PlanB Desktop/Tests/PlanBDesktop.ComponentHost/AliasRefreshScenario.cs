@@ -57,7 +57,7 @@ namespace PlanBDesktop.Testing
             try
             {
                 Directory.CreateDirectory(root);
-                var settings = new Settings { Language = "en_US", DefaultProgramsCategory = "制作", EnableSysTray = true,
+                var settings = new Settings { Language = "en_US", EnableSysTray = true,
                     EnableTaskbarThumbnails = false, ShowTaskbarLabels = true, TaskbarGroupingStyle = 1 };
                 SyntheticSettings.Publish(settings);
                 SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(app.Dispatcher));
@@ -108,8 +108,6 @@ namespace PlanBDesktop.Testing
                     AutomationProperties.SetAutomationId((Button)pin.FindName("btn"), "alias-pin-" + pins.Children.Count);
                 }
                 panel.Children.Add(pins);
-                var programs = new ProgramsMenu { AppGrabber = proxyCatalog, ViewSettings = settings, Width = 540 }; panel.Children.Add(programs);
-                AutomationProperties.SetAutomationId((DependencyObject)programs.FindName("categorizedProgramsList"), "alias-programs");
                 var icon = new NotifyIcon(shell.ShellManager.NotificationArea, ((ApplicationWindow)members[0]).Handle) {
                     UID = 1, GUID = Guid.NewGuid(), Title = "Budget-private-2026.xlsx", Path = @"C:\Private\Docs\untrusted.exe", Icon = image };
                 var tray = new SystemTrayIcon { DataContext = icon, Width = 38, Height = 36, IsEnabled = false }; panel.Children.Add(tray);
@@ -128,7 +126,7 @@ namespace PlanBDesktop.Testing
                 string config = Path.Combine(root, "config"); Directory.CreateDirectory(config);
                 string aliases = Path.Combine(config, "aliases.toml");
                 coordinator = new DesktopConfigurationService(settings, manager, config);
-                var ui = new SettingsUIService(null, proxyCatalog, new SettingsUpdateScenario.CountingUpdater(), shell,
+                var ui = new SettingsUIService(null, new SettingsUpdateScenario.CountingUpdater(), shell,
                     new SettingsUpdateScenario.Theme(), null, settings, metadata, coordinator);
                 ApplicationAliases.Changed += aliasObserver;
                 coordinator.StartAsync(CancellationToken.None).GetAwaiter().GetResult();
@@ -189,33 +187,13 @@ namespace PlanBDesktop.Testing
                         var baseline = members.Cast<object>().Select(w => names.GetName(w).Name).ToArray();
                         heading.Text = "Budget-private-2026.xlsx"; await ComponentScenario.Present(host);
                         Require(AppNamePrivacyFixtures.FindLeaks(Text(host)).Count > 0, "negative-wpf-control");
-                        Require(AppNamePrivacyFixtures.FindLeaks((await ProgramsRecoveryScenario.Uia(host)).Select(v => v.Name)).Count > 0, "negative-uia-control");
+                        Require(AppNamePrivacyFixtures.FindLeaks((await OwnedSurfaceCapture.Uia(host)).Select(v => v.Name)).Count > 0, "negative-uia-control");
                         heading.Text = "制作 — Application aliases";
                         stage = "override";
-                        var search = (TextBox)programs.FindName("txtProgramsSearch"); programs.FocusSearchBox();
-                        await Until(() => !(bool)typeof(ProgramsMenu).GetField("_isFetchingSearchCache", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(programs), "search-inventory-ready");
-                        search.Text = "Code"; await ComponentScenario.Present(host);
-                        var results = (ItemsControl)programs.FindName("searchResultsList");
-                        Require(results.Items.Count == 2, "equal-profiles-both-present");
-                        var profiles = results.Items.Cast<ApplicationInfo>().ToArray();
-                        Require(profiles[0].Equals(profiles[1]) && !ReferenceEquals(profiles[0], profiles[1]), "equal-model-negative-fixture");
-                        var focused = Rows(results).Single(r => ReferenceEquals(r.DataContext, profiles[1]));
-                        host.Activate(); Require(focused.Focus(), "second-original-action-focused");
-                        // Code remains a substring: both actions survive and focus must stay exact.
                         await Reload(Aliases("Code Editor"));
                         await Until(() => Labels("Code Editor"), "all-surfaces-current-generation");
-                        await Until(() => results.Items.Count == 2 && Rows(results).Count(r => r.IsVisible && profiles.Any(p => ReferenceEquals(p, r.DataContext)) &&
-                            AutomationProperties.GetName(r).StartsWith("Code Editor", StringComparison.Ordinal)) == 2, "queued-search-refilter-current-actions");
-                        Require(results.Items.Count == 2 && results.Items.Cast<ApplicationInfo>().Any(a => ReferenceEquals(a, profiles[1])) &&
-                            ReferenceEquals((Keyboard.FocusedElement as FrameworkElement)?.DataContext, profiles[1]), "selected-equal-profile-survives-refresh");
-                        var active = Rows(results).Single(r => ReferenceEquals(r.DataContext, profiles[1]));
-                        active.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent, active));
-                        Require(ReferenceEquals(proxy.Launched.Last(), profiles[1]), "real-search-dispatch-exact-action");
-                        search.Text = "Code";
                         stage = "replace-aliases";
                         await Reload(Aliases("Editor")); await Until(() => Labels("Editor"), "replace-all-surfaces");
-                        await Until(() => results.Items.Count == 0, "active-filter-removes-old-names");
-                        Require(!results.IsKeyboardFocusWithin, "removed-action-does-not-select-another");
                         long identity = names.GetName(members[0]).IdentityRevision;
                         names.RefreshIdentities(); await Reload(Aliases("Writer"));
                         await Until(() => Labels("Writer"), "alias-during-identity-refresh");
@@ -266,7 +244,6 @@ namespace PlanBDesktop.Testing
                             members.Cast<object>().Select(w => names.GetName(w).Name).SequenceEqual(baseline), "deletion-restores-lower-priority");
                         stage = "restore-and-realize-surfaces";
                         await Reload(Aliases("Editor")); await Until(() => coordinator.Diagnostic == null && Labels("Editor"), "restore-for-capture");
-                        search.Clear(); await ComponentScenario.Present(host);
                         string scale = options["resolution"] == "1366x768" ? "Low" : "High";
                         foreach (var control in new[] { (tasks, "alias-tasks"), (taskList, "alias-task-list") })
                         {
@@ -275,7 +252,7 @@ namespace PlanBDesktop.Testing
                                 Descendants<TaskButton>(control.Item1).Count(b => b.IsVisible) == 2, control.Item2 + "-separate-application-buttons-realized");
                             var buttons = Descendants<TaskButton>(control.Item1).Where(b => b.IsVisible).ToArray();
                             Require(buttons.Length == 2 && buttons.All(b => TaskNameBinding.GetDisplayName(b) == "Editor"), control.Item2 + "-each-current-wpf-label");
-                            var peers = await ProgramsRecoveryScenario.Uia(host, control.Item2, true);
+                            var peers = await OwnedSurfaceCapture.Uia(host, control.Item2, true);
                             Require(buttons.All(b => peers.Any(p => !p.Offscreen && p.Name == TaskNameBinding.GetAccessibleName(b))), control.Item2 + "-each-current-uia-label");
                         }
                         foreach (var pin in pins.Children.Cast<QuickLaunchButton>())
@@ -283,25 +260,20 @@ namespace PlanBDesktop.Testing
                             stage = "pins-wpf-uia";
                             var button = (Button)pin.FindName("btn"); var item = (ApplicationInfo)pin.DataContext;
                             Require(AutomationProperties.GetName(button) == item.AccessibleName && (string)button.ToolTip == item.AccessibleName, "pin-current-wpf-label");
-                            var peers = await ProgramsRecoveryScenario.Uia(host, AutomationProperties.GetAutomationId(button), true);
+                            var peers = await OwnedSurfaceCapture.Uia(host, AutomationProperties.GetAutomationId(button), true);
                             Require(peers.Any(p => p.Name == item.AccessibleName && !p.Offscreen && !p.Enabled), "pin-current-disabled-uia-label");
                         }
                         stage = "tray-wpf-uia";
                         Require(AutomationProperties.GetName(tray) == "Editor", "tray-current-wpf-label");
-                        var trayPeers = await ProgramsRecoveryScenario.Uia(host, "alias-tray", true);
+                        var trayPeers = await OwnedSurfaceCapture.Uia(host, "alias-tray", true);
                         Require(trayPeers.Any(p => p.Name == "Editor" && !p.Offscreen), "tray-current-uia-label");
-                        stage = "programs-wpf-uia";
-                        var programPeers = await ProgramsRecoveryScenario.Uia(host, "alias-programs", true);
-                        var programRows = Rows(programs).Where(r => r.IsVisible && r.DataContext is ApplicationInfo).ToArray();
-                        Require(all.Where(a => a.IsStoreApp).All(a => programRows.Any(r => ReferenceEquals(r.DataContext, a) && AutomationProperties.GetName(r) == a.AccessibleName) &&
-                            programPeers.Any(p => !p.Offscreen && p.Name == a.AccessibleName)), "each-program-current-wpf-uia-label");
                         Require(AppNamePrivacyFixtures.FindLeaks(Text(host)).Count == 0, "all-wpf-safe");
-                        var uia = await ProgramsRecoveryScenario.Uia(host);
+                        var uia = await OwnedSurfaceCapture.Uia(host);
                         Require(AppNamePrivacyFixtures.FindLeaks(uia.Select(v => v.Name + " " + v.Help)).Count == 0, "all-uia-safe");
                         Require(uia.Any(v => v.Name.Contains("Editor", StringComparison.Ordinal) && !v.Offscreen), "visible-named-peers");
                         File.WriteAllText(Path.Combine(output, "alias-refresh-" + scale + ".uia.json"), JsonSerializer.Serialize(uia));
                         stage = "main-capture";
-                        report["capture"] = ProgramsRecoveryScenario.Capture(host, surface, output, "alias-refresh-" + scale + ".png", options);
+                        report["capture"] = OwnedSurfaceCapture.Capture(host, surface, output, "alias-refresh-" + scale + ".png", options);
                         stage = "settings-rows";
                         host.Hide(); ui.Show(); settingsWindow = app.Windows.Cast<Window>().Single(w => w is PlanBDesktop.SettingsUI);
                         var settingsPanel = (FrameworkElement)settingsWindow.FindName("pnlTraySettings");
@@ -354,7 +326,7 @@ namespace PlanBDesktop.Testing
                                 "settings-" + phase + "-current-label-tooltip-and-help", RetainedSettingsRow, settingsWindow);
                             report["settingsViewport-" + phase] = ViewportState();
                             Require(InsideViewport(settingsRow, viewport) && InsideViewport(pinnedHeading, viewport), "settings-" + phase + "-row-and-pinned-heading-inside-viewport");
-                            var peers = await ProgramsRecoveryScenario.Uia(settingsWindow, "alias-settings-pinned", true);
+                            var peers = await OwnedSurfaceCapture.Uia(settingsWindow, "alias-settings-pinned", true);
                             Require(peers.Any(peer => peer.Id == "alias-settings-pinned" && peer.Type == "ControlType.List") &&
                                 peers.Count(peer => peer.Type == "ControlType.Custom" && peer.Name == label && !peer.Offscreen) == 1 &&
                                 peers.Count(peer => peer.Type == "ControlType.Custom") == 1 &&
@@ -372,13 +344,13 @@ namespace PlanBDesktop.Testing
                         await Reload(Aliases("Editor"), settingsWindow);
                         await CheckSettingsRow("Editor", "restored");
                         stage = "settings-visible-capture";
-                        var settingsUia = await ProgramsRecoveryScenario.Uia(settingsWindow);
+                        var settingsUia = await OwnedSurfaceCapture.Uia(settingsWindow);
                         Require(settingsUia.Any(v => v.Name == "Editor" && !v.Offscreen) && AppNamePrivacyFixtures.FindLeaks(settingsUia.Select(v => v.Name + " " + v.Help)).Count == 0, "actual-settings-row-current-safe-name");
                         Require(settingsUia.Any(v => v.Focused && !v.Offscreen), "settings-uia-keeps-keyboard-focus");
                         report["settingsViewport-at-capture"] = ViewportState();
                         Require(InsideViewport(settingsRow, viewport) && InsideViewport(pinnedHeading, viewport), "settings-capture-row-and-heading-inside-viewport");
                         File.WriteAllText(Path.Combine(output, "alias-refresh-settings-" + scale + ".uia.json"), JsonSerializer.Serialize(settingsUia));
-                        report["settingsCapture"] = ProgramsRecoveryScenario.Capture(settingsWindow, (FrameworkElement)settingsWindow.Content, output, "alias-refresh-settings-" + scale + ".png", options);
+                        report["settingsCapture"] = OwnedSurfaceCapture.Capture(settingsWindow, (FrameworkElement)settingsWindow.Content, output, "alias-refresh-settings-" + scale + ".png", options);
                         settingsWindow.Close(); settingsWindow = null;
                         Require(hashes[0].SequenceEqual(SHA256.HashData(File.ReadAllBytes(path))) && hashes[1].SequenceEqual(SHA256.HashData(File.ReadAllBytes(path + ".bak"))), "catalog-primary-backup-bytes-preserved");
                         using var restarted = new AppGrabberService(path);
@@ -388,7 +360,7 @@ namespace PlanBDesktop.Testing
                     catch (Exception error)
                     {
                         report["lastState"] = describe();
-                        var capture = error as ProgramsRecoveryScenario.CaptureFailure;
+                        var capture = error as OwnedSurfaceCapture.CaptureFailure;
                         report["failure"] = new { stage, check = capture?.CheckId ?? checks.LastOrDefault(), type = error.GetType().FullName, error.HResult, captureMetrics = capture?.Metrics };
                     }
                     finally { coordinator.Dispose(); names.Dispose(); metadata.Dispose(); ClearOwners(); settingsWindow?.Close(); host.Close(); app.Shutdown(); }
@@ -415,11 +387,6 @@ namespace PlanBDesktop.Testing
                 File.WriteAllText(Path.Combine(output, "AliasRefresh-after-cold-" + options["resolution"] + ".json"), JsonSerializer.Serialize(report, new JsonSerializerOptions { WriteIndented = true }));
             }
             return (string)report["status"] == "passed" ? 0 : 1;
-        }
-        private static IEnumerable<MenuItem> Rows(DependencyObject node)
-        {
-            if (node is MenuItem row) { yield return row; yield break; }
-            for (int i = 0; i < VisualTreeHelper.GetChildrenCount(node); i++) foreach (var child in Rows(VisualTreeHelper.GetChild(node, i))) yield return child;
         }
         private static IEnumerable<T> Descendants<T>(DependencyObject node) where T : DependencyObject
         {

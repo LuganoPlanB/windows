@@ -103,7 +103,7 @@ namespace PlanBDesktop.Testing
                     services.AddSingleton<TaskWidgetRuntime>();
                     services.AddSingleton<WindowMetadataService>(_ => new(new WindowIdentityLookup(), null));
                     services.AddSingleton<DesktopConfigurationService>(s => new(settings, s.GetRequiredService<IWindowManager>(), config));
-                    services.AddSingleton<MenuConfigurationIntegration>(s => new(s.GetRequiredService<ICommandService>(), s.GetRequiredService<IAppGrabber>(), null, null, s.GetRequiredService<DesktopConfigurationService>()));
+                    services.AddSingleton<MenuConfigurationIntegration>(s => new(s.GetRequiredService<ICommandService>(), null, null, s.GetRequiredService<DesktopConfigurationService>()));
                     services.AddSingleton<MenuBarWindowService>();
                     services.AddSingleton<TaskbarWindowService>(s => new(facade, s.GetRequiredService<AppBarEventService>(), s.GetRequiredService<ShellManagerService>(), s.GetRequiredService<IWindowManager>(), s.GetRequiredService<IAppGrabber>(), s.GetRequiredService<ICommandService>(), settings, s.GetRequiredService<WindowMetadataService>(), initializeTaskInventory: false, widgets: s.GetRequiredService<TaskWidgetRuntime>()));
                     services.AddSingleton<HorizontalBarWindowService>();
@@ -331,7 +331,7 @@ namespace PlanBDesktop.Testing
                         await Until(() => captureList.IsKeyboardFocused &&
                             (System.Windows.Documents.AdornerLayer.GetAdornerLayer(captureList)?.GetAdorners(captureList)?.Any(adorner => adorner.IsVisible && adorner.ActualWidth > 0 && adorner.ActualHeight > 0) == true), "capture-has-visible-real-keyboard-focus");
                         await ComponentScenario.Present(bar);
-                        var uia = await ProgramsRecoveryScenario.Uia(bar);
+                        var uia = await OwnedSurfaceCapture.Uia(bar);
                         Require(uia.Any(row => row.Focused && !row.Offscreen && row.Name == PlanBDesktop.Common.Localization.DisplayString.sTaskbar_TaskListToolTip), "capture-real-task-list-name-and-focused-uia");
                         Require(AppNamePrivacyFixtures.FindLeaks(uia.Select(row => row.Name + " " + row.Help)).Count == 0 && uia.Any(row => row.Name.Contains("Code") && !row.Offscreen), "vertical-uia-is-safe-and-real");
                         File.WriteAllText(Path.Combine(output, "vertical-launcher-" + scale + ".uia.json"), JsonSerializer.Serialize(uia));
@@ -339,7 +339,7 @@ namespace PlanBDesktop.Testing
                         Require(File.ReadAllText(profile.AppGrabberFile) == catalogXml && File.ReadAllText(profile.AppGrabberFile + ".bak") == catalogXml, "synthetic-catalog-and-backup-unchanged");
                         Require(Environment.ProcessId == process, "same-process-through-both-edges"); report["status"] = "passed";
                     }
-                    catch (Exception error) { report["captureFailure"] = ProgramsRecoveryScenario.CaptureFailure.PublicEvidence(error); report["failure"] = new { stage, active, detail = ComponentFailure.Describe(error) }; Observe("failure"); }
+                    catch (Exception error) { report["captureFailure"] = OwnedSurfaceCapture.CaptureFailure.PublicEvidence(error); report["failure"] = new { stage, active, detail = ComponentFailure.Describe(error) }; Observe("failure"); }
                     finally
                     {
                         layout.Checkpoint = _ => { };
@@ -355,7 +355,7 @@ namespace PlanBDesktop.Testing
                 }));
                 app.Run();
             }
-            catch (Exception error) { report["captureFailure"] = ProgramsRecoveryScenario.CaptureFailure.PublicEvidence(error); report["failure"] = new { stage, active, detail = ComponentFailure.Describe(error) }; }
+            catch (Exception error) { report["captureFailure"] = OwnedSurfaceCapture.CaptureFailure.PublicEvidence(error); report["failure"] = new { stage, active, detail = ComponentFailure.Describe(error) }; }
             finally
             {
                 SetCursorPos(initialCursor.X, initialCursor.Y);
@@ -376,12 +376,12 @@ namespace PlanBDesktop.Testing
         }
         private static IEnumerable<T> Descendants<T>(DependencyObject root) where T : DependencyObject
         { if (root is T value) yield return value; for (int i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++) foreach (var child in Descendants<T>(VisualTreeHelper.GetChild(root, i))) yield return child; }
-        private static async Task<List<ProgramsRecoveryScenario.UiaValue>> PopupUia(Popup popup)
+        private static async Task<List<OwnedSurfaceCapture.UiaValue>> PopupUia(Popup popup)
         {
             var handle = ((HwndSource)PresentationSource.FromVisual(popup.Child)).Handle;
             return await Task.Run(() =>
             {
-                var result = new List<ProgramsRecoveryScenario.UiaValue>();
+                var result = new List<OwnedSurfaceCapture.UiaValue>();
                 var root = AutomationElement.FromHandle(handle);
                 foreach (AutomationElement element in root.FindAll(TreeScope.Subtree, System.Windows.Automation.Condition.TrueCondition))
                 {

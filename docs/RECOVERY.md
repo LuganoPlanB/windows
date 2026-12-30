@@ -30,7 +30,7 @@ a desktop ownership mode; remove them from shortcuts.
    `PlanBSettings.json`.
 5. To retry a normal start, remove only `recovery-state.json` from
    `%LOCALAPPDATA%\plan-b-windows` and start the app again. Recovery preserves
-   settings, stacks and Programs groups.
+   settings, stacks and the saved app catalog.
 
 ## Quarantine configuration without deleting your profile
 
@@ -53,7 +53,7 @@ configuration problem:
 
    A missing directory reports
    defaults without creating it. Restart the desktop when ready: saved preferences
-   remain, shipped menu structure returns, and Programs/pins remain in their XML.
+   remain, shipped menu structure returns, and the saved app catalog and pins remain in their XML.
 4. Fix and validate a copy of the quarantined files offline. Keep the desktop
    closed while restoring the reviewed directory, preserving the quarantine copy
    until the recovered configuration is confirmed. Do not overwrite another save.

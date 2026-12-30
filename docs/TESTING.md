@@ -165,9 +165,8 @@ The production menu renderer and widget host run on two synthetic presentations
 sharing one synthetic catalog. The fixture checks independent parents, source
 visibility, constrained width, keyboard focus, UIA privacy positive controls and
 closing one presentation while the other popup remains usable. It retains
-the shipped localized headings: en_US has no declared Programs/Places mnemonic.
-Keyboard checks focus the real Programs root, send native Enter, wait for the
-loaded popup and native input readiness, then send Tab inside the search control.
+the shipped localized headings. Keyboard checks focus Places and send native
+Enter to open the real popup.
 Bounded failures retain the exact check, root flags, safe focus role, header
 access-key codes and native readiness reason; they contain no app or window text.
 The fixture retains
@@ -276,13 +275,11 @@ same reviewed source/tree, candidate binaries, `-ComponentHost` and paired
 Low `-Phase Create` and High `-Phase Verify` invocation as `-SettingsLiveReload`. It emits
 `MenuComposition-after-cold-{1366x768,1920x1080}.json` and
 `menu-composition-{Low,High}.{png,uia.json}`. Additional `menu-default`,
-`menu-programs` and `menu-places` pairs retain compatibility evidence. Inspect all
-four popup crops and real UIA at both scales. The scenario uses production bars,
+and `menu-places` pairs retain compatibility evidence. Inspect the popup crops and real UIA at both scales. The scenario uses production bars,
 registry, coordinator, WPF menus and native local folder pins. Installed-app and
-system dispatch, catalog discovery and drag payloads are controlled synthetic
-inputs. Actual keyboard/mouse activation requires owned foreground and an
-unobstructed popup; drag/drop uses the original application object through real
-production routed handlers. Checks cover an open nested submenu during reload,
+system dispatch and catalog entries use controlled synthetic inputs. Actual
+keyboard and mouse activation require an owned foreground window and an
+unobstructed popup. Checks cover an open nested submenu during reload,
 retired controls, bar recreation, canary negative controls and unchanged profiles.
 Reload assertions wait for structural menu/settings/aliases convergence and the
 current queued diagnostic, since a single reload task can be superseded. Open
@@ -580,32 +577,6 @@ and `ConfigurableActionTests`. Use the same locked restore, x64 net10.0-windows,
 TRX and coverage arguments as the focused procedure, selecting these classes.
 The full `./build.ps1 -Target Verify` remains required for L7 acceptance.
 
-## Programs menu save recovery
-
-Use the guarded component procedure above with `-ProgramsRecovery`, a candidate
-`-ComponentHost`, `-AfterBin` and an independently reviewed `-ReviewedSourceTree`.
-Supply the same explicit hosted Windows AMD64, draft PR, pinned head and approved
-branch arguments. This mode refuses reference binaries and other scenario modes.
-Use fresh Low/Create and High/Verify jobs in the same run. The source check excludes
-only the separate verification workflow `.github/workflows/taskbar-names-verify.yml`.
-Never run this visible host on an operator desktop.
-
-The host imports an explicitly selected synthetic menu through the production file importer and
-opens the actual Programs menu and App Grabber editor. It checks cancel, a native
-sharing refusal during atomic replacement, rollback, one outcome notification,
-retry and a newly constructed catalog reading the saved file. It supplies a
-synthetic discovery list and disables unrelated system actions. It starts no
-appbar, shell inventory, updater or installed application. A catalog restart is
-checked; reboot and interactive sign-in are outside this scenario.
-
-Under `components/cold-after-ProgramsRecovery/`, retain
-`ProgramsRecovery-after-cold-<resolution>.json`,
-`programs-save-recovery-{Low,High}.png` and corresponding `.uia.json` files.
-The additional `programs-save-restarted-{Low,High}` PNG/UIA pair shows the reloaded
-menu. Inspect both scales for wrapped errors, localized headings, focus, disabled
-actions, navigation and restored entries. Captures contain only the unobstructed
-synthetic component crop. Assertion IDs and bounded failures remain in metadata.
-
 ## Unified Search
 
 Use the [unified Search checks](search-unified-testing.md) for native session/view
@@ -613,42 +584,17 @@ regressions, the true-parent paired performance runner and the independently
 reviewed physical `Search` scenario at both display/text targets. Existing hosted
 LauncherNames admission remains unchanged. The physical fixture captures both
 Search modes using synthetic data and controlled launch collaborators; no
-installed application or personal file is executed.
+installed application or personal file is executed. The same run captures the
+rendered navigation roots and Quick Launch pins after Search closes.
 
 ## Launcher application names
 
-The guarded component procedure accepts `-LauncherNames` with the same candidate
-host, binary directory and independently reviewed source tree as Programs recovery.
-It requires fresh Low/Create and High/Verify jobs and preserves every hosted,
-AMD64, draft PR, source pin and display guard. Run no visible host on an operator
-desktop. Unknown shortcuts use a neutral application label; direct folders and
-explicit script commands retain their authored labels. The projection never probes
-folder shortcuts, resolves launch actions or writes aliases into the menu XML.
-
-Under `components/cold-after-LauncherNames/`, retain
-`LauncherNames-after-cold-<resolution>.json`, `launcher-names-{Low,High}.png`
-and matching `.uia.json`. The additional `launcher-grabber-{Low,High}` PNG/UIA
-pair shows the real App Grabber. Inspect concise names, neutral duplicate profile
-ordinals, localized headings, focus, clipping and disabled pins at both scales.
-The `launcher-search-{Low,High}` PNG/UIA pair retains the production search rows.
-UIA assertions require visible Firefox, packaged app and folder MenuItems in the
-categorized view and both distinct actions in search before and after alias reload.
-The same search control must also expose an empty result, a new synthetic Chrome
-model, restored original profiles, and an exact ordinal query after alias refresh.
-Retain `launcher-search-{empty,repopulated,ordinal,mixed}-{Low,High}.uia.json` as scoped
-UIA probes. Every probe requires the actual production List and exactly its current
-realized MenuItem peers, with visible positive rows for nonempty results; the host
-never invalidates the peer cache. Dispatch comes
-from those actual rows. An ambiguous command target ending in another executable
-must remain a visible neutral application entry with its original action intact.
-App Grabber captures crop its opaque content border, excluding transparent margins.
-The host proves the WPF and UIA canary probes fail on a deliberate unsafe label,
-then checks Programs, Quick Launch, search, alias changes, App Grabber and unchanged
-primary/backup byte hashes after browsing and reload. Two real synthetic shortcuts
-retain their original arguments, custom icon locations and complete byte hashes.
-Production Programs click
-handlers dispatch each original action reference to a controlled launch collaborator;
-this scenario does not execute installed applications or claim native launch coverage.
+Run the guarded `-LauncherNames` candidate scenario on fresh Low/Create and
+High/Verify hosted guests. The fixture checks safe Quick Launch names and
+duplicate shortcut ordinals, exact controlled dispatch and unchanged profile
+and shortcut bytes. It retains `LauncherNames-after-cold-<resolution>.json` and
+the `launcher-names-{Low,High}` PNG and UIA pair. Inspect both sizes for names,
+focus and clipping.
 
 ## Tray and Settings application names
 
@@ -828,7 +774,7 @@ exclusive-scenario guards apply. Do not run this visible fixture on an operator
 desktop. No task/tray inventory ingestion, appbars or installed app execution starts.
 
 The host uses owned hidden HWNDs, real identity lookup, configuration watcher and
-coordinator, taskbar/list controls, Programs, Quick Launch, tray and Settings rows.
+coordinator, taskbar/list controls, Quick Launch, tray and Settings rows.
 It detects deliberate WPF/UIA canaries first, checks exact equal-profile selection
 and dispatch, active search, adding/replacing/removing aliases, invalid-file byte
 preservation, unchanged catalog bytes and lower-layer restoration. Pure regressions
@@ -910,7 +856,7 @@ ComponentHost. Default, combined, and recovered default layouts each undergo a
 real same-process DPI/text away-and-back change and two real Explorer restarts.
 Recovered means rejecting invalid explicit layout bytes, then removing that
 owned invalid file to restore lower-layer defaults. It does not mean installed
-recovery. Every boundary checks visible Programs/list popups, safe UIA, actual
+recovery. Every boundary checks visible navigation and task-list popups, safe UIA, actual
 owned-pointer grouped hover with zero native thumbnail/Peek calls, observed
 work-area reservations, minimized-target bounds, registration/handler counts,
 and preserved synthetic imported inputs. DPI events, native/WPF DPI values and process/thread/window awareness
@@ -996,7 +942,7 @@ Run the separate physical `DesktopComparison` scenario on both original and
 current production assemblies before running integrated scenarios, with identical
 display, text, SDK and clean-console conditions (300-second timeout). The shared
 workload invokes the production `ApplicationInfo.Name` getter used by the original
-Programs binding, and `DisplayName` used by the current binding. It constructs 20
+historical Programs binding, and `DisplayName` used by the current binding. It constructs 20
 descriptors, reads their labels 1000 times in the cold phase, then reuses exactly
 those descriptors for another 1000 warm reads. It checks expected labels and
 records actual rendering events, dispatcher samples and private/managed memory

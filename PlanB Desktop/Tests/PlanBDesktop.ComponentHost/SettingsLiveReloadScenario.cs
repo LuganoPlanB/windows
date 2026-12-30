@@ -149,7 +149,7 @@ namespace PlanBDesktop.Testing
                 string config = Path.Combine(scratch, "config"); Directory.CreateDirectory(config);
                 string desktop = Path.Combine(config, "desktop.toml");
                 coordinator = new DesktopConfigurationService(settings, manager, config);
-                var ui = new SettingsUIService(facade, catalog, new SettingsUpdateScenario.CountingUpdater(), shell,
+                var ui = new SettingsUIService(facade, new SettingsUpdateScenario.CountingUpdater(), shell,
                     new SettingsUpdateScenario.Theme(), new ScenarioCommands(), settings, configuration: coordinator);
                 menuService = new MenuBarWindowService(facade, null, new AppBarEventService(), shell, manager, catalog,
                     new SettingsUpdateScenario.CountingUpdater(), ui, new ScenarioCommands(), settings);
@@ -557,11 +557,11 @@ namespace PlanBDesktop.Testing
                         File.WriteAllBytes(desktop, invalid); await Until(() => coordinator.Diagnostic?.Line == 2);
                         settingsWindow.Activate(); reload.Focus(); await ComponentScenario.Present(settingsWindow);
                         string scale = options["resolution"] == "1366x768" ? "Low" : "High";
-                        var uia = await ProgramsRecoveryScenario.Uia(settingsWindow);
+                        var uia = await OwnedSurfaceCapture.Uia(settingsWindow);
                         Require(uia.Any(v => v.Id == "btnReloadConfiguration" && v.Enabled && !v.Offscreen), "real-uia-recovery-action");
                         Require(uia.Any(v => v.Id == "txtConfigurationStatus" && !v.Offscreen && v.Name.Contains("desktop.toml:2:")), "real-uia-located-nonmodal-error");
                         File.WriteAllText(Path.Combine(output, "settings-live-reload-" + scale + ".uia.json"), JsonSerializer.Serialize(uia));
-                        report["capture"] = ProgramsRecoveryScenario.Capture(settingsWindow, (FrameworkElement)settingsWindow.Content, output,
+                        report["capture"] = OwnedSurfaceCapture.Capture(settingsWindow, (FrameworkElement)settingsWindow.Content, output,
                             "settings-live-reload-" + scale + ".png", options);
                         report["checks"] = checks; report["status"] = "passed";
                     }

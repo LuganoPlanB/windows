@@ -11,6 +11,7 @@ $ErrorActionPreference = 'Stop'
 if (!$IsWindows) { throw 'Windows executable verification required' }
 $cli = (Resolve-Path -LiteralPath $Executable).Path
 $instanceExe = (Resolve-Path -LiteralPath $InstanceExecutable).Path
+if ((Split-Path $instanceExe -Leaf) -cne 'PlanBDesktop.CliFixture.exe') { throw 'Expected the test-only CLI fixture executable' }
 $root = [IO.Path]::GetFullPath($EvidenceDirectory)
 if (Test-Path -LiteralPath $root) { throw 'Fresh evidence directory required' }
 [IO.Directory]::CreateDirectory($root) | Out-Null
@@ -57,10 +58,11 @@ try {
             if ($ready -cne 'ready: configuration applied') { throw 'Synthetic configuration instance failed to apply production candidate' }
         }
         $actions = @(Invoke-Cli @('commands','list','--json') | ConvertFrom-Json)
-        if ($actions.Count -ne 10 -or @($actions | Where-Object Id -eq 'catalog.launch').Count -ne 1) { throw 'Production command catalog mismatch' }
+        if ($actions.Count -ne 9 -or @($actions | Where-Object Id -eq 'catalog.launch').Count -ne 1 -or
+            @($actions | Where-Object Id -in @('shell.toggle-programs-menu','shell.open-app-grabber','shell.add-to-programs')).Count -ne 0) { throw 'Production command catalog mismatch' }
         Pass "$phase/commands"
         $widgets = @(Invoke-Cli @('widgets','list','--json') | ConvertFrom-Json)
-        if ($widgets.Count -ne 14 -or $widgets -cnotcontains 'console' -or $widgets -notcontains 'windows') { throw 'Runtime widget catalog mismatch' }
+        if ($widgets.Count -ne 13 -or $widgets -cnotcontains 'console' -or $widgets -notcontains 'windows' -or $widgets -contains 'programs') { throw 'Runtime widget catalog mismatch' }
         Pass "$phase/widgets"
         $missing = Join-Path $root "missing-$phase"
         $valid = Invoke-Cli @('config','validate','--config',$missing,'--json') | ConvertFrom-Json
@@ -102,7 +104,7 @@ try {
         if ($toml -notmatch '\[aliases.exe\]') { throw 'Selection is not mergeable TOML' }
         Pass "$phase/selected-suggestion"
         $widgets = Invoke-Cli @('widgets','list')
-        if ($widgets -notmatch 'quicklaunch' -or $widgets -match 'show-desktop') { throw 'Text output has an invalid widget inventory' }
+        if ($widgets -notmatch 'quicklaunch' -or $widgets -match '(?m)^(show-desktop|programs)\r?$') { throw 'Text output has an invalid widget inventory' }
         if (@(Get-Process -Name PlanBDesktop -ErrorAction SilentlyContinue).Count -ne 0) { throw 'CLI started a desktop' }
         if ([IO.File]::ReadAllText($desktop) -cne $source) { throw 'CLI changed source config' }
         if ($hostProcess -and $hostProcess.HasExited) { throw 'CLI disturbed running configuration instance' }

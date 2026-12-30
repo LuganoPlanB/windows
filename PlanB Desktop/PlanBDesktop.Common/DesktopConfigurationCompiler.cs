@@ -153,7 +153,7 @@ namespace PlanBDesktop.Common
                 TaskbarPosition: Value<AppBarEdge>("taskbar.position", Edge), TaskbarAutoHide: Value<bool>("taskbar.autohide", Boolean),
                 Labels: Value<bool>("taskbar.labels", Boolean),
                 IconSize: Value<IconSize>("taskbar.icon_size", node => node is IntegerValueSyntax number ? number.Value switch { 16 => IconSize.Small, 24 => IconSize.Medium, 32 => IconSize.Large, _ => null } : null),
-                Grouping: Value<TaskGroupingMode>("taskbar.grouping", node => node is StringValueSyntax text ? text.Value switch { "category" => TaskGroupingMode.Programs, "application" => TaskGroupingMode.Application, "collapsed-application" => TaskGroupingMode.CollapsedApplication, _ => null } : null),
+                Grouping: Value<TaskGroupingMode>("taskbar.grouping", node => node is StringValueSyntax text ? text.Value switch { "application" => TaskGroupingMode.Application, "collapsed-application" => TaskGroupingMode.CollapsedApplication, _ => null } : null),
                 Thumbnails: Value<bool>("taskbar.thumbnails", Boolean));
             if (diagnostic != null) return new(Diagnostic: diagnostic);
             var validation = owner.Validate(overrides, out var snapshot);

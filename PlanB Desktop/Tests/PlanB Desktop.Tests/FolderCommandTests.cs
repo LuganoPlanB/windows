@@ -101,7 +101,7 @@ namespace PlanBDesktop.Tests
             var calls = (RecordingCommands)(object)service;
             var context = new NavigationContext(DispatchProxy.Create<IAppGrabber, NavigationWidgetTests.NoCalls>(),
                 service, System.Text.Json.JsonSerializer.Deserialize<Settings>("{\"EnableDynamicDesktop\":true,\"FoldersOpenDesktopOverlay\":" + overlay.ToString().ToLowerInvariant() + "}"), null,
-                () => 800, () => { }, (_, _) => { });
+                () => 800);
             var container = new StacksContainer { Context = context };
             var open = typeof(StacksContainer).GetMethod("Open_Click", BindingFlags.NonPublic | BindingFlags.Instance);
             var item = new MenuItem { CommandParameter = @"C:\Folder with spaces" };

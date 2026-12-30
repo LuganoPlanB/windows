@@ -268,7 +268,7 @@ namespace PlanBDesktop.Testing
                 async Task Capture(string suffix)
                 {
                     string prefix = "task-widgets" + suffix + "-" + scale;
-                    var safeRows = members.Select(member => TaskNameBinding.Describe(member, bar.TaskNames, false).Accessible).ToHashSet(StringComparer.Ordinal);
+                    var safeRows = members.Select(member => TaskNameBinding.Describe(member, bar.TaskNames).Accessible).ToHashSet(StringComparer.Ordinal);
                     // The popup overlaps the bar's lower edge. Capture each owned surface
                     // in its own observable state, retaining UIA for both states.
                     stage = "capture-closed-bar" + suffix;
@@ -310,7 +310,7 @@ namespace PlanBDesktop.Testing
                     SaveUia(prefix + ".uia.json", uia, "open-popup");
                     Require(true, "both-owned-surfaces-physically-captured" + suffix);
 
-                    void SaveUia(string name, List<ProgramsRecoveryScenario.UiaValue> rows, string state)
+                    void SaveUia(string name, List<OwnedSurfaceCapture.UiaValue> rows, string state)
                     {
                         File.WriteAllText(Path.Combine(output, name), JsonSerializer.Serialize(rows));
                         report[name] = new { path = name, sha256 = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(Path.Combine(output, name)))), state, popupOpen = view.Popup.IsOpen };
@@ -331,9 +331,9 @@ namespace PlanBDesktop.Testing
                             blocker.Show();
                             IntPtr handle = new WindowInteropHelper(blocker).Handle;
                             await Until(() => HostedDesktopNative.OwnsPoint(handle, crop.Left + crop.Width / 2, crop.Top + crop.Height / 2), id + "-actual-native-obstruction" + suffix);
-                            ProgramsRecoveryScenario.CaptureFailure rejected = null;
+                            OwnedSurfaceCapture.CaptureFailure rejected = null;
                             try { TaskSurfaceCapture.Inspect(bar, surface, popup, options); }
-                            catch (ProgramsRecoveryScenario.CaptureFailure error) { rejected = error; }
+                            catch (OwnedSurfaceCapture.CaptureFailure error) { rejected = error; }
                             Require(rejected?.CheckId == "unobstructed-owned-surface" && (int)rejected.Metrics["missedProbes"] > 0,
                                 id + "-physical-occlusion-rejected" + suffix);
                             report[prefix + "-" + id + "-occlusion-control"] = rejected.Metrics;
@@ -371,7 +371,7 @@ namespace PlanBDesktop.Testing
                 report["failedCheck"] = activeCheck; report["failedStage"] = stage;
                 try { report["state"] = observe(); } catch { report["stateUnavailable"] = true; }
                 report["failure"] = ComponentFailure.Describe(error);
-                report["captureFailure"] = ProgramsRecoveryScenario.CaptureFailure.PublicEvidence(error);
+                report["captureFailure"] = OwnedSurfaceCapture.CaptureFailure.PublicEvidence(error);
             }
         }
         private static bool Deferred(DesktopConfigurationService coordinator)
@@ -401,7 +401,7 @@ namespace PlanBDesktop.Testing
             if (root is T value) yield return value;
             for (int i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++) foreach (var item in Descendants<T>(VisualTreeHelper.GetChild(root, i))) yield return item;
         }
-        private static async Task<List<ProgramsRecoveryScenario.UiaValue>> Uia(Window bar, Popup popup, bool popupOnly = false)
+        private static async Task<List<OwnedSurfaceCapture.UiaValue>> Uia(Window bar, Popup popup, bool popupOnly = false)
         {
             var handles = new List<IntPtr>();
             if (!popupOnly) handles.Add(new WindowInteropHelper(bar).Handle);
@@ -409,7 +409,7 @@ namespace PlanBDesktop.Testing
             if (handles.Count == 0) throw new InvalidOperationException("Missing owned task popup UIA provider");
             return await Task.Run(() =>
             {
-                var rows = new Dictionary<string, ProgramsRecoveryScenario.UiaValue>();
+                var rows = new Dictionary<string, OwnedSurfaceCapture.UiaValue>();
                 foreach (var handle in handles)
                     foreach (AutomationElement element in AutomationElement.FromHandle(handle).FindAll(TreeScope.Subtree, System.Windows.Automation.Condition.TrueCondition))
                     {

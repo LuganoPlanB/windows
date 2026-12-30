@@ -90,7 +90,7 @@ namespace PlanBDesktop.Tests
             context.InvalidateLayout(); Assert.Equal(1, layouts); Assert.True(context.IsActive);
             Assert.Same(settings, context.Settings); Assert.Same(catalog, context.Catalog); Assert.Same(owner, context.Owner);
             Assert.Same(running, context.Running); Assert.Same(popup, context.Popup); Assert.NotSame(context.Running, context.Popup);
-            Assert.Same(geometry, context.Geometry); Assert.Null(context.Names); Assert.Null(context.Categories);
+            Assert.Same(geometry, context.Geometry); Assert.Null(context.Names);
             Assert.Equal("primary", context.MonitorId); Assert.Equal(800, context.Bounds().Width); Assert.Equal(120, context.ButtonWidth()); Assert.True(context.ReportsBounds);
             context.Focus(); context.Resize(); context.AnchorPopup(); context.SetPopup(true); context.Invoke("TaskView"); Assert.Equal(5, calls);
             context.Revoke(); context.Revoke(); Assert.Equal(6, calls); Assert.Equal(1, revoked); Assert.False(context.ReportsBounds);
@@ -170,7 +170,7 @@ namespace PlanBDesktop.Tests
         private static IAppGrabber Catalog() => DispatchProxy.Create<IAppGrabber, WidgetCatalog>();
         private static TaskWidgetContext Context(Settings settings, IAppGrabber catalog, Window owner, System.Collections.IEnumerable running,
             System.Collections.IEnumerable popup, TaskGeometryOwners geometry, Action action, string monitor = "primary") =>
-            new(settings, catalog, null, null, owner, monitor, running, popup, geometry, () => new Rect(0, 0, 800, 40), () => 120,
+            new(settings, catalog, null, owner, monitor, running, popup, geometry, () => new Rect(0, 0, 800, 40), () => 120,
                 () => true, action, action, action, _ => action(), _ => action());
         public class WidgetCatalog : DispatchProxy
         {

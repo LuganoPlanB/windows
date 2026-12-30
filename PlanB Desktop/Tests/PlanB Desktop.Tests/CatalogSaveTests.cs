@@ -40,11 +40,53 @@ namespace PlanBDesktop.Tests
             if (failure != null) ExceptionDispatchInfo.Capture(failure).Throw();
         }
 
+        private static ApplicationInfo Pin(string name) => new() { Name = name, Path = @"Z:\Synthetic\" + name + ".exe", Target = @"Z:\Synthetic\" + name + ".exe" };
+
         private static CatalogPersistence Storage(AppGrabberService service) =>
             (CatalogPersistence)typeof(AppGrabberService).GetField("persistence", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(service);
 
         [Fact]
-        public void SaveFailureRollsBackVisibleMenuAndNotifiesOnceThenRetrySurvivesRestart() => Run(path => {
+        public void LegacyProfileRetainsExactPinOrderActionsAndRecoverableCategories() => Run(path =>
+        {
+            const string original = """
+                <CategoryList>
+                  <Category Name="Quick Launch" Type="3" ShowInMenu="False">
+                    <Application AllowRunAsAdmin="False"><Name>First</Name><Path>Z:\Synthetic\First.lnk</Path><Target>Z:\Synthetic\Editor.exe --first</Target></Application>
+                    <Application AllowRunAsAdmin="False"><Name>Second</Name><Path>Z:\Synthetic\Second.lnk</Path><Target>Z:\Synthetic\Editor.exe --second</Target></Application>
+                  </Category>
+                  <Category Name="Uncategorized" Type="2"/>
+                  <Category Name="Imported" ShowInMenu="True">
+                    <Application AllowRunAsAdmin="False"><Name>Saved</Name><Path>Z:\Synthetic\Saved.lnk</Path><Target>Z:\Synthetic\Editor.exe --saved</Target></Application>
+                  </Category>
+                </CategoryList>
+                """;
+            File.WriteAllText(path, original);
+            File.WriteAllText(path + ".bak", LegacyBackup);
+            var first = (@"Z:\Synthetic\First.lnk", @"Z:\Synthetic\Editor.exe --first");
+            var second = (@"Z:\Synthetic\Second.lnk", @"Z:\Synthetic\Editor.exe --second");
+            using (var service = new AppGrabberService(path))
+            {
+                Assert.Equal(new[] { first, second }, service.QuickLaunch.Select(pin => (pin.Path, pin.Target)));
+                var exact = service.QuickLaunch[1];
+                var dispatched = new List<string>();
+                Assert.True(service.LaunchProgramWithOutcome(exact, (shortcut, _, _) => { dispatched.Add(shortcut); return true; },
+                    _ => throw new InvalidOperationException(), () => throw new InvalidOperationException()));
+                Assert.Equal(second.Item1, Assert.Single(dispatched));
+                Assert.Equal(original, File.ReadAllText(path));
+                Assert.Equal(LegacyBackup, File.ReadAllText(path + ".bak"));
+                Assert.True(CatalogEditor.For(service).ReorderPin(exact, 0));
+            }
+
+            using var reopened = new AppGrabberService(path);
+            Assert.Equal(new[] { second, first }, reopened.QuickLaunch.Select(pin => (pin.Path, pin.Target)));
+            var saved = Assert.Single(reopened.CategoryList.GetCategory("Imported"));
+            Assert.Equal(@"Z:\Synthetic\Saved.lnk", saved.Path);
+            Assert.Equal(@"Z:\Synthetic\Editor.exe --saved", saved.Target);
+            Assert.Equal(original, File.ReadAllText(path + ".bak"));
+        });
+
+        [Fact]
+        public void SaveFailureRollsBackVisiblePinsAndNotifiesOnceThenRetrySurvivesRestart() => Run(path => {
             File.WriteAllText(path, Original);
             File.WriteAllText(path + ".bak", Original);
             int notices = 0;
@@ -54,24 +96,24 @@ namespace PlanBDesktop.Tests
             service.CategoryList.CategoryChanged += (_, __) => changes++;
             Storage(service).Phase = phase => { if (phase == "before-replace") throw new IOException("C:\\Private\\Docs\\Budget-private-2026.xlsx"); };
             var edit = CatalogEditor.For(service);
-            Assert.Null(edit.AddCategory("Rejected"));
+            Assert.False(edit.Pin(Pin("Rejected")));
             Assert.Equal(CatalogSaveStatus.Failed, edit.Outcome.Status);
             Assert.Equal(1, notices);
             Assert.Equal(1, outcomes);
             Assert.Equal(1, changes);
-            Assert.Null(service.CategoryList.GetCategory("Rejected"));
+            Assert.Empty(service.QuickLaunch);
             Assert.Equal(Original, File.ReadAllText(path));
             Assert.Equal(Original, File.ReadAllText(path + ".bak"));
             Assert.DoesNotContain("Private", edit.Outcome.Message);
             Assert.DoesNotContain("Budget", edit.Outcome.Message);
             Assert.Empty(Directory.GetFiles(Path.GetDirectoryName(path), "*.tmp-*"));
             Storage(service).Phase = null;
-            Assert.NotNull(CatalogEditor.For(service).AddCategory("Retried"));
+            Assert.True(CatalogEditor.For(service).Pin(Pin("Retried")));
             Assert.Equal(2, outcomes);
             Assert.Equal(2, changes);
             Assert.Equal(1, notices);
             using var restarted = new AppGrabberService(path);
-            Assert.Single(restarted.CategoryList.Where(c => c.Name == "Retried"));
+            Assert.Equal("Retried", Assert.Single(restarted.QuickLaunch).Name);
             Assert.Equal("Z:\\synthetic.exe --action", restarted.CategoryList.GetCategory("Imported")[0].Target);
         });
 
@@ -105,14 +147,14 @@ namespace PlanBDesktop.Tests
         });
 
         [Fact]
-        public void ProtectedMalformedMenuDoesNotInventSuccessfulSave() => Run(path => {
+        public void ProtectedMalformedCatalogDoesNotInventSuccessfulSave() => Run(path => {
             File.WriteAllText(path, "<CategoryList>");
             using var service = new AppGrabberService(path);
-            Assert.Null(CatalogEditor.For(service).AddCategory("Rejected"));
+            Assert.False(CatalogEditor.For(service).Pin(Pin("Rejected")));
             Assert.Equal(CatalogSaveStatus.Protected, service.LastSaveResult.Status);
             Assert.Equal("<CategoryList>", File.ReadAllText(path));
             Assert.False(File.Exists(path + ".bak"));
-            Assert.Null(service.CategoryList.GetCategory("Rejected"));
+            Assert.Empty(service.QuickLaunch);
         });
 
         [Fact]
@@ -124,29 +166,9 @@ namespace PlanBDesktop.Tests
             Assert.Equal(CatalogSaveStatus.Failed, service.SaveCatalog().Status);
             Assert.Equal("Z:\\synthetic.exe", service.CategoryList.GetCategory("Imported")[0].Path);
             Assert.Equal("<CategoryList>", File.ReadAllText(path));
-            Assert.NotNull(CatalogEditor.For(service).AddCategory("Recovered"));
+            Assert.True(CatalogEditor.For(service).Pin(Pin("Recovered")));
             Assert.Equal(Original, File.ReadAllText(path + ".bak"));
             Assert.Equal("<CategoryList>", File.ReadAllText(Directory.GetFiles(Path.GetDirectoryName(path), "*.recovered-*").Single()));
-        });
-
-        [Fact]
-        public void ConcurrentDraftRefusesToOverwriteNewerMenuAndCancelWritesNothing() => Run(path => {
-            File.WriteAllText(path, Original);
-            using var service = new AppGrabberService(path);
-            var cancelled = CatalogEditor.CreateDraft(service.CategoryList);
-            new CatalogEditor(cancelled).AddCategory("Cancelled");
-            Assert.Equal(Original, File.ReadAllText(path));
-            var stale = CatalogEditor.CreateDraft(service.CategoryList);
-            new CatalogEditor(stale).AddCategory("Stale");
-            Assert.NotNull(CatalogEditor.For(service).AddCategory("Newer"));
-            string newer = File.ReadAllText(path);
-            var editor = CatalogEditor.For(service);
-            Assert.False(editor.Replace(stale));
-            Assert.Equal(CatalogSaveStatus.Conflict, editor.Outcome.Status);
-            Assert.Equal(newer, File.ReadAllText(path));
-            Assert.NotNull(service.CategoryList.GetCategory("Newer"));
-            Assert.Null(service.CategoryList.GetCategory("Stale"));
-            Assert.Null(service.CategoryList.GetCategory("Cancelled"));
         });
 
         [Fact]
@@ -154,11 +176,11 @@ namespace PlanBDesktop.Tests
             File.WriteAllText(path, Original);
             var service = new AppGrabberService(path);
             File.WriteAllText(path, Original.Replace("Imported", "External"));
-            Assert.Null(CatalogEditor.For(service).AddCategory("Rejected"));
+            Assert.False(CatalogEditor.For(service).Pin(Pin("Rejected")));
             Assert.Equal(CatalogSaveStatus.Conflict, service.LastSaveResult.Status);
             Assert.NotNull(service.CategoryList.GetCategory("Imported"));
             service.Load();
-            Assert.NotNull(CatalogEditor.For(service).AddCategory("Reloaded"));
+            Assert.True(CatalogEditor.For(service).Pin(Pin("Reloaded")));
             Assert.NotNull(CategoryList.Deserialize(path).GetCategory("External"));
             service.Dispose(); service.Dispose();
         });
@@ -189,19 +211,19 @@ namespace PlanBDesktop.Tests
                 yield return new ApplicationInfo { Name = "Never added", Path = "Z:\\never.exe" };
                 throw new InvalidOperationException("private");
             }
-            Assert.False(editor.Add(Broken(), AppCategoryType.Standard));
+            Assert.False(editor.PinRange(Broken()));
             Assert.Equal(CatalogSaveStatus.Failed, editor.Outcome.Status);
             Assert.False(list.IsEditing);
             Assert.Equal(0, saves);
             Assert.Equal(1, list.FlatList.Count);
-            Assert.NotNull(editor.AddCategory("Works"));
+            Assert.True(editor.Pin(Pin("Works")));
             Assert.Equal(CatalogSaveStatus.Saved, editor.Outcome.Status);
-            Assert.False(editor.Rename(list.GetCategory("Works"), "Works"));
+            Assert.False(editor.Rename(list.GetSpecialCategory(AppCategoryType.QuickLaunch)[0], "Works"));
             Assert.Equal(CatalogSaveStatus.Unchanged, editor.Outcome.Status);
             Assert.Equal(1, saves);
             var failing = new CatalogEditor(list, () => throw new IOException("private"));
-            Assert.Null(failing.AddCategory("Nope"));
-            Assert.Null(list.GetCategory("Nope"));
+            Assert.False(failing.Pin(Pin("Nope")));
+            Assert.DoesNotContain(list.GetSpecialCategory(AppCategoryType.QuickLaunch), app => app.Name == "Nope");
             Assert.False(list.IsEditing);
         });
 
@@ -217,12 +239,12 @@ namespace PlanBDesktop.Tests
             var first = new ApplicationInfo { Name = "One", Path = "Z:\\one.exe" };
             var second = new ApplicationInfo { Name = "Two", Path = "Z:\\two.exe" };
             var third = new ApplicationInfo { Name = "Three", Path = "Z:\\three.exe" };
-            Assert.True(editor.AddCategorized(new[] { (first, "Tools"), (second, "Tools"), (third, ""), (first, "Ignored") }));
+            Assert.True(editor.PinRange(new[] { first, second, third, first }));
             Assert.Equal(1, saves);
             Assert.Equal(1, changes);
-            Assert.Equal(2, list.GetCategory("Tools").Count);
-            Assert.Single(list.GetSpecialCategory(AppCategoryType.Uncategorized));
-            Assert.False(editor.AddCategorized(new[] { (first, "Tools") }));
+            Assert.Equal(3, list.GetSpecialCategory(AppCategoryType.QuickLaunch).Count);
+            Assert.Single(list.GetCategory("Imported"));
+            Assert.False(editor.Pin(first));
             Assert.False(CatalogEditor.Confirm(false, () => throw new InvalidOperationException()));
             Assert.Null(CatalogEditor.Confirm(null, () => throw new InvalidOperationException()));
             Assert.False(CatalogEditor.Confirm(true, () => false));
@@ -291,7 +313,7 @@ namespace PlanBDesktop.Tests
             Assert.Equal(LegacyPrimary, File.ReadAllText(path));
             Assert.Equal(LegacyBackup, File.ReadAllText(path + ".bak"));
             loading = false;
-            Assert.NotNull(CatalogEditor.For(service).AddCategory("Edited"));
+            Assert.True(CatalogEditor.For(service).Pin(Pin("Edited")));
             Assert.Equal(CatalogSaveStatus.Saved, service.LastSaveResult.Status);
             // Both the candidate XML and existing primary/backup are parsed during
             // atomic validation; none of those reads performs Store discovery.
@@ -327,7 +349,7 @@ namespace PlanBDesktop.Tests
         {
             var dictionary = (Dictionary<string, string>)typeof(DisplayString).Assembly
                 .GetType("PlanBDesktop.Common.Localization.Language").GetField(language).GetValue(null);
-            string failed = dictionary["sProgramsMenu_SaveFailed"], conflict = dictionary["sProgramsMenu_SaveConflict"];
+            string failed = dictionary["sQuickLaunch_SaveFailed"], conflict = dictionary["sQuickLaunch_SaveConflict"];
             Assert.NotEqual(failed, conflict);
             Assert.InRange(failed.Length, 20, 300);
             Assert.InRange(conflict.Length, 20, 300);

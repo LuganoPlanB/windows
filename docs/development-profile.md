@@ -10,7 +10,7 @@ the app starts a fresh profile.
 | Data | Current file |
 | --- | --- |
 | Saved preferences | Local `PlanBSettings.json` |
-| Programs categories and Quick Launch pins | Roaming `PlanBAppConfig.xml` |
+| Saved catalog entries and Quick Launch pins | Roaming `PlanBAppConfig.xml` |
 | Stacks | Roaming `PlanBStacksConfig.xml` |
 | Configuration files | Roaming `config` |
 
@@ -35,7 +35,7 @@ Optional live TOML files are separate from imported JSON/XML:
 `aliases.toml.bak` and selected palettes, alongside both profile folders.
 TOML fields override saved preferences without saving them back into JSON.
 Removing a field restores its prior preference; removing `menus.toml` restores
-default menu structure without deleting Programs categories or Quick Launch.
+default menu structure and preserves the saved catalog and Quick Launch pins.
 Alias discovery requires review before save, and clearing a saved alias restores
 automatic naming. See [customization](customization.md) and the
 [configuration quarantine procedure](RECOVERY.md#quarantine-configuration-without-deleting-your-profile).

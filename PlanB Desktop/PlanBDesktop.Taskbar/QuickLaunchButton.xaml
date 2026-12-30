@@ -35,22 +35,22 @@
             <Button.ContextMenu>
                 <ContextMenu Opened="ContextMenu_Opened">
                     <MenuItem Header="{Binding Path=(l10n:DisplayString.sInterface_Open)}" 
-                              Click="programsMenu_Open" />
+                              Click="pinMenu_Open" />
                     <MenuItem Header="{Binding Path=(l10n:DisplayString.sInterface_OpenAsAdministrator)}" 
                               Name="miProgramsItemAdmin"
-                              Click="programsMenu_OpenAsAdmin" />
+                              Click="pinMenu_OpenAsAdmin" />
                     <MenuItem Header="{Binding Path=(l10n:DisplayString.sInterface_RunAsUser)}"
-                              Click="programsMenu_OpenRunAs"
+                              Click="pinMenu_OpenRunAs"
                               Visibility="Collapsed"
                               Name="miProgramsItemRunAs" />
                     <Separator />
                     <MenuItem Header="{Binding Path=(l10n:DisplayString.sInterface_Rename)}" 
-                              Click="programsMenu_Rename" />
-                    <MenuItem Header="{Binding Path=(l10n:DisplayString.sProgramsMenu_RemoveFromMenu)}" 
-                              Click="programsMenu_Remove" />
+                              Click="pinMenu_Rename" />
+                    <MenuItem Header="{Binding Path=(l10n:DisplayString.sProgramsMenu_Remove)}"
+                              Click="pinMenu_Remove" />
                     <Separator />
                     <MenuItem Header="{Binding Path=(l10n:DisplayString.sInterface_Properties)}" 
-                              Click="programsMenu_Properties" />
+                              Click="pinMenu_Properties" />
                 </ContextMenu>
             </Button.ContextMenu>
         </presentation:TaskActionButton>

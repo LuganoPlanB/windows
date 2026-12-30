@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // SPDX-FileCopyrightText: Copyright (C) 2026-2027 Denis Roio, Plan B foundation
 using System;
+using ManagedShell.Common.Logging;
 using System.Threading;
 
 namespace PlanBDesktop.Common
@@ -28,6 +29,8 @@ namespace PlanBDesktop.Common
                 {
                     if (published != null) return published;
                     var owner = load();
+                    if (owner.Effective.TaskbarGroupingStyle == 0)
+                        ShellLogger.Warning("Settings: legacy taskbar category grouping uses application grouping.");
                     var candidate = DesktopConfigurationCompiler.Read(root, owner);
                     Diagnostic = candidate.Diagnostic;
                     if (candidate.Success && Diagnostic == null)

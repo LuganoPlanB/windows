@@ -23,7 +23,6 @@ param(
     [string]$RecoveryFixture,
     [switch]$SettingsUpdates,
     [switch]$TaskbarNames,
-    [switch]$ProgramsRecovery,
     [switch]$LauncherNames,
     [switch]$TraySettingsNames,
     [switch]$TaskInteractions,
@@ -61,9 +60,9 @@ $context = @{
     ToolsReady = $true
 }
 Assert-HostedDesktopContext -Context $context -TrustedRepository $TrustedRepository -ReviewedHeadSha $ReviewedHeadSha -ApprovedPullRequest $ApprovedPullRequest -ApprovedHeadRef $ApprovedHeadRef -ApprovedBaseRef $ApprovedBaseRef -ReviewedSystemTest:$ReviewedSystemTest
-if ($TaskbarNames -or $ProgramsRecovery -or $LauncherNames -or $TraySettingsNames -or $TaskInteractions -or $SettingsLiveReload -or $AliasRefresh -or $AliasEditor -or $MenuComposition -or $MenuExtrasHost -or $NavigationWidgets -or $TaskWidgets -or $HorizontalBars) {
+if ($TaskbarNames -or $LauncherNames -or $TraySettingsNames -or $TaskInteractions -or $SettingsLiveReload -or $AliasRefresh -or $AliasEditor -or $MenuComposition -or $MenuExtrasHost -or $NavigationWidgets -or $TaskWidgets -or $HorizontalBars) {
     if ($ReviewedSourceTree -cnotmatch '^[a-f0-9]{40}$') { throw 'Task names mode requires an independently reviewed source tree.' }
-    if ((@($TaskbarNames,$ProgramsRecovery,$LauncherNames,$TraySettingsNames,$TaskInteractions,$SettingsLiveReload,$AliasRefresh,$AliasEditor,$MenuComposition,$MenuExtrasHost,$NavigationWidgets,$TaskWidgets,$HorizontalBars).Where({ $_ }).Count -ne 1) -or $RecoveryScenarios -or $DisplayTransitions -or $SettingsUpdates -or $BeforeBin -or $IncludeCandidateCold -or $ComponentLoadMode -ne 'cold' -or
+    if ((@($TaskbarNames,$LauncherNames,$TraySettingsNames,$TaskInteractions,$SettingsLiveReload,$AliasRefresh,$AliasEditor,$MenuComposition,$MenuExtrasHost,$NavigationWidgets,$TaskWidgets,$HorizontalBars).Where({ $_ }).Count -ne 1) -or $RecoveryScenarios -or $DisplayTransitions -or $SettingsUpdates -or $BeforeBin -or $IncludeCandidateCold -or $ComponentLoadMode -ne 'cold' -or
         -not $ComponentHost -or -not $AfterBin -or -not (Test-Path -LiteralPath $ComponentHost -PathType Leaf) -or
         -not (Test-Path -LiteralPath (Join-Path $AfterBin 'PlanBDesktop.dll') -PathType Leaf)) { throw 'Task names mode requires a compiled host and reviewed candidate binaries only.' }
 } elseif ($RecoveryScenarios) {
@@ -229,18 +228,18 @@ try {
     if ($ComponentHost) {
         $stage = 'components'
         $report.components = @()
-        $selectedScenarios = if ($SettingsUpdates -or $TaskbarNames -or $ProgramsRecovery -or $LauncherNames -or $TraySettingsNames -or $TaskInteractions -or $SettingsLiveReload -or $AliasRefresh -or $AliasEditor -or $MenuComposition -or $MenuExtrasHost -or $NavigationWidgets -or $TaskWidgets -or $HorizontalBars) { @(@{variant='after';mode='cold'}) } else { $componentScenarios }
+        $selectedScenarios = if ($SettingsUpdates -or $TaskbarNames -or $LauncherNames -or $TraySettingsNames -or $TaskInteractions -or $SettingsLiveReload -or $AliasRefresh -or $AliasEditor -or $MenuComposition -or $MenuExtrasHost -or $NavigationWidgets -or $TaskWidgets -or $HorizontalBars) { @(@{variant='after';mode='cold'}) } else { $componentScenarios }
         foreach ($scenario in $selectedScenarios) {
             $variant = $scenario.variant; $mode = $scenario.mode
             $binaries = if ($variant -eq 'before') { $BeforeBin } else { $AfterBin }
-            $selectedComponents = if ($HorizontalBars) { @('HorizontalBars') } elseif ($TaskWidgets) { @('TaskWidgets') } elseif ($NavigationWidgets) { @('NavigationWidgets') } elseif ($MenuExtrasHost) { @('MenuExtrasHost') } elseif ($MenuComposition) { @('MenuComposition') } elseif ($AliasEditor) { @('AliasEditor') } elseif ($AliasRefresh) { @('AliasRefresh') } elseif ($SettingsLiveReload) { @('SettingsLiveReload') } elseif ($TaskInteractions) { @('TaskInteractions') } elseif ($TraySettingsNames) { @('TraySettingsNames') } elseif ($LauncherNames) { @('LauncherNames') } elseif ($ProgramsRecovery) { @('ProgramsRecovery') } elseif ($TaskbarNames) { @('TaskbarNames') } elseif ($SettingsUpdates) { @('SettingsUpdates') } else { @('StacksScroller') }
+            $selectedComponents = if ($HorizontalBars) { @('HorizontalBars') } elseif ($TaskWidgets) { @('TaskWidgets') } elseif ($NavigationWidgets) { @('NavigationWidgets') } elseif ($MenuExtrasHost) { @('MenuExtrasHost') } elseif ($MenuComposition) { @('MenuComposition') } elseif ($AliasEditor) { @('AliasEditor') } elseif ($AliasRefresh) { @('AliasRefresh') } elseif ($SettingsLiveReload) { @('SettingsLiveReload') } elseif ($TaskInteractions) { @('TaskInteractions') } elseif ($TraySettingsNames) { @('TraySettingsNames') } elseif ($LauncherNames) { @('LauncherNames') } elseif ($TaskbarNames) { @('TaskbarNames') } elseif ($SettingsUpdates) { @('SettingsUpdates') } else { @('StacksScroller') }
             foreach ($component in $selectedComponents) {
                 $componentOutput = Join-Path $OutputDirectory "components/$mode-$variant-$component"
                 $arguments = @($ComponentHost,'--reviewed','--trusted-repository',$TrustedRepository,'--reviewed-head',$ReviewedHeadSha,
                     '--approved-pr',"$ApprovedPullRequest",'--approved-head-ref',$ApprovedHeadRef,'--approved-base-ref',$ApprovedBaseRef,
                     '--component',$component,'--variant',$variant,'--binary-directory',$binaries,'--output-directory',$componentOutput,
                     '--expected-dpi',"$dpi",'--resolution',"$width`x$height",'--load-mode',$mode)
-                if ($TaskbarNames -or $ProgramsRecovery -or $LauncherNames -or $TraySettingsNames -or $TaskInteractions -or $SettingsLiveReload -or $AliasRefresh -or $AliasEditor -or $MenuComposition -or $MenuExtrasHost -or $NavigationWidgets -or $TaskWidgets -or $HorizontalBars) { $arguments += @('--reviewed-source-tree', $ReviewedSourceTree) }
+                if ($TaskbarNames -or $LauncherNames -or $TraySettingsNames -or $TaskInteractions -or $SettingsLiveReload -or $AliasRefresh -or $AliasEditor -or $MenuComposition -or $MenuExtrasHost -or $NavigationWidgets -or $TaskWidgets -or $HorizontalBars) { $arguments += @('--reviewed-source-tree', $ReviewedSourceTree) }
                 & dotnet @arguments
                 $componentExit = $LASTEXITCODE
                 if ($TraySettingsNames -or $HorizontalBars) {
@@ -264,7 +263,7 @@ try {
             }
         }
     }
-    if (-not $TaskbarNames -and -not $ProgramsRecovery -and -not $LauncherNames -and -not $TraySettingsNames -and -not $TaskInteractions -and -not $SettingsLiveReload -and -not $AliasRefresh -and -not $AliasEditor -and -not $MenuComposition -and -not $MenuExtrasHost -and -not $NavigationWidgets -and -not $TaskWidgets -and -not $HorizontalBars) {
+    if (-not $TaskbarNames -and -not $LauncherNames -and -not $TraySettingsNames -and -not $TaskInteractions -and -not $SettingsLiveReload -and -not $AliasRefresh -and -not $AliasEditor -and -not $MenuComposition -and -not $MenuExtrasHost -and -not $NavigationWidgets -and -not $TaskWidgets -and -not $HorizontalBars) {
     $stage = 'clean-appearance'
     Start-Sleep -Seconds 2
     $stage = 'capture'

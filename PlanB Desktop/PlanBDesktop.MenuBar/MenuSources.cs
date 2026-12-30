@@ -39,7 +39,6 @@ namespace PlanBDesktop.MenuBar
         private readonly object gate = new();
         private readonly Action<Action> notify;
         private long catalogRevision, windowRevision, recentRevision;
-        private Dictionary<string, string> categoryCaptions;
         private bool disposed;
         internal event EventHandler<MenuSourcesChangedEventArgs> Changed;
 
@@ -71,8 +70,7 @@ namespace PlanBDesktop.MenuBar
         private void CatalogChanged(object sender, EventArgs args)
         {
             Interlocked.Increment(ref catalogRevision); Interlocked.Increment(ref windowRevision);
-            Interlocked.Exchange(ref categoryCaptions, null);
-            Invalidate("programs", "categories", "category", "application", "applications", "collection", "recent", "running");
+            Invalidate("collection", "recent", "running");
         }
         private void RecentChanged(object sender, EventArgs args)
         { Interlocked.Increment(ref recentRevision); Invalidate("recent"); }
@@ -89,20 +87,13 @@ namespace PlanBDesktop.MenuBar
         {
             "running" => new(Windows: Volatile.Read(ref windowRevision)),
             "recent" => new(Volatile.Read(ref catalogRevision), Recent: Volatile.Read(ref recentRevision)),
-            "programs" or "categories" or "category" or "application" or "applications" or "collection" => new(Volatile.Read(ref catalogRevision)),
+            "collection" => new(Volatile.Read(ref catalogRevision)),
             _ => new()
         };
-        internal IReadOnlySet<string> CategoryIds => catalog.Categories().Select(MenuCatalogSource.CategoryId).ToHashSet(StringComparer.Ordinal);
         internal IReadOnlySet<string> FolderIds => configuration.Folders.Concat(Places().Select(p => p.Folder)).Select(f => f.Id).ToHashSet(StringComparer.Ordinal);
         internal static IReadOnlySet<string> PlaceIds => Places().Select(p => p.Folder.Id).ToHashSet(StringComparer.Ordinal);
         internal string Caption(MenuSourceRequest request)
         {
-            if (request.Source == "category")
-            {
-                categoryCaptions ??= catalog.Categories().GroupBy(MenuCatalogSource.CategoryId, StringComparer.Ordinal)
-                    .Where(group => group.Count() == 1).ToDictionary(group => group.Key, group => group.Single().DisplayName, StringComparer.Ordinal);
-                return categoryCaptions.GetValueOrDefault(request.Id) ?? DisplayString.sMenus_Categories;
-            }
             var definition = configuration.Folders.FirstOrDefault(folder => folder.Id == request.Id);
             if (definition?.Label != null) return definition.Label;
             if (definition != null)
@@ -155,40 +146,15 @@ namespace PlanBDesktop.MenuBar
             try
             {
               result.Token.ThrowIfCancellationRequested();
-              if (request.Source is "application" or "applications" or "collection" || request.Source == "recent" && recent.Enabled)
+              if (request.Source == "collection" || request.Source == "recent" && recent.Enabled)
               {
                 applicationIndex = catalog.Applications().Where(app => string.Equals(app.Path, app.Target, StringComparison.Ordinal))
                     .GroupBy(MenuCatalogSource.ApplicationId, StringComparer.Ordinal).Where(group => group.Count() == 1)
                     .ToDictionary(group => group.Key, group => group.Single(), StringComparer.Ordinal);
                 admittedApplications = targets.CatalogReferences.ToHashSet(StringComparer.Ordinal);
               }
-              if (request.Source == "category") admittedApplications = targets.CatalogReferences.ToHashSet(StringComparer.Ordinal);
                 switch (request.Source)
                 {
-                    case "programs": case "categories":
-                        foreach (var category in catalog.Categories()) rows.Add(Row(category.DisplayName, new("category", MenuCatalogSource.CategoryId(category))));
-                        break;
-                    case "category":
-                        var selected = catalog.Categories().Where(c => MenuCatalogSource.CategoryId(c) == request.Id).ToArray();
-                        if (selected.Length != 1) { status = "source-unavailable"; break; }
-                        var visibleApps = selected[0].Take(128).ToArray();
-                        var labels = Labels(visibleApps);
-                        for (int appIndex = 0; appIndex < visibleApps.Length; appIndex++)
-                        {
-                            var app = visibleApps[appIndex];
-                            var activate = catalog.Capture(app);
-                            string id = MenuCatalogSource.ApplicationId(app);
-                            bool eligible = string.Equals(app.Path, app.Target, StringComparison.Ordinal) && admittedApplications.Contains(id);
-                            long consent = recent.Capture();
-                            rows.Add(Row(labels[appIndex], activate: _ =>
-                            {
-                                var outcome = activate();
-                                if (outcome.Succeeded && eligible) recent.Record(id, consent);
-                                return Task.FromResult(outcome.Dispatched);
-                            }));
-                        }
-                        if (selected[0].Count > 128) status = "source-limit";
-                        break;
                     case "collections":
                         foreach (var collection in configuration.Collections) rows.Add(Row(collection.Label, new("collection", collection.Id)));
                         break;
@@ -196,11 +162,6 @@ namespace PlanBDesktop.MenuBar
                         var collectionDefinition = configuration.Collections.SingleOrDefault(c => c.Id == request.Id);
                         if (collectionDefinition == null) { status = "source-unavailable"; break; }
                         foreach (var id in collectionDefinition.Applications) AddApplication(id);
-                        break;
-                    case "application": AddApplication(request.Id); break;
-                    case "applications":
-                        if (request.Applications == null || request.Applications.Count > MenuTree.MaximumExpandedItems) { status = "source-limit"; break; }
-                        foreach (var id in request.Applications) AddApplication(id);
                         break;
                     case "bookmarks":
                         foreach (var bookmark in configuration.Bookmarks) rows.Add(Row(bookmark.Label, new("folder", bookmark.Folder)));
@@ -288,10 +249,6 @@ namespace PlanBDesktop.MenuBar
             }
         }
         private static AppNameResolver Resolver() => new(genericLabel: DisplayString.sSettings_Taskbar_GroupByApplication);
-        private static string[] Labels(ApplicationInfo[] apps)
-        {
-            return Ordinals(apps.Select(app => app.DisplayName).ToArray());
-        }
         private static string[] Ordinals(string[] labels)
         {
             var counts = labels.GroupBy(label => label, StringComparer.Ordinal).ToDictionary(group => group.Key, group => group.Count(), StringComparer.Ordinal);

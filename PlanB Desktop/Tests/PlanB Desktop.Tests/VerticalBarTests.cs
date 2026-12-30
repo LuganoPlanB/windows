@@ -52,7 +52,7 @@ namespace PlanBDesktop.Tests
             Assert.Equal(code, result.Diagnostic.Code); Assert.Equal(key, result.Diagnostic.Key); Assert.Equal(line, result.Diagnostic.Line);
         }
         [Theory]
-        [InlineData("programs")] [InlineData("plan-b")] [InlineData("places")] [InlineData("stacks")] [InlineData("menu")]
+        [InlineData("plan-b")] [InlineData("places")] [InlineData("stacks")] [InlineData("menu")]
         [InlineData("tray")] [InlineData("volume")] [InlineData("action-center")] [InlineData("clock")] [InlineData("search")] [InlineData("console")] [InlineData("compatibility")]
         public void EveryHorizontalOnlyWidgetIsRejectedOnASide(string widget)
         {

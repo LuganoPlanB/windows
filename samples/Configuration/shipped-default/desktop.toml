@@ -6,7 +6,7 @@ schema = 1
 position = "top"
 autohide = false
 size = 23
-left = ["plan-b", "programs", "places"]
+left = ["plan-b", "places"]
 center = ["stacks"]
 right = ["tray", "volume", "console", "clock", "search", "compatibility"]
 [taskbar]
@@ -14,7 +14,7 @@ position = "bottom"
 autohide = false
 labels = true
 icon_size = 24
-grouping = "category"
+grouping = "application"
 thumbnails = true
 left = ["quicklaunch"]
 center = ["windows"]

@@ -14,6 +14,6 @@ replaces = ["menubar", "taskbar"]
 position = "top"
 size = 40
 monitor = "primary"
-left = ["menu", "programs", "quicklaunch"]
+left = ["menu", "places", "quicklaunch"]
 center = ["windows", "stacks"]
 right = ["tray", "clock", "task-list"]

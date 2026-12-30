@@ -238,7 +238,7 @@ namespace PlanBDesktop.Testing
                         Require(status.ActualWidth > 0 && status.ActualHeight >= 35 && status.ActualWidth <= body.ActualWidth, "feedback-bounds");
                         var prefix = "keybinding-feedback-" + scale;
                         File.WriteAllText(Path.Combine(output, prefix + ".uia.json"), JsonSerializer.Serialize(uia));
-                        report[prefix] = ProgramsRecoveryScenario.Capture(window, surface, output, prefix + ".png", options);
+                        report[prefix] = OwnedSurfaceCapture.Capture(window, surface, output, prefix + ".png", options);
                         ReleaseBlocker();
                         await Reload(Valid("F10"), () => coordinator.Diagnostic == null && BindingConfigurationState.Current.Entries[0].Chord?.Key == Key.F10);
                         await Pulse(0x79); Require(first == 2, "repair-and-reload-acquires-denied-chord");

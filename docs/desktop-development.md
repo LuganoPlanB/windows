@@ -57,9 +57,9 @@ Paths below start in `PlanB Desktop/`.
 | --- | --- | --- |
 | Main menu commands and groups | `PlanBDesktop.MenuBar/MainMenuLayout.cs` | Entries are registered command IDs. Empty entries separate groups. Extension items follow Windows Settings. |
 | Main menu and Places controls | `PlanBDesktop.MenuBar/MenuBar.Menus.cs` | The first open creates controls. Availability changes can hide items after that. Detach handlers when the window closes. |
-| Programs, stacks and extras | `PlanBDesktop.MenuBar/MenuBar.xaml`, `ProgramsMenu.xaml.cs`, `StacksContainer.xaml` | App Grabber owns saved groups and Quick Launch. Stacks fill the remaining width. Extras start and stop per window. |
+| Search, stacks and extras | `PlanBDesktop.MenuBarExtensions/Search.xaml`, `PlanBDesktop.MenuBar/MenuBar.xaml`, `StacksContainer.xaml` | The app catalog supplies saved launch actions and Quick Launch pins. Stacks fill the remaining width. Extras start and stop per window. |
 | Which windows appear on which screen | `PlanBDesktop.Taskbar/TaskbarFilter.cs` | The primary bar picks up windows whose monitor disappeared. The popup task list uses its own view with the same monitor filter. It includes windows hidden from the dock by application rules. |
-| Grouping, button widths and styles | `PlanBDesktop.Taskbar/TaskbarLayout.cs` and `Taskbar.xaml` | Style 0 uses Programs categories. Style 2 uses one button per group. An exact fit uses the condensed appearance. |
+| Grouping, button widths and styles | `PlanBDesktop.Taskbar/TaskbarLayout.cs` and `Taskbar.xaml` | The legacy style 0 uses application grouping. Style 2 uses one button per group. An exact fit uses the condensed appearance. |
 | Clicks, previews and drag targets | `PlanBDesktop.Taskbar/TaskButton.xaml.cs` and `QuickLaunchButton.xaml.cs` | Running windows and pinned shortcuts handle input separately. |
 | Edge, auto-hide or reserved space | `PlanBDesktop.Common/BarPlacement.cs` and `Settings.cs` | Saved mode numbers are part of existing profiles. Changing a setting can change another one before listeners run. |
 
@@ -115,10 +115,10 @@ Rules match exact executable leaves (case insensitive) or opaque AUMIDs (case
 sensitive). Use `match.aumid = ["Exact.Application!Id"]` for a hosted app;
 shared host executables cannot identify their children. Lists use OR; supplying
 both identity fields requires both to match. Titles, tabs, aliases, wildcards,
-commands and scripts are unsupported. For each of `category`, `group`, `taskbar`
-and `previews`, the first matching assignment wins. A category must name an
-existing catalog category exactly. Unassigned properties retain explicit catalog
-associations and safe defaults. Rules never rename apps or save catalog changes.
+commands and scripts are unsupported. The first matching assignment wins for
+each of `group`, `taskbar` and `previews`. Unassigned properties use safe
+defaults. Legacy category assignments are logged and ignored. Rules never
+rename apps or save catalog changes.
 
 `taskbar = false` removes the task from running buttons and their thumbnail
 groups. The task list button still opens the independent complete running list;

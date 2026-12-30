@@ -22,14 +22,8 @@ using System.Windows.Data;
 
 namespace PlanBDesktop.AppGrabber
 {
-    public class AppGrabberService : DependencyObject, IAppGrabber, IDisposable
+    public class AppGrabberService : IAppGrabber, IDisposable
     {
-        // TODO: Do something better than static properties here
-
-        private static DependencyProperty programsListProperty = DependencyProperty.Register("ProgramsList", typeof(List<ApplicationInfo>), typeof(AppGrabberService), new PropertyMetadata(new List<ApplicationInfo>()));
-
-        public static AppGrabberUI uiInstance;
-
         private static readonly object storeAppFetchLock = new object();
 
         private static readonly string[] excludedNames = { "documentation", "help", "install", "more info", "read me", "read first", "readme", "remove", "setup", "what's new", "support", "on the web", "safe mode" };
@@ -49,31 +43,7 @@ namespace PlanBDesktop.AppGrabber
                 ShellHelper.AllUsersStartMenuPath
         };
 
-        public CategoryList CategoryList { get; set; }
-
-        public List<ApplicationInfo> ProgramList
-        {
-            get
-            {
-                ProgramList = GetApps();
-                var retObject = GetValue(programsListProperty) as List<ApplicationInfo>;
-
-                return retObject;
-            }
-            private set
-            {
-                if (Dispatcher.CheckAccess())
-                {
-                    SetValue(programsListProperty, value);
-                }
-                else
-                {
-                    Dispatcher.Invoke((Action)(() => ProgramList = value), null);
-                }
-            }
-        }
-
-        public List<ApplicationInfo> NewApps { get; private set; }
+        public CategoryList CategoryList { get; private set; }
 
         public Category QuickLaunch
         {
@@ -85,7 +55,7 @@ namespace PlanBDesktop.AppGrabber
 
         public string ConfigFile { get; set; }
 
-        public QuickLaunchManager QuickLaunchManager { get; set; }
+        public QuickLaunchManager QuickLaunchManager { get; }
         private CatalogPersistence persistence;
         private CategoryList lastValid;
         private readonly Action<CatalogSaveResult> notify;
@@ -94,7 +64,7 @@ namespace PlanBDesktop.AppGrabber
         public event EventHandler<CatalogSaveResult> EditCompleted;
 
         public AppGrabberService()
-            : this(null, result => PlanBMessage.Show(result.Message, DisplayString.sProgramsMenu, MessageBoxButton.OK, PlanBMessageImage.Warning)) { }
+            : this(null, result => PlanBMessage.Show(result.Message, DisplayString.sAppGrabber_QuickLaunch, MessageBoxButton.OK, PlanBMessageImage.Warning)) { }
 
         public AppGrabberService(string configFile) : this(configFile, null) { }
 
@@ -108,7 +78,6 @@ namespace PlanBDesktop.AppGrabber
             ConfigFile = configFile ?? ApplicationIdentity.Profile.AppGrabberFile;
 
             Load();
-            NewApps = new List<ApplicationInfo>();
             QuickLaunchManager = new QuickLaunchManager(this);
         }
 
@@ -118,10 +87,12 @@ namespace PlanBDesktop.AppGrabber
             CategoryList = persistence.Value;
             LegacyCatalogMetadata.Apply(CategoryList, readStoreEntryPoint);
             ShellLogger.Info($"AppGrabber: {persistence.Diagnostic}");
+            if (CategoryList.Any(category => category.Type == AppCategoryType.Standard))
+                ShellLogger.Info("App catalog: saved Programs categories are inactive.");
             // Only a genuinely new profile imports Windows pins.
             if (persistence.IsNew)
                 getPinnedApps();
-            lastValid = CatalogEditor.CreateDraft(CategoryList);
+            lastValid = CatalogEditor.CreateSnapshot(CategoryList);
         }
 
         internal static string ReadStoreEntryPoint(string aumid) => EnvironmentHelper.IsWindows8OrBetter ?
@@ -138,7 +109,7 @@ namespace PlanBDesktop.AppGrabber
         internal CatalogSaveResult CommitCatalog()
         {
             var result = persistence.Save(CategoryList);
-            if (result.Succeeded) lastValid = CatalogEditor.CreateDraft(CategoryList);
+            if (result.Succeeded) lastValid = CatalogEditor.CreateSnapshot(CategoryList);
             else new CatalogEditor(CategoryList).Restore(lastValid);
             return result;
         }
@@ -160,19 +131,6 @@ namespace PlanBDesktop.AppGrabber
                 QuickLaunch.AddRange(generateAppList(pinnedPath));
         }
 
-        public List<ApplicationInfo> GetApps()
-        {
-            List<List<ApplicationInfo>> listsToMerge = new List<List<ApplicationInfo>>();
-            foreach (string location in searchLocations)
-            {
-                listsToMerge.Add(generateAppList(location));
-            }
-
-            listsToMerge.Add(getStoreApps());
-
-            return mergeLists(listsToMerge);
-        }
-
         // Search supplies its own STA worker and snapshot lifetime. Keep discovery
         // independent from the DependencyObject catalog and its editor/persistence.
         internal static IReadOnlyList<ApplicationInfo> HarvestApplications(CancellationToken token = default) =>
@@ -187,7 +145,6 @@ namespace PlanBDesktop.AppGrabber
             return apps.ToArray();
         }
 
-        private List<ApplicationInfo> getStoreApps() => GetStoreApps();
 
         private static List<ApplicationInfo> GetStoreApps()
         {
@@ -399,41 +356,6 @@ namespace PlanBDesktop.AppGrabber
             }
         }
 
-        private List<ApplicationInfo> mergeLists(List<List<ApplicationInfo>> listOfApplicationLists)
-        {
-            List<ApplicationInfo> rval = new List<ApplicationInfo>(listOfApplicationLists[0].Count);
-            rval.AddRange(listOfApplicationLists[0]);
-            for (int i = 1; i < listOfApplicationLists.Count; i++)
-            {
-                foreach (ApplicationInfo ai in listOfApplicationLists[i])
-                {
-                    if (!rval.Contains(ai))
-                    {
-                        rval.Add(ai);
-                    }
-                }
-            }
-            return rval;
-        }
-
-        public void ShowDialog()
-        {
-            try
-            {
-                if (uiInstance == null)
-                {
-                    uiInstance = new AppGrabberUI(this);
-                    uiInstance.Show();
-                }
-
-                uiInstance.Activate();
-            }
-            catch (Exception)
-            {
-                ShellLogger.Warning("AppGrabber: operation unavailable.");
-            }
-        }
-
         public void LaunchProgram(ApplicationInfo app)
             => LaunchProgramWithOutcome(app);
 
@@ -556,24 +478,18 @@ namespace PlanBDesktop.AppGrabber
 
         public void RemoveAppConfirm(ApplicationInfo app, PlanBMessage.DialogResultDelegate resultCallback)
         {
-            if (app == null || app.Category == null)
+            if (app?.Category?.Type != AppCategoryType.QuickLaunch)
             {
                 resultCallback?.Invoke(false);
                 return;
             }
 
-            string menu;
-            if (app.Category.Type == AppCategoryType.QuickLaunch)
-                menu = DisplayString.sAppGrabber_QuickLaunch;
-            else
-                menu = DisplayString.sProgramsMenu;
-
-            PlanBMessage.ShowOkCancel(string.Format(DisplayString.sProgramsMenu_RemoveInfo, app.AccessibleName, menu),
+            PlanBMessage.ShowOkCancel(string.Format(DisplayString.sProgramsMenu_RemoveInfo, app.AccessibleName, DisplayString.sAppGrabber_QuickLaunch),
                 DisplayString.sProgramsMenu_RemoveTitle, PlanBMessageImage.Warning,
                 DisplayString.sProgramsMenu_Remove, DisplayString.sInterface_Cancel,
                 result =>
                 {
-                    result = CatalogEditor.Confirm(result, () => CatalogEditor.For(this).Delete(app));
+                    result = CatalogEditor.Confirm(result, () => CatalogEditor.For(this).Unpin(app));
 
                     resultCallback?.Invoke(result);
                 });
@@ -607,9 +523,6 @@ namespace PlanBDesktop.AppGrabber
                 });
         }
 
-        public void Rename(ApplicationInfo app, string newName)
-            => RenameAndRefresh(app, newName);
-
         private bool RenameAndRefresh(ApplicationInfo app, string newName)
         {
             if (app == null)
@@ -619,8 +532,7 @@ namespace PlanBDesktop.AppGrabber
 
             if (!CatalogEditor.For(this).Rename(app, newName)) return false;
 
-            CollectionViewSource.GetDefaultView(CategoryList.GetSpecialCategory(AppCategoryType.All)).Refresh();
-            CollectionViewSource.GetDefaultView(app.Category).Refresh();
+            CollectionViewSource.GetDefaultView(QuickLaunch).Refresh();
             return true;
         }
 
@@ -647,7 +559,7 @@ namespace PlanBDesktop.AppGrabber
             }
         }
 
-        public bool CanAddPathToCategory(string fileName, AppCategoryType categoryType)
+        public bool CanPinPath(string fileName)
         {
             ApplicationInfo customApp = PathToApp(fileName, false, false);
             if (ReferenceEquals(customApp, null))
@@ -655,11 +567,10 @@ namespace PlanBDesktop.AppGrabber
                 return false;
             }
 
-            Category category = CategoryList.GetSpecialCategory(categoryType);
-            return !category.Contains(customApp);
+            return !QuickLaunch.Contains(customApp);
         }
 
-        public void InsertByPath(string[] fileNames, int index, AppCategoryType categoryType)
+        public void InsertByPath(string[] fileNames, int index)
         {
             var discovered = new List<ApplicationInfo>();
             foreach (string fileName in fileNames)
@@ -678,20 +589,20 @@ namespace PlanBDesktop.AppGrabber
                 discovered.Add(customApp);
             }
 
-            CatalogEditor.For(this).Add(discovered, categoryType, index);
+            CatalogEditor.For(this).PinRange(discovered, index);
         }
 
-        public void AddByPath(string fileName, AppCategoryType categoryType)
+        public void AddByPath(string fileName)
         {
-            InsertByPath(new string[] { fileName }, -1, categoryType);
+            InsertByPath(new string[] { fileName }, -1);
         }
 
-        public void AddByPath(string[] fileNames, AppCategoryType categoryType)
+        public void AddByPath(string[] fileNames)
         {
-            InsertByPath(fileNames, -1, categoryType);
+            InsertByPath(fileNames, -1);
         }
 
-        public void AddStoreApp(string appUserModelId, AppCategoryType categoryType)
+        public void AddStoreApp(string appUserModelId)
         {
             var storeApp = ManagedShell.UWPInterop.StoreAppHelper.AppList.GetAppByAumid(appUserModelId);
 
@@ -705,7 +616,7 @@ namespace PlanBDesktop.AppGrabber
             // add it
             if (!ReferenceEquals(ai, null))
             {
-                CatalogEditor.For(this).Add(new[] { ai }, categoryType);
+                CatalogEditor.For(this).Pin(ai);
             }
         }
 
@@ -718,17 +629,15 @@ namespace PlanBDesktop.AppGrabber
 
     public interface IAppGrabber
     {
-        CategoryList CategoryList { get; set; }
+        CategoryList CategoryList { get; }
         Category QuickLaunch { get; }
-        List<ApplicationInfo> ProgramList { get; }
-        QuickLaunchManager QuickLaunchManager { get; set; }
-        List<ApplicationInfo> GetApps();
+        QuickLaunchManager QuickLaunchManager { get; }
 
-        void AddByPath(string[] fileNames, AppCategoryType categoryType);
-        void AddByPath(string fileName, AppCategoryType categoryType);
-        void AddStoreApp(string appUserModelId, AppCategoryType categoryType);
-        void InsertByPath(string[] fileNames, int index, AppCategoryType categoryType);
-        bool CanAddPathToCategory(string fileName, AppCategoryType categoryType);
+        void AddByPath(string[] fileNames);
+        void AddByPath(string fileName);
+        void AddStoreApp(string appUserModelId);
+        void InsertByPath(string[] fileNames, int index);
+        bool CanPinPath(string fileName);
         void LaunchProgram(ApplicationInfo app);
         void LaunchProgramAdmin(ApplicationInfo app);
         void LaunchProgramVerb(ApplicationInfo app, string verb);
@@ -736,6 +645,5 @@ namespace PlanBDesktop.AppGrabber
         void RenameAppDialog(ApplicationInfo app, PlanBMessage.DialogResultDelegate resultCallback);
         void Save();
         void ShowAppProperties(ApplicationInfo app);
-        void ShowDialog();
     }
 }

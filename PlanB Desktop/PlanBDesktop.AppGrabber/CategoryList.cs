@@ -12,7 +12,6 @@ namespace PlanBDesktop.AppGrabber {
     public partial class CategoryList : ObservableCollection<Category> {
 
         public const int MIN_CATEGORIES = 3;
-        internal string DraftBaseline { get; set; }
         internal System.Collections.Generic.List<ApplicationInfo> LegacyAdminCandidates { get; } = new System.Collections.Generic.List<ApplicationInfo>();
         private int editDepth;
         public bool IsEditing => editDepth > 0;

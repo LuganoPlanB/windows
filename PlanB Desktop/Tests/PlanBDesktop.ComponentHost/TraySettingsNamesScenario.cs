@@ -40,7 +40,7 @@ namespace PlanBDesktop.Testing
             var application = new System.Windows.Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
             ShellManagerService shell = null; Window host = null, settingsWindow = null;
             WindowMetadataService metadata = null;
-            List<ProgramsRecoveryScenario.UiaValue> lastTrayUia = null, lastSettingsUia = null;
+            List<OwnedSurfaceCapture.UiaValue> lastTrayUia = null, lastSettingsUia = null;
             var native = new List<NativeIcon>();
             bool restarted = false;
             bool ran = false;
@@ -74,7 +74,7 @@ namespace PlanBDesktop.Testing
                 host = new Window { Title = "Tray application names", Content = surface, ShowInTaskbar = false, WindowStyle = WindowStyle.None,
                     ResizeMode = ResizeMode.NoResize, Left = work.Left + 20, Top = work.Top + 20, Width = 480, Height = 190 };
                 TrayApplicationName.SetMetadata(host, metadata); TrayApplicationName.SetResolver(host, aliases);
-                var service = new SettingsUIService(null, DispatchProxy.Create<IAppGrabber, SettingsUpdateScenario.CategoriesOnly>(), new SettingsUpdateScenario.CountingUpdater(),
+                var service = new SettingsUIService(null, new SettingsUpdateScenario.CountingUpdater(),
                     shell, new SettingsUpdateScenario.Theme(), null, settings, metadata);
                 void Populate()
                 {
@@ -119,7 +119,7 @@ namespace PlanBDesktop.Testing
                         string safe = AutomationProperties.GetName(first);
                         AutomationProperties.SetName(first, "tab-CANARY"); await ComponentScenario.Present(host);
                         Require(AppNamePrivacyFixtures.FindLeaks(Text(host)).Count > 0, "negative-tray-wpf-control");
-                        Require(AppNamePrivacyFixtures.FindLeaks((await ProgramsRecoveryScenario.Uia(host)).Select(v => v.Name)).Count > 0, "negative-tray-uia-control");
+                        Require(AppNamePrivacyFixtures.FindLeaks((await OwnedSurfaceCapture.Uia(host)).Select(v => v.Name)).Count > 0, "negative-tray-uia-control");
                         first.ClearValue(AutomationProperties.NameProperty); first.SetBinding(AutomationProperties.NameProperty, new Binding { Path = new PropertyPath(TrayApplicationName.NameProperty), RelativeSource = new RelativeSource(RelativeSourceMode.Self) });
                         Require(safe.Length > 0, "negative-control-started-with-safe-name");
                         stage = "theme-file-validation";
@@ -142,7 +142,7 @@ namespace PlanBDesktop.Testing
                         await ComponentScenario.Present(host);
                         stage = "theme-uia";
                         Require(AppNamePrivacyFixtures.FindLeaks(Text(host)).Count == 0 &&
-                            (await ProgramsRecoveryScenario.Uia(host)).Any(v => v.Name == "Code" && !v.Offscreen), "alternate-theme-keeps-safe-real-tray-row");
+                            (await OwnedSurfaceCapture.Uia(host)).Any(v => v.Name == "Code" && !v.Offscreen), "alternate-theme-keeps-safe-real-tray-row");
                         stage = "theme-restore";
                         application.Resources.MergedDictionaries.Remove(alternateTheme); settings.Theme = "Default";
                         Require(Equals(oldResource, application.Resources["EnableInvertSystemNotifyIcons"]), "theme-resource-restored");
@@ -193,7 +193,7 @@ namespace PlanBDesktop.Testing
                             var missingRow = Descendants<SystemTrayIcon>(host).Single(row => row.IsVisible && TrayApplicationName.GetName(row) == "Application");
                             missingRow.IsEnabled = false;
                             stage = "tray-uia" + suffix;
-                            var trayUia = lastTrayUia = await ProgramsRecoveryScenario.Uia(host);
+                            var trayUia = lastTrayUia = await OwnedSurfaceCapture.Uia(host);
                             foreach (string name in new[] { "Code", "Firefox", "Word", "Application" }) Require(trayUia.Any(v => v.Name == name && v.Type == "ControlType.Custom" && !v.Offscreen), "visible-tray-row-" + name + suffix);
                             Require(AppNamePrivacyFixtures.FindLeaks(Text(host)).Count == 0 && AppNamePrivacyFixtures.FindLeaks(trayUia.Select(v => v.Name + " " + v.Help)).Count == 0, "tray-wpf-uia-safe" + suffix);
                             Require(trayUia.Any(v => v.Name == "Application" && !v.Enabled && !v.Offscreen), "disabled-missing-owner-row" + suffix);
@@ -208,7 +208,7 @@ namespace PlanBDesktop.Testing
                             stage = "tray-uia-write" + suffix;
                             File.WriteAllText(Path.Combine(output, prefix + ".uia.json"), JsonSerializer.Serialize(trayUia));
                             stage = "tray-capture" + suffix;
-                            report[prefix] = ProgramsRecoveryScenario.Capture(host, surface, output, prefix + ".png", options);
+                            report[prefix] = OwnedSurfaceCapture.Capture(host, surface, output, prefix + ".png", options);
                             stage = "settings-presentation" + suffix;
                             host.Hide(); settingsWindow.Show(); settingsWindow.Activate(); settingsPanel.BringIntoView();
                             stage = "settings-geometry" + suffix;
@@ -231,7 +231,7 @@ namespace PlanBDesktop.Testing
                                 Require(current.Count(row => row.Type == "ControlType.Custom" && !row.Offscreen) == scoped.Item2.Length, "actual-scope-" + scoped.Item1 + suffix);
                             }
                             stage = "settings-uia" + suffix;
-                            var settingsUia = lastSettingsUia = await ProgramsRecoveryScenario.Uia(settingsWindow);
+                            var settingsUia = lastSettingsUia = await OwnedSurfaceCapture.Uia(settingsWindow);
                             foreach (string name in new[] { "Code", "Firefox", "Application" }) Require(settingsUia.Any(v => v.Name == name && !v.Offscreen && v.Type == "ControlType.Custom"), "visible-settings-row-" + name + suffix);
                             Require(AppNamePrivacyFixtures.FindLeaks(Text(settingsWindow)).Count == 0 && AppNamePrivacyFixtures.FindLeaks(settingsUia.Select(v => v.Name + " " + v.Help)).Count == 0, "settings-wpf-uia-safe" + suffix);
                             Require(settingsUia.Any(v => v.Focused && !v.Offscreen), "actual-settings-focus-uia" + suffix);
@@ -239,11 +239,11 @@ namespace PlanBDesktop.Testing
                             stage = "settings-uia-write" + suffix;
                             File.WriteAllText(Path.Combine(output, prefix + ".uia.json"), JsonSerializer.Serialize(settingsUia));
                             stage = "settings-capture" + suffix;
-                            report[prefix] = ProgramsRecoveryScenario.Capture(settingsWindow, (FrameworkElement)settingsWindow.Content, output, prefix + ".png", options);
+                            report[prefix] = OwnedSurfaceCapture.Capture(settingsWindow, (FrameworkElement)settingsWindow.Content, output, prefix + ".png", options);
                         }
                     }
                     catch (Exception ex) {
-                        var capture = ex as ProgramsRecoveryScenario.CaptureFailure;
+                        var capture = ex as OwnedSurfaceCapture.CaptureFailure;
                         report["failure"] = new { stage, check = capture?.CheckId ?? checks.LastOrDefault(), type = ex.GetType().FullName, hresult = ex.HResult, captureMetrics = capture?.Metrics };
                         var allowedModels = pinned.Select(icon => (Icon: icon, Name: "Code"))
                             .Concat(unpinned.Select((icon, index) => (Icon: icon, Name: index == 0 ? "Firefox" : "Application")))
@@ -305,15 +305,15 @@ namespace PlanBDesktop.Testing
             }
             return true;
         }
-        private static async Task<List<ProgramsRecoveryScenario.UiaValue>> ReadyUia(Window window, string scope, string[] expected, string operation,
-            Action<List<ProgramsRecoveryScenario.UiaValue>> observed)
+        private static async Task<List<OwnedSurfaceCapture.UiaValue>> ReadyUia(Window window, string scope, string[] expected, string operation,
+            Action<List<OwnedSurfaceCapture.UiaValue>> observed)
         {
             var clock = Stopwatch.StartNew();
             do
             {
                 stage = "uia-presentation/" + operation; await ComponentScenario.Present(window);
                 stage = "uia-readiness/" + operation;
-                var rows = await ProgramsRecoveryScenario.Uia(window, scope, true); observed(rows);
+                var rows = await OwnedSurfaceCapture.Uia(window, scope, true); observed(rows);
                 // A privacy failure is never retried into a passing observation.
                 if (AppNamePrivacyFixtures.FindLeaks(rows.Select(row => row.Name + " " + row.Help)).Count > 0) throw new InvalidOperationException("Private text in UIA readiness");
                 var current = rows.Where(row => row.Type == "ControlType.Custom").ToArray();
@@ -332,7 +332,7 @@ namespace PlanBDesktop.Testing
                 safeName = AllowedName(TrayApplicationName.GetName(row)), visible = row.IsVisible, loaded = row.IsLoaded
             }).ToArray() };
         }
-        private static object DescribeUia(List<ProgramsRecoveryScenario.UiaValue> rows) => rows == null ? null : new {
+        private static object DescribeUia(List<OwnedSurfaceCapture.UiaValue> rows) => rows == null ? null : new {
             total = rows.Count, custom = rows.Count(row => row.Type == "ControlType.Custom"),
             leakKinds = AppNamePrivacyFixtures.FindLeaks(rows.Select(row => row.Name + " " + row.Help)),
             rows = rows.Where(row => row.Type == "ControlType.Custom" || row.Type == "ControlType.List").Take(16)

@@ -104,17 +104,6 @@
             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top"
                         x:Name="PlanBMenuBar">
                 <Menu x:Name="ComposedMenu" Style="{StaticResource PlanBMenuBarMainContainerStyle}">
-                    <MenuItem Header="{Binding Path=(l10n:DisplayString.sProgramsMenu)}"
-                              Name="ProgramsMenu"
-                              AllowDrop="True"
-                              ItemContainerStyle="{StaticResource PlanBMenuItemContainerStyle}"
-                              StaysOpenOnClick="True">
-                        <MenuItem StaysOpenOnClick="True">
-                            <MenuItem.Header>
-                                <control:ProgramsMenu x:Name="programsMenuControl" />
-                            </MenuItem.Header>
-                        </MenuItem>
-                    </MenuItem>
                     <MenuItem Header="{Binding Path=(l10n:DisplayString.sPlacesMenu)}"
                               Name="PlacesMenu">
                         <MenuItem />

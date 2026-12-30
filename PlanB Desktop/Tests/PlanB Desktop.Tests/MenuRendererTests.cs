@@ -59,16 +59,14 @@ namespace PlanBDesktop.Tests
             using var renderer = Renderer(menu, commands, extensions: [("Extension_One", (_, _) => extensionCalls++), ("Extension Two", (_, _) => { })]);
             renderer.Render(MenuDocument.Default);
             var root = renderer.FindRoot("plan-b");
-            Assert.Equal(new[] { "plan-b", "programs", "places" }, MenuDocument.Default.Roots.Select(item => item.Id));
+            Assert.Equal(new[] { "plan-b", "places" }, MenuDocument.Default.Roots.Select(item => item.Id));
             var labels = Rows(root).Select(Text).ToArray();
-            Assert.Equal(new[] { "AboutPlanB", "CheckForUpdates", "OpenAppGrabber", "OpenPlanBSettings", "OpenControlPanel", "Extension_One", "Extension Two", "ShowRunDialog", "StartTaskManager", "ExitPlanB", "Sleep", "Hibernate", "Restart", "ShutDown", "Lock", "LogOff" }, labels);
+            Assert.Equal(new[] { "AboutPlanB", "CheckForUpdates", "OpenPlanBSettings", "OpenControlPanel", "Extension_One", "Extension Two", "ShowRunDialog", "StartTaskManager", "ExitPlanB", "Sleep", "Hibernate", "Restart", "ShutDown", "Lock", "LogOff" }, labels);
             var visible = root.Items.OfType<UIElement>().Where(item => item.Visibility == Visibility.Visible).ToArray();
             Assert.IsNotType<Separator>(visible[0]); Assert.IsNotType<Separator>(visible[^1]);
             Assert.DoesNotContain(Enumerable.Range(1, visible.Length - 1), i => visible[i] is Separator && visible[i - 1] is Separator);
-            Click(Rows(root)[5]); Assert.Equal(1, extensionCalls);
+            Click(Rows(root).Single(row => Text(row) == "Extension_One")); Assert.Equal(1, extensionCalls);
             commands.Infos[0].Change(available: false); Assert.Equal(Visibility.Collapsed, Rows(root)[0].Visibility);
-            renderer.SourceVisibility("programs", false); Assert.Equal(Visibility.Collapsed, renderer.FindSource("programs").Visibility);
-            renderer.SourceVisibility("programs", true); Assert.Equal(Visibility.Visible, renderer.FindSource("programs").Visibility);
             Assert.Same(root, renderer.MainRoot);
             return Task.CompletedTask;
         });
@@ -127,38 +125,23 @@ namespace PlanBDesktop.Tests
             var runtime = new Runtime(); runtime.Infos.Add(new("shell.about")); int released = 0;
             var menu = new Menu();
             using var renderer = new MenuRenderer(menu, runtime, runtime, _ => throw new InvalidOperationException("Legacy source must use its real control factory"),
-                (definition, _) => definition.Source is "programs" or "places" ? new MenuItem { Header = definition.Id, Items = { new MenuItem { Header = "Existing control" } } } : null,
+                (definition, _) => definition.Source is "places" ? new MenuItem { Header = definition.Id, Items = { new MenuItem { Header = "Existing control" } } } : null,
                 () => [], _ => released++);
             renderer.Render(new([Root("tools", new MenuReference(MenuReferenceKind.Command, "shell.about"), new(MenuReferenceKind.Separator),
-                new(MenuReferenceKind.Submenu, "programs"), new(MenuReferenceKind.Separator), new(MenuReferenceKind.Submenu, "places"),
-                new(MenuReferenceKind.Separator), new(MenuReferenceKind.Command, "shell.about")), Source("programs", "programs"), Source("places", "places")]));
-            var root = renderer.FindRoot("tools"); var programs = Rows(root).Single(item => Text(item) == "programs"); var places = Rows(root).Single(item => Text(item) == "places");
-            renderer.SourceVisibility("programs", false); renderer.SourceVisibility("places", false);
-            Assert.Equal(Visibility.Collapsed, programs.Visibility); Assert.Equal(Visibility.Collapsed, places.Visibility);
-            Assert.Equal(3, root.Items.OfType<UIElement>().Count(item => item.Visibility == Visibility.Visible));
-            renderer.SourceVisibility("programs", true); Assert.Equal(Visibility.Visible, programs.Visibility);
-            Assert.Equal(5, root.Items.OfType<UIElement>().Count(item => item.Visibility == Visibility.Visible));
-            renderer.Dispose(); Assert.Equal(2, released); Assert.Equal(0, runtime.Infos[0].Subscribers);
+                new(MenuReferenceKind.Submenu, "places"),
+                new(MenuReferenceKind.Separator), new(MenuReferenceKind.Command, "shell.about")), Source("places", "places")]));
+            var root = renderer.FindRoot("tools"); var places = Rows(root).Single(item => Text(item) == "places");
+            renderer.SourceVisibility("places", false);
+            Assert.Equal(Visibility.Collapsed, places.Visibility);
+            Assert.Collection(VisibleItems(), item => Assert.IsType<MenuItem>(item),
+                item => Assert.IsType<Separator>(item), item => Assert.IsType<MenuItem>(item));
+            renderer.SourceVisibility("places", true);
+            Assert.Collection(VisibleItems(), item => Assert.IsType<MenuItem>(item),
+                item => Assert.IsType<Separator>(item), item => Assert.Same(places, item),
+                item => Assert.IsType<Separator>(item), item => Assert.IsType<MenuItem>(item));
+            IEnumerable<UIElement> VisibleItems() => root.Items.OfType<UIElement>().Where(item => item.Visibility == Visibility.Visible);
+            renderer.Dispose(); Assert.Equal(1, released); Assert.Equal(0, runtime.Infos[0].Subscribers);
             return Task.CompletedTask;
-        });
-
-        [Fact]
-        public Task DirectReferencesUseSafeLiteralCaptionsAndBatchApplicationsWithoutWrapperSubmenus() => MenuSourcesTests.OnSta(async () =>
-        {
-            var catalog = Catalog(out var proxy); var category = new Category("制作_工具"); proxy.Source.Add(category);
-            var app = new ApplicationInfo { Path = @"C:\Apps\Code.exe", Target = @"C:\Apps\Code.exe", Name = "Budget-private-2026.xlsx" }; category.Add(app);
-            _ = app.DisplayName; await CatalogApplicationNames.For(app).Pending;
-            string id = MenuCatalogSource.ApplicationId(app); var commands = new Runtime { Apps = [id] };
-            var config = new MenuSourceConfiguration([new("work", @"C:\Private\Docs", "Work_Files")]);
-            var doc = new MenuDocument([Root("Tools_Underscore", new MenuReference(MenuReferenceKind.Application, id), new(MenuReferenceKind.Application, id),
-                new(MenuReferenceKind.Category, MenuCatalogSource.CategoryId(category)), new(MenuReferenceKind.Folder, "work"))], config);
-            using var renderer = Renderer(new Menu(), commands, catalog); renderer.Render(doc); var root = renderer.FindRoot("Tools_Underscore");
-            Assert.Equal("Tools_Underscore", Text(root)); Open(root); await Drain(); var rows = Rows(root);
-            Assert.Equal(new[] { "Code", "Code", "制作_工具", "Work_Files" }, rows.Select(Text));
-            Assert.Empty(rows[0].Items); Assert.Equal("Code", AutomationProperties.GetName(rows[0]));
-            Assert.Equal(1, commands.CatalogReads); Click(rows[0]); Assert.Equal(1, commands.Invocations);
-            Assert.DoesNotContain(rows, item => Text(item).Contains("Budget-private"));
-            Close(root); await Drain(); Click(rows[1]); Assert.Equal(1, commands.Invocations);
         });
 
         [Fact]
@@ -173,21 +156,6 @@ namespace PlanBDesktop.Tests
             var row = Rows(root)[0]; Close(root); Click(row); Click(row);
             await entered.Task.WaitAsync(TimeSpan.FromSeconds(5)); await Drain(); Assert.Equal(1, folders.Opens);
             release.TrySetResult(); await Drain(); Assert.Equal(0, folders.Active); Click(row); Assert.Equal(1, folders.Opens);
-        });
-
-        [Fact]
-        public Task DirectApplicationReopenCannotTransferDeferredClickToANewBinding() => MenuSourcesTests.OnSta(async () =>
-        {
-            var catalog = Catalog(out var proxy); var category = new Category("制作"); proxy.Source.Add(category);
-            var app = new ApplicationInfo { Path = @"C:\Apps\Code.exe", Target = @"C:\Apps\Code.exe" }; category.Add(app);
-            _ = app.DisplayName; await CatalogApplicationNames.For(app).Pending;
-            var runtime = new Runtime { Apps = [MenuCatalogSource.ApplicationId(app)] };
-            using var renderer = Renderer(new Menu(), runtime, catalog);
-            renderer.Render(new([Root("apps", new MenuReference(MenuReferenceKind.Application, runtime.Apps[0]))]));
-            var root = renderer.FindRoot("apps"); Open(root); await Drain(); var old = Rows(root)[0];
-            Close(root); Open(root); Click(old); Assert.Equal(0, runtime.Invocations);
-            await Drain(); var current = Rows(root)[0]; Assert.NotSame(old, current); Click(current); Assert.Equal(1, runtime.Invocations);
-            Assert.True(category.Remove(app)); Assert.False(current.IsEnabled); Click(current); Assert.Equal(1, runtime.Invocations);
         });
 
         [Fact]
@@ -282,72 +250,17 @@ namespace PlanBDesktop.Tests
         });
 
         [Fact]
-        public Task BindingUsesOnlyNeededInventoriesAndAgreesWithVisibleCategoriesAndLocalPlaces() => MenuSourcesTests.OnSta(() =>
+        public Task BindingUsesOnlyNeededInventoriesAndAgreesWithLocalPlaces() => MenuSourcesTests.OnSta(() =>
         {
             var catalog = Catalog(out var proxy); var commands = new Runtime(); commands.Infos.Add(new("shell.about"));
             for (int i = 0; i < 130; i++) proxy.Source.Add(new Category("Synthetic " + i));
-            Assert.Null(MenuConfigurationIntegration.Validate(new([Root("tools", new MenuReference(MenuReferenceKind.Command, "shell.about"))]), commands, catalog, commands, commands));
+            Assert.Null(MenuConfigurationIntegration.Validate(new([Root("tools", new MenuReference(MenuReferenceKind.Command, "shell.about"))]), commands, commands, commands));
             Assert.Equal(0, commands.CatalogReads);
             commands.IsStarted = false;
-            Assert.Equal("command-registry-unavailable", MenuConfigurationIntegration.Validate(new([Root("tools")]), commands, catalog, commands, commands).Code);
-            commands.IsStarted = true; proxy.Source = new CategoryList();
-            var shown = new Category("Shown"); var hidden = new Category("Hidden") { ShowInMenu = false }; var quick = new Category("Quick") { Type = AppCategoryType.QuickLaunch };
-            proxy.Source.Add(shown); proxy.Source.Add(hidden); proxy.Source.Add(quick);
-            Assert.Null(MenuConfigurationIntegration.Validate(new([Root("tools", new MenuReference(MenuReferenceKind.Category, MenuCatalogSource.CategoryId(shown)))]), commands, catalog, commands, commands));
-            foreach (var category in new[] { hidden, quick })
-                Assert.NotNull(MenuConfigurationIntegration.Validate(new([Root("tools", new MenuReference(MenuReferenceKind.Category, MenuCatalogSource.CategoryId(category)))]), commands, catalog, commands, commands));
+            Assert.Equal("command-registry-unavailable", MenuConfigurationIntegration.Validate(new([Root("tools")]), commands, commands, commands).Code);
+            commands.IsStarted = true;
             foreach (string id in MenuSources.PlaceIds)
-                Assert.Null(MenuConfigurationIntegration.Validate(new([Root("tools", new MenuReference(MenuReferenceKind.Folder, id))]), commands, catalog, commands, commands));
-            return Task.CompletedTask;
-        });
-
-        [Fact]
-        public void ProgramsHotkeyInfoRaisesAvailabilityNotificationOnlyWhenChanged()
-        {
-            var info = new ToggleProgramsMenuCommandInfo(); int changes = 0;
-            info.PropertyChanged += (_, args) => { Assert.Equal(nameof(info.IsAvailable), args.PropertyName); changes++; };
-            info.IsAvailable = true; info.IsAvailable = true; info.IsAvailable = false;
-            Assert.Equal(2, changes);
-            var previous = MenuConfigurationState.Current; var settings = new Settings();
-            MenuConfigurationState.Stage(MenuDocument.Default);
-            using var command = new ToggleProgramsMenuCommand(Array.Empty<IWindowService>(), settings);
-            try
-            {
-                Assert.True(command.Info.IsAvailable); Assert.False(command.Execute());
-                MenuConfigurationState.Stage(new([Root("only")]));
-                foreach (var notification in MenuConfigurationState.Notifications()) notification.Run(settings);
-                Assert.False(command.Info.IsAvailable);
-                settings.EnableProgramsMenu = false; MenuConfigurationState.Stage(MenuDocument.Default);
-                foreach (var notification in MenuConfigurationState.Notifications()) notification.Run(settings);
-                Assert.False(command.Info.IsAvailable); settings.EnableProgramsMenu = true;
-                Assert.True(command.Info.IsAvailable);
-            }
-            finally { MenuConfigurationState.Stage(previous); }
-        }
-
-        [Theory]
-        [InlineData(true, false, false, true, 1)]
-        [InlineData(false, false, false, true, 0)]
-        [InlineData(true, true, false, true, 0)]
-        [InlineData(true, false, true, true, 0)]
-        [InlineData(true, false, false, false, 0)]
-        public Task ProgramsLaunchBoundaryRecordsOnlySuccessfulReplayableConsentGeneration(bool success, bool clear, bool shortcut, bool enabled, int expected) => MenuSourcesTests.OnSta(() =>
-        {
-            var history = MenuRecentApplications.Session; history.Disable(); if (enabled) history.Enable();
-            var catalog = Catalog(out var proxy);
-            var app = new ApplicationInfo { Path = shortcut ? @"C:\Private\link.lnk" : @"C:\Apps\Code.exe", Target = @"C:\Apps\Code.exe" };
-            var runtime = new Runtime { Apps = [MenuCatalogSource.ApplicationId(app)] };
-            using var integration = new MenuConfigurationIntegration(runtime, catalog, runtime, runtime, () => { });
-            try
-            {
-                int dispatches = 0;
-                integration.LaunchProgram(catalog, app, original =>
-                { Assert.Same(app, original); dispatches++; if (clear) history.Clear(); return success; });
-                Assert.Equal(1, dispatches); Assert.Equal(expected, history.Read().Count);
-                history.Clear(); integration.LaunchProgram(catalog, app); Assert.Equal(1, proxy.Launches); Assert.Empty(history.Read());
-                integration.LaunchProgram(catalog, null); Assert.Equal(1, proxy.Launches);
-            }
-            finally { history.Disable(); }
+                Assert.Null(MenuConfigurationIntegration.Validate(new([Root("tools", new MenuReference(MenuReferenceKind.Folder, id))]), commands, commands, commands));
             return Task.CompletedTask;
         });
 
@@ -360,7 +273,7 @@ namespace PlanBDesktop.Tests
             var document = new MenuDocument([Root("tools", new MenuReference(MenuReferenceKind.Command, "shell.about"))]);
             var candidate = new DesktopConfigurationCandidate(new(Labels: new(false)), Menus: document, Aliases: AppNameAliases.Empty);
             int completed = 0;
-            using var integration = new MenuConfigurationIntegration(runtime, catalog, runtime, runtime, () =>
+            using var integration = new MenuConfigurationIntegration(runtime, runtime, runtime, () =>
             {
                 completed++; Assert.True(MenuConfigurationState.BindingReady);
                 owner.PendingStartupCandidate = candidate;

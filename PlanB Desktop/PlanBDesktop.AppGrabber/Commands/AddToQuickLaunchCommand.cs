@@ -45,7 +45,7 @@ namespace PlanBDesktop.AppGrabber.Commands
                 return false;
             }
 
-            _appGrabber.AddByPath(path, AppCategoryType.QuickLaunch);
+            _appGrabber.AddByPath(path);
 
             return true;
         }
@@ -91,7 +91,7 @@ namespace PlanBDesktop.AppGrabber.Commands
                 return false;
             }
 
-            return _appGrabber.CanAddPathToCategory(item.Path, AppCategoryType.QuickLaunch);
+            return _appGrabber.CanPinPath(item.Path);
         }
     }
 }

@@ -28,7 +28,7 @@ keybindings.toml, rules.toml or the selected themes/name.toml. It validates the
 whole set first. Output contains that file's explicit declarative data, stripped
 of comments and formatting. No PlanBSettings.json, catalog, launch paths, arguments,
 window titles, imported data or implicit profile data are included. Menus with
-machine specific folder, category or application references and layouts with
+machine-specific folder or application references and layouts with
 specific monitors require manual editing instead of portable export. Missing
 files export `schema = 1`, except menus.toml: its absent-file runtime defaults
 cannot be represented by an empty document, so that export returns `3`.

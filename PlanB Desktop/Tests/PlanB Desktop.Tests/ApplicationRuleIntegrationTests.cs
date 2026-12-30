@@ -41,7 +41,7 @@ namespace PlanBDesktop.Tests
         }
 
         [Fact]
-        public void PinsAndCategoriesPreferExactAumidAndIgnoreTitleChurn() => OnSta(path =>
+        public void PinsPreferExactAumidAndIgnoreTitleChurn() => OnSta(path =>
         {
             const string xml = "<CategoryList><Category Name='Quick Launch' Type='3'><Application><Name>Editor</Name><Path>C:\\Apps\\Code.exe</Path><Target>C:\\Apps\\Code.exe</Target></Application><Application><Name>Editor</Name><Path>appx:Vendor!One</Path><Target>Vendor!One</Target></Application></Category><Category Name='Work'><Application><Name>Editor</Name><Path>appx:Vendor!One</Path><Target>Vendor!One</Target></Application></Category><Category Name='Other'><Application><Name>Editor</Name><Path>C:\\Apps\\Code.exe</Path><Target>C:\\Apps\\Code.exe</Target></Application></Category></CategoryList>";
             File.WriteAllText(path, xml); File.WriteAllText(path + ".bak", xml);
@@ -49,7 +49,6 @@ namespace PlanBDesktop.Tests
             using var pins = new QuickLaunchManager(catalog, new Settings());
             var window = Window("C:\\Apps\\Code.exe", "Vendor!One");
             Assert.Equal("Vendor!One", pins.GetQuickLaunchApplicationInfo(window).Target);
-            Assert.Equal("Work", AppGrabberTaskCategoryProvider.CatalogCategory(catalog, window.WinFileName, window.AppUserModelID));
             foreach (var canary in AppNamePrivacyFixtures.Canaries)
             {
                 Field(window, "_title", canary.UnsafeProjection + " Editor"); window.OnPropertyChanged("Title");
@@ -57,7 +56,6 @@ namespace PlanBDesktop.Tests
             }
             var unrelated = Window("C:\\Different\\Other.exe", "Vendor!Other"); Field(unrelated, "_title", "Editor");
             Assert.Null(pins.GetQuickLaunchApplicationInfo(unrelated));
-            Assert.Null(AppGrabberTaskCategoryProvider.CatalogCategory(catalog, unrelated.WinFileName, unrelated.AppUserModelID));
             Assert.Equal(xml, File.ReadAllText(path)); Assert.Equal(xml, File.ReadAllText(path + ".bak"));
         });
 

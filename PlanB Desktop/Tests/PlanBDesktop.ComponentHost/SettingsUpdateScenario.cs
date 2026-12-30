@@ -40,7 +40,7 @@ namespace PlanBDesktop.Testing
                 settings.EnableSysTray = false;
                 var updater = new CountingUpdater();
                 shell = new ShellManagerService(settings); // both service AutoStart flags are false
-                var service = new SettingsUIService(null, DispatchProxy.Create<IAppGrabber, CategoriesOnly>(), updater, shell, new Theme(), null, settings);
+                var service = new SettingsUIService(null, updater, shell, new Theme(), null, settings);
                 app.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("pack://application:,,,/PlanBDesktop;component/Themes/PlanB.xaml") });
                 service.Show();
                 window = app.Windows.Cast<Window>().Single();

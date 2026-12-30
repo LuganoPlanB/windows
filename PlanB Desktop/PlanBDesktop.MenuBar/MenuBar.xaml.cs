@@ -46,7 +46,7 @@ namespace PlanBDesktop.MenuBar
 
         private MenuBarShadow shadow;
         private DispatcherTimer pendingNavigation;
-        public override bool ToggleNavigation(bool programs) => programs ? ToggleProgramsMenu() : TogglePlanBMenu();
+        public override bool ToggleNavigation() => TogglePlanBMenu();
         public override void SuspendConfigurationPresentation(bool suspended)
         {
             pendingNavigation?.Stop(); pendingNavigation = null;
@@ -88,7 +88,7 @@ namespace PlanBDesktop.MenuBar
 
             setupChildren();
             _navigation = new NavigationMenus(_navigationContext, _planBApplication, ComposedMenu,
-                PlanBMenu, ProgramsMenu, PlacesMenu, programsMenuControl,
+                PlanBMenu, PlacesMenu,
                 _host?.Services.GetService(typeof(IConfigurableActionService)) as IConfigurableActionService,
                 _host?.Services.GetService(typeof(IConfigurableActionTargets)) as IConfigurableActionTargets,
                 _menuShell.Tasks.GroupedWindows as System.Collections.Specialized.INotifyCollectionChanged, leadingMenu: LeadingMenu);
@@ -101,21 +101,13 @@ namespace PlanBDesktop.MenuBar
 
         private void setupChildren()
         {
-            _navigationContext = new NavigationContext(_appGrabber, _commandService, _settings, StacksManager.Instance,
-                () => Width,
-                OpenProgramsMenu, (catalog, app) =>
-                {
-                    var integration = _host?.Services.GetService(typeof(PlanBDesktop.MenuBar.Services.MenuConfigurationIntegration)) as PlanBDesktop.MenuBar.Services.MenuConfigurationIntegration;
-                    if (integration != null) integration.LaunchProgram(catalog, app); else catalog.LaunchProgram(app);
-                }, Screen.DeviceName);
+            _navigationContext = new NavigationContext(_appGrabber, _commandService, _settings, StacksManager.Instance, () => Width, Screen.DeviceName);
             stacksContainer = new StacksContainer { Context = _navigationContext };
             RegisterName("stacksContainer", stacksContainer);
             _stackWidgets = new NavigationWidgetHost(null, NavigationFillHost, Screen.DeviceName);
             _stackWidgets.Reconcile(new[] { ("stacks", "stacks", (object)stacksContainer, (Action)(() => stacksContainer.Context = null)) });
-            programsMenuControl.Context = _navigationContext;
 
             setupPlacesMenu();
-            setupProgramsMenu();
         }
 
         private void setupPlacesMenu()
@@ -164,39 +156,6 @@ namespace PlanBDesktop.MenuBar
 
             setupShadow();
         }
-
-        #region Programs menu
-        private void setupProgramsMenu()
-        {
-            ProgramsMenu.Visibility = _settings.EnableProgramsMenu ? Visibility.Visible : Visibility.Collapsed;
-            _menuRenderer?.SourceVisibility("programs", _settings.EnableProgramsMenu);
-        }
-
-        internal void OpenProgramsMenu()
-        {
-            var root = _menuRenderer?.FindSource("programs");
-            if (root == null || root.IsSubmenuOpen || !_settings.EnableProgramsMenu) { return; }
-
-            NativeMethods.SetForegroundWindow(Handle);
-            UnAutoHideBeforeAction(() => _menuRenderer?.FindSource("programs")?.SetCurrentValue(MenuItem.IsSubmenuOpenProperty, true));
-        }
-
-        internal bool ToggleProgramsMenu()
-        {
-            var root = _menuRenderer?.FindSource("programs");
-            if (root == null || !_settings.EnableProgramsMenu) return false;
-            if (!root.IsSubmenuOpen)
-            {
-                OpenProgramsMenu();
-            }
-            else
-            {
-                root.IsSubmenuOpen = false;
-            }
-            return true;
-        }
-
-        #endregion
 
         #region Events
 
@@ -288,16 +247,6 @@ namespace PlanBDesktop.MenuBar
             return true;
         }
 
-        private void keyboardListener_OnKeyPressed(object sender, Common.KeyEventArgs e)
-        {
-            if (e.Key == Key.LWin || e.Key == Key.RWin)
-            {
-                ShellLogger.Debug(e.Key.ToString() + " Key Pressed");
-                ToggleProgramsMenu();
-                e.Handled = true;
-            }
-        }
-
         private void MenuBar_OnMouseEnter(object sender, MouseEventArgs e)
         {
             _appBarEventService.NotifyAppBarEvent(this, AppBarEventReason.MouseEnter);
@@ -358,9 +307,6 @@ namespace PlanBDesktop.MenuBar
                         break;
                     case nameof(_settings.EnablePlacesMenu):
                         setupPlacesMenu();
-                        break;
-                    case nameof(_settings.EnableProgramsMenu):
-                        setupProgramsMenu();
                         break;
                 }
             }

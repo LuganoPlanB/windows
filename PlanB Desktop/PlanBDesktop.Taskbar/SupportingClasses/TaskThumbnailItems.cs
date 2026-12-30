@@ -20,7 +20,7 @@ namespace PlanBDesktop.Taskbar.SupportingClasses
         {
             private readonly TaskThumbnailItems items;
             internal SafeItemPeer(object item, ItemsControlAutomationPeer parent, TaskThumbnailItems items) : base(item, parent) => this.items = items;
-            protected override string GetNameCore() => TaskNameBinding.Describe(Item, TaskNameBinding.GetOwner(items), false).Accessible;
+            protected override string GetNameCore() => TaskNameBinding.Describe(Item, TaskNameBinding.GetOwner(items)).Accessible;
             protected override string GetClassNameCore() => nameof(TaskThumbnail);
             protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.ListItem;
         }

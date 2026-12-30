@@ -44,7 +44,7 @@ namespace PlanBDesktop.Taskbar
         internal bool IsPopupOpen => view.Popup.IsOpen;
         internal TaskBarPresentation(PlanBAppBarWindow owner, HorizontalRegionHost surface, Settings settings,
             IWindowManager windows, ShellManager shell, IAppGrabber catalog, ICommandService commands,
-            TaskCategoryNames categories, TaskWidgetRuntime widgets, IReadOnlyList<string> ids,
+            TaskWidgetRuntime widgets, IReadOnlyList<string> ids,
             Func<IReadOnlyList<string>> windowMonitors, Action<bool> popupState,
             Func<TaskNameLifetime<TaskDisplayNames>.Lease> acquireNames, Action<string> checkpoint)
         {
@@ -57,7 +57,7 @@ namespace PlanBDesktop.Taskbar
                 running = shell.Tasks.CreateGroupedWindowsCollection(); running.Filter = Filter;
                 popup = shell.Tasks.CreateGroupedWindowsCollection(); popup.Filter = PopupFilter;
                 ObserveRules(namesLease?.Value);
-                context = new TaskWidgetContext(settings, catalog, namesLease?.Value, categories, owner, owner.Screen.DeviceName,
+                context = new TaskWidgetContext(settings, catalog, namesLease?.Value, owner, owner.Screen.DeviceName,
                     running, popup, widgets.Geometry,
                     () => new Rect(owner.Left, owner.Top, owner.ActualWidth, owner.ActualHeight), () => view.Windows.ButtonWidth,
                     () => true,

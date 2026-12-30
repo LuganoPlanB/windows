@@ -117,7 +117,7 @@ namespace PlanBDesktop.Testing
                         stage = "privacy-negative-control";
                         heading.Text = "Budget-private-2026.xlsx"; await ComponentScenario.Present(host);
                         Require(AppNamePrivacyFixtures.FindLeaks(new[] { heading.Text }).Count > 0, "wpf-negative-control-detected");
-                        Require(AppNamePrivacyFixtures.FindLeaks((await ProgramsRecoveryScenario.Uia(host)).Select(v => v.Name)).Count > 0, "uia-negative-control-detected");
+                        Require(AppNamePrivacyFixtures.FindLeaks((await OwnedSurfaceCapture.Uia(host)).Select(v => v.Name)).Count > 0, "uia-negative-control-detected");
                         heading.Text = "制作 — Task and shortcut interactions";
                         stage = "launch-and-scope";
                         int before = actions.Count; Middle(singleButton);
@@ -157,9 +157,9 @@ namespace PlanBDesktop.Testing
                         Require(actions.Count == before, "shortcut-rebound-press-cannot-launch");
                         pin.DataContext = originalPin;
                         Call(pin, "ContextMenu_Opened", pinButton.ContextMenu, new RoutedEventArgs()); pin.DataContext = catalog.QuickLaunch.Last();
-                        Call(pin, "programsMenu_Open", pinButton, new RoutedEventArgs());
-                        Call(pin, "programsMenu_OpenAsAdmin", pinButton, new RoutedEventArgs());
-                        Call(pin, "programsMenu_Remove", pinButton, new RoutedEventArgs());
+                        Call(pin, "pinMenu_Open", pinButton, new RoutedEventArgs());
+                        Call(pin, "pinMenu_OpenAsAdmin", pinButton, new RoutedEventArgs());
+                        Call(pin, "pinMenu_Remove", pinButton, new RoutedEventArgs());
                         Require(actions.Count == before && ((InteractionCatalogProxy)(object)proxy).Mutations.Count == 0, "shortcut-rebound-menu-no-side-effects");
                         pin.DataContext = originalPin;
                         typeof(QuickLaunchButton).GetField("_releaseAfterDrag", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(pin, true);
@@ -229,14 +229,14 @@ namespace PlanBDesktop.Testing
                         Require(!single.DispatchInput(TaskGesture.NewInstance, stale) && actions.Count == before, "reloaded-session-rejects-old-ticket");
                         stage = "capture";
                         host.Activate(); singleButton.Focus(); await ComponentScenario.Present(host);
-                        var uia = await ProgramsRecoveryScenario.Uia(host);
+                        var uia = await OwnedSurfaceCapture.Uia(host);
                         Require(uia.Any(v => v.Focused && !v.Offscreen), "visible-keyboard-focus");
                         Require(uia.Any(v => !v.Enabled && !v.Offscreen), "visible-disabled-shortcut");
                         Require(uia.Any(v => v.Name.Contains("制作")), "localized-heading");
                         Require(AppNamePrivacyFixtures.FindLeaks(uia.SelectMany(v => new[] { v.Name, v.Help })).Count == 0, "safe-uia-with-synthetic-canaries");
                         string scale = options["expected-dpi"] == "96" ? "Low" : "High";
                         File.WriteAllText(Path.Combine(output, "task-interactions-" + scale + ".uia.json"), JsonSerializer.Serialize(uia, new JsonSerializerOptions { WriteIndented = true }));
-                        report["capture"] = ProgramsRecoveryScenario.Capture(host, surface, output, "task-interactions-" + scale + ".png", options);
+                        report["capture"] = OwnedSurfaceCapture.Capture(host, surface, output, "task-interactions-" + scale + ".png", options);
                         report["actions"] = actions.GroupBy(v => v.Action).ToDictionary(v => v.Key.ToString(), v => v.Count());
                         report["checks"] = checks; report["status"] = "passed"; success = true;
                     }
@@ -273,7 +273,7 @@ namespace PlanBDesktop.Testing
         internal readonly List<string> Mutations = new();
         protected override object Invoke(MethodInfo method, object[] args)
         {
-            if (method.Name.StartsWith("get_", StringComparison.Ordinal) || method.Name == "GetApps") return base.Invoke(method, args);
+            if (method.Name.StartsWith("get_", StringComparison.Ordinal)) return base.Invoke(method, args);
             Mutations.Add(method.Name); return null;
         }
     }

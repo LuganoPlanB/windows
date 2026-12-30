@@ -24,7 +24,7 @@ namespace PlanBDesktop.Taskbar.SupportingClasses
         public string GetCategory(ApplicationWindow window)
         {
             if (resolve != null) return resolve(window);
-            return RuleConfigurationState.Current.Resolve(StableTaskIdentity.Keys(window.WinFileName, window.AppUserModelID), null,
+            return RuleConfigurationState.Current.Resolve(StableTaskIdentity.Keys(window.WinFileName, window.AppUserModelID),
                 StableTaskIdentity.Group(window.WinFileName, window.AppUserModelID, DisplayString.sAppGrabber_Uncategorized), true).Group.Value;
         }
 

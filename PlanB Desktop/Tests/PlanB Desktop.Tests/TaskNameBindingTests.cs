@@ -48,28 +48,24 @@ namespace PlanBDesktop.Tests
         });
 
         [Fact]
-        public void CategoryModeTransitionDoesNotTrustPreviousPathOrOpaqueGroupKey() => Sta(() =>
+        public void GroupedTasksNeverDisplayOpaqueGroupKeys() => Sta(() =>
         {
-            var categories = new TaskCategoryNames(new[] { "制作", "Editors", "Windows" });
             var element = new GroupItem();
-            TaskNameBinding.SetCategories(element, categories); TaskNameBinding.SetEnabled(element, true);
+            TaskNameBinding.SetEnabled(element, true);
             element.RaiseEvent(new RoutedEventArgs(FrameworkElement.LoadedEvent));
-            var converter = new TaskGroupNameConverter { Settings = new Settings { TaskbarGroupingStyle = 0 }, Categories = categories };
+            var converter = new TaskGroupNameConverter();
             foreach (var key in new object[] { @"C:\Private\Docs\Code.exe", "Example_abc!Draw", "Budget-private-2026.xlsx", "", new UnsafeStringification("tab-CANARY") })
             {
                 var group = new Group(key, Window("tab-CANARY-L1")); element.DataContext = group;
-                TaskNameBinding.SetCategoryMode(element, false);
-                TaskNameBinding.SetCategoryMode(element, true); // Old grouping key remains while provider regroups.
                 Assert.Equal(Fallback, TaskNameBinding.GetDisplayName(element));
                 Assert.Equal(Fallback, converter.Convert(group, typeof(string), null, null));
                 var peer = UIElementAutomationPeer.CreatePeerForElement(element);
                 Assert.Equal(Fallback, peer.GetName());
             }
             var explicitGroup = new Group("制作", Window("Budget-private-2026.xlsx")); element.DataContext = explicitGroup;
-            Assert.Equal("制作", TaskNameBinding.GetDisplayName(element));
-            Assert.Equal("制作", UIElementAutomationPeer.FromElement(element).GetName());
-            Assert.Equal("制作", converter.Convert(explicitGroup, typeof(string), null, null));
-            categories.Update(new[] { "Editors" });
+            Assert.Equal(Fallback, TaskNameBinding.GetDisplayName(element));
+            Assert.Equal(Fallback, UIElementAutomationPeer.FromElement(element).GetName());
+            Assert.Equal(Fallback, converter.Convert(explicitGroup, typeof(string), null, null));
             Assert.Equal(Fallback, TaskNameBinding.GetDisplayName(element));
             explicitGroup.Add(Window("tab-CANARY-L1"));
             Assert.Equal(Fallback, TaskNameBinding.GetDisplayName(element));
@@ -100,7 +96,6 @@ namespace PlanBDesktop.Tests
             TaskNameBinding.SetOwner(element, null);
             Assert.Equal(Fallback, TaskNameBinding.GetDisplayName(element));
             element.DataContext = new Group("tab-CANARY");
-            TaskNameBinding.SetCategoryMode(element, true);
             Assert.Equal(Fallback, peer.GetName());
             element.RaiseEvent(new RoutedEventArgs(FrameworkElement.LoadedEvent));
             element.DataContext = null;
@@ -203,17 +198,18 @@ namespace PlanBDesktop.Tests
             collection.Add(second);
             Assert.Equal(Fallback + " · 2", peer.GetName());
             using var tasks = new TaskGroup(new System.Collections.ObjectModel.ReadOnlyObservableCollection<object>(windows), names);
-            Assert.Equal(TaskNameBinding.Describe(tasks, names, false).Accessible, peer.GetName());
+            Assert.Equal(TaskNameBinding.Describe(tasks, names).Accessible, peer.GetName());
             collection.RemoveAt(1);
             Assert.Equal(firstName, peer.GetName());
             collection.RemoveAt(0);
             Assert.Equal(Fallback, peer.GetName());
             collection.Add(first);
-            TaskNameBinding.SetCategories(element, new TaskCategoryNames(new[] { "Editors" }));
-            TaskNameBinding.SetCategoryMode(element, true);
             Assert.Equal(firstName, peer.GetName()); // An old opaque key is still untrusted.
             element.DataContext = new Group("Editors", first, second);
-            Assert.Equal("Editors", peer.GetName()); // Explicit category headings have no task suffix.
+            string combined = Fallback + " · " + 2.ToString(System.Globalization.CultureInfo.CurrentUICulture);
+            Assert.Equal(combined, peer.GetName());
+            Assert.Equal(TaskNameBinding.Describe(tasks, names).Accessible, peer.GetName());
+            Assert.Empty(AppNamePrivacyFixtures.FindLeaks(new[] { peer.GetName() }));
             element.RaiseEvent(new RoutedEventArgs(FrameworkElement.UnloadedEvent));
             TaskNameBinding.SetEnabled(element, false);
         });

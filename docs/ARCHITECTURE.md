@@ -43,7 +43,7 @@ optional Roaming `config` set; `DesktopTomlReader` and
 The session `DesktopConfigurationService` coordinates late registry admission,
 popup deferral, dispatcher publication and compensation. Menu, bar, binding,
 rule and appearance participants share one accepted generation. Invalid files
-cannot partially publish; imported catalog/pin XML stays owned by App Grabber.
+cannot partially publish; the app catalog and pins remain in the existing profile XML.
 The console companion shares these readers without starting WPF or plugins.
 See [editing and ownership](customization.md) and [configuration grammar](desktop-configuration.md).
 

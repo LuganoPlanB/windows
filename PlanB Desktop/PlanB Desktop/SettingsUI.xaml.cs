@@ -40,7 +40,6 @@ namespace PlanBDesktop
     /// </summary>
     public partial class SettingsUI : Window
     {
-        private readonly IAppGrabber _appGrabber;
         private readonly IApplicationUpdateService _applicationUpdateService;
         private readonly IPlanBApplication _planBApplication;
         private readonly ICommandService _commandService;
@@ -63,14 +62,12 @@ namespace PlanBDesktop
             SettingsUIService uiService,
             ShellManagerService shellManagerService,
             IApplicationUpdateService applicationUpdateService,
-            IAppGrabber appGrabber,
             IThemeService themeService,
             ICommandService commandService,
             Settings settings, DesktopConfigurationService configurationService = null, ApplicationAliasEditor aliasEditor = null)
         {
             InitializeComponent();
 
-            _appGrabber = appGrabber;
             _applicationUpdateService = applicationUpdateService;
             _planBApplication = planBApplication;
             _commandService = commandService;
@@ -91,7 +88,6 @@ namespace PlanBDesktop
             LoadDesktopFonts();
             loadLanguages();
             loadRadioGroups();
-            loadCategories();
             loadHotKeys();
             loadLoggingLevels();
             loadNotificationSettings();
@@ -163,7 +159,7 @@ namespace PlanBDesktop
             SetOwnership(nameof(Settings.TaskbarEdge), radTaskbarPosTop, radTaskbarPosBottom);
             SetOwnership(nameof(Settings.TaskbarMode), radTaskbarMode0, radTaskbarMode1, radTaskbarMode2);
             SetOwnership(nameof(Settings.TaskbarIconSize), radTaskbarSize0, radTaskbarSize10, radTaskbarSize1);
-            SetOwnership(nameof(Settings.TaskbarGroupingStyle), radTaskbarGrouping0, radTaskbarGrouping1, radTaskbarGrouping2);
+            SetOwnership(nameof(Settings.TaskbarGroupingStyle), radTaskbarGrouping1, radTaskbarGrouping2);
             SetOwnership(nameof(Settings.ShowTaskbarLabels), chkHideTaskbarLabels);
             SetOwnership(nameof(Settings.EnableTaskbarThumbnails), chkEnableTaskbarThumbnails);
 
@@ -191,7 +187,6 @@ namespace PlanBDesktop
                     ResetDesktopFontPreview();
                     break;
                 case "MenuBarEdge":
-                case "ProgramsMenuLayout":
                 case "TaskbarMode":
                 case "TaskbarEdge":
                 case "TaskbarIconSize":
@@ -281,21 +276,6 @@ namespace PlanBDesktop
                     break;
             }
 
-            if (properties == null || properties.Contains(nameof(Settings.ProgramsMenuLayout)))
-            switch (_settings.ProgramsMenuLayout)
-            {
-                case 0:
-                    radProgramsMenuLayout0.IsChecked = true;
-                    radProgramsMenuLayout1.IsChecked = false;
-                    break;
-                case 1:
-                    radProgramsMenuLayout0.IsChecked = false;
-                    radProgramsMenuLayout1.IsChecked = true;
-                    break;
-                default:
-                    break;
-            }
-
             if (properties == null || properties.Contains(nameof(Settings.TaskbarMode)))
             switch (_settings.TaskbarMode)
             {
@@ -374,17 +354,11 @@ namespace PlanBDesktop
             switch (_settings.TaskbarGroupingStyle)
             {
                 case 0:
-                    radTaskbarGrouping0.IsChecked = true;
-                    radTaskbarGrouping1.IsChecked = false;
-                    radTaskbarGrouping2.IsChecked = false;
-                    break;
                 case 1:
-                    radTaskbarGrouping0.IsChecked = false;
                     radTaskbarGrouping1.IsChecked = true;
                     radTaskbarGrouping2.IsChecked = false;
                     break;
                 case 2:
-                    radTaskbarGrouping0.IsChecked = false;
                     radTaskbarGrouping1.IsChecked = false;
                     radTaskbarGrouping2.IsChecked = true;
                     break;
@@ -443,18 +417,6 @@ namespace PlanBDesktop
             foreach (KeyValuePair<string, string> lang in Common.Localization.DisplayString.Languages)
             {
                 cboLangSelect.Items.Add(lang);
-            }
-        }
-
-        private void loadCategories()
-        {
-            foreach (Category cat in _appGrabber.CategoryList)
-            {
-                if (cat.ShowInMenu)
-                {
-                    string cboCat = cat.DisplayName;
-                    cboDefaultProgramsCategory.Items.Add(cboCat);
-                }
             }
         }
 
@@ -786,16 +748,6 @@ namespace PlanBDesktop
             _settings.MenuBarEdge = AppBarEdge.Bottom;
         }
 
-        private void radProgramsMenuLayout0_Click(object sender, RoutedEventArgs e)
-        {
-            _settings.ProgramsMenuLayout = 0;
-        }
-
-        private void radProgramsMenuLayout1_Click(object sender, RoutedEventArgs e)
-        {
-            _settings.ProgramsMenuLayout = 1;
-        }
-
         private void radTaskbarMode0_Click(object sender, RoutedEventArgs e)
         {
             _settings.TaskbarMode = 0;
@@ -844,11 +796,6 @@ namespace PlanBDesktop
         private void radTaskbarMiddleClick1_Click(object sender, RoutedEventArgs e)
         {
             _settings.TaskbarMiddleClick = 1;
-        }
-
-        private void radTaskbarGrouping0_Click(object sender, RoutedEventArgs e)
-        {
-            _settings.TaskbarGroupingStyle = 0;
         }
 
         private void radTaskbarGrouping1_Click(object sender, RoutedEventArgs e)

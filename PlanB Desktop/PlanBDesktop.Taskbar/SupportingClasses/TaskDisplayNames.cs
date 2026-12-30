@@ -68,9 +68,9 @@ namespace PlanBDesktop.Taskbar.SupportingClasses
             var keys = state?.IdentityKeys;
             var identity = keys == null ? null : new RuleIdentity(keys.ExecutableLeaf, keys.ExactAumid);
             bool pending = state?.HasIdentity != true, unavailable = state?.AumidUnavailable == true;
-            var result = RuleConfigurationState.Current.Resolve(identity, null, null, true, pending, unavailable);
+            var result = RuleConfigurationState.Current.Resolve(identity, null, true, pending, unavailable);
             if (RuleConfigurationState.PreviewOffPending ||
-                RuleConfigurationState.Pending?.Resolve(identity, null, null, true, pending, unavailable).Previews.Value == false)
+                RuleConfigurationState.Pending?.Resolve(identity, null, true, pending, unavailable).Previews.Value == false)
                 result = result with { Previews = new(false, result.Previews.RuleIndex) };
             return result;
         }
@@ -86,7 +86,7 @@ namespace PlanBDesktop.Taskbar.SupportingClasses
                 var next = ResolveRules(window);
                 if (ruleStates.TryGetValue(window, out var previous) && previous == next)
                 { if (identityChanged) changed.Add(window); continue; }
-                layout |= previous == null || previous.Group.Value != next.Group.Value || previous.Category.Value != next.Category.Value || previous.Taskbar.Value != next.Taskbar.Value;
+                layout |= previous == null || previous.Group.Value != next.Group.Value || previous.Taskbar.Value != next.Taskbar.Value;
                 ruleStates[window] = next; changed.Add(window);
                 Previews.SetSuppressed(window, !next.Previews.Value);
             }

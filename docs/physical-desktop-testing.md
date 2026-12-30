@@ -145,7 +145,7 @@ restores the pointer and verifies that the handoff survived closure. It never
 targets the prior foreground window or changes foreground policy/user settings.
 The host verifies native foreground again at the actual dispatch boundary.
 
-Programs tests wait for the real reloaded root's loaded native presentation and
+Navigation tests wait for the real reloaded root's loaded native presentation and
 retain bounded submenu lifecycle/foreground diagnostics. The task-switch target
 is shown without activation, asserted not foreground before the production
 caption action, and required to become the exact native foreground afterward.

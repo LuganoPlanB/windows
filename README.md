@@ -4,8 +4,8 @@
 # Plan B Windows
 
 Plan B Windows adds a menu bar, taskbar and Stacks folder browsing alongside
-Explorer. Group apps in Programs, pin them to Quick Launch, or open a stack
-to see your newest files first. Explorer owns the desktop.
+Explorer. Find apps and files in Search, pin apps to Quick Launch, or open a
+stack to see your newest files first. Explorer owns the desktop.
 
 ## Try it on Windows 11
 

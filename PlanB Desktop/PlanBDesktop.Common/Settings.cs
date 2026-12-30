@@ -269,7 +269,7 @@ namespace PlanBDesktop.Common
             set => SetEnum(ref _taskbarIconSize, value);
         }
 
-        private int _taskbarGroupingStyle;
+        private int _taskbarGroupingStyle = (int)TaskGroupingMode.Application;
         public int TaskbarGroupingStyle
         {
             get => _taskbarGroupingStyle;
@@ -356,13 +356,6 @@ namespace PlanBDesktop.Common
         #endregion
 
         #region Menu Bar
-        private string _defaultProgramsCategory = "All";
-        public string DefaultProgramsCategory
-        {
-            get => _defaultProgramsCategory;
-            set => Set(ref _defaultProgramsCategory, value);
-        }
-
         private bool _enableMenuBar = true;
         public bool EnableMenuBar
         {
@@ -375,13 +368,6 @@ namespace PlanBDesktop.Common
         {
             get => _enablePlacesMenu;
             set => Set(ref _enablePlacesMenu, value);
-        }
-
-        private bool _enableProgramsMenu = true;
-        public bool EnableProgramsMenu
-        {
-            get => _enableProgramsMenu;
-            set => Set(ref _enableProgramsMenu, value);
         }
 
         private bool _enableMenuBarShadow = true;
@@ -438,13 +424,6 @@ namespace PlanBDesktop.Common
         {
             get => _showHibernate;
             set => Set(ref _showHibernate, value);
-        }
-
-        private int _programsMenuLayout;
-        public int ProgramsMenuLayout
-        {
-            get => _programsMenuLayout;
-            set => Set(ref _programsMenuLayout, value);
         }
 
         private string[] _pinnedNotifyIcons = { NotificationArea.HEALTH_GUID, NotificationArea.POWER_GUID, NotificationArea.NETWORK_GUID, NotificationArea.VOLUME_GUID };

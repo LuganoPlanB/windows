@@ -23,7 +23,6 @@ namespace PlanBDesktop.Taskbar
             if (ReferenceEquals(Names, names)) return;
             Names = names; PropertyChanged?.Invoke(this, new(nameof(Names)));
         }
-        public TaskCategoryNames Categories { get; }
         public Window Owner { get; }
         public string MonitorId { get; }
         public IEnumerable Running { get; }
@@ -40,7 +39,7 @@ namespace PlanBDesktop.Taskbar
         public event EventHandler Revoked;
         public event EventHandler LayoutInvalidated;
         public void InvalidateLayout() { if (IsActive) LayoutInvalidated?.Invoke(this, EventArgs.Empty); }
-        public TaskWidgetContext(Settings settings, IAppGrabber catalog, TaskDisplayNames names, TaskCategoryNames categories,
+        public TaskWidgetContext(Settings settings, IAppGrabber catalog, TaskDisplayNames names,
             Window owner, string monitorId, IEnumerable running, IEnumerable popup, TaskGeometryOwners geometry,
             Func<Rect> bounds, Func<double> buttonWidth, Func<bool> reportsBounds, Action focus, Action resize,
             Action anchor, Action<bool> popupState, Action<string> command,
@@ -49,7 +48,7 @@ namespace PlanBDesktop.Taskbar
             Settings = settings ?? throw new ArgumentNullException(nameof(settings)); Catalog = catalog ?? throw new ArgumentNullException(nameof(catalog));
             Owner = owner ?? throw new ArgumentNullException(nameof(owner));
             if (string.IsNullOrWhiteSpace(monitorId)) throw new ArgumentException("Monitor identity required.", nameof(monitorId));
-            Names = names; Categories = categories; MonitorId = monitorId;
+            Names = names; MonitorId = monitorId;
             Running = running ?? throw new ArgumentNullException(nameof(running)); Popup = popup ?? throw new ArgumentNullException(nameof(popup));
             Geometry = geometry ?? throw new ArgumentNullException(nameof(geometry)); Bounds = bounds ?? throw new ArgumentNullException(nameof(bounds));
             ButtonWidth = buttonWidth ?? throw new ArgumentNullException(nameof(buttonWidth)); this.reportsBounds = reportsBounds ?? throw new ArgumentNullException(nameof(reportsBounds));

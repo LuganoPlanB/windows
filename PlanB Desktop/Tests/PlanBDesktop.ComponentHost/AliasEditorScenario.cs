@@ -149,7 +149,7 @@ namespace PlanBDesktop.Testing
                 shell = new ShellManagerService(settings);
                 manager = new WindowManager(new SettingsLiveReloadScenario.ApplicationFacade(app.Dispatcher), NullLogger<WindowManager>.Instance, shell);
                 coordinator = new DesktopConfigurationService(settings, manager, config);
-                var ui = new SettingsUIService(null, proxyCatalog, new SettingsUpdateScenario.CountingUpdater(), shell, new SettingsUpdateScenario.Theme(), null, settings, null, coordinator, discovery, store);
+                var ui = new SettingsUIService(null, new SettingsUpdateScenario.CountingUpdater(), shell, new SettingsUpdateScenario.Theme(), null, settings, null, coordinator, discovery, store);
                 ui.Show();
                 window = app.Windows.OfType<SettingsUI>().Single();
                 ((TabItem)window.FindName("TabApplications")).IsSelected = true;
@@ -291,7 +291,7 @@ namespace PlanBDesktop.Testing
                             status.Text = "Budget-private-2026.xlsx";
                             await ComponentScenario.Present(window);
                             Require(AppNamePrivacyFixtures.FindLeaks(Text(panel)).Count > 0, "negative-wpf-control");
-                            Require(AppNamePrivacyFixtures.FindLeaks((await ProgramsRecoveryScenario.Uia(window, "alias-editor-panel", true)).Select(v => v.Name)).Count > 0, "negative-uia-control");
+                            Require(AppNamePrivacyFixtures.FindLeaks((await OwnedSurfaceCapture.Uia(window, "alias-editor-panel", true)).Select(v => v.Name)).Count > 0, "negative-uia-control");
                             System.Windows.Data.BindingOperations.SetBinding(status, TextBlock.TextProperty, binding);
                             stage = "edit-undo";
                             Select(row, "Draft");
@@ -380,22 +380,22 @@ namespace PlanBDesktop.Testing
                         Require(Contrast(((SolidColorBrush)currentText.Foreground).Color, rowBackground.Color) >= 4.5 && Contrast(((SolidColorBrush)sourceText.Foreground).Color, rowBackground.Color) >= 4.5, "actual-theme-current-and-source-text-contrast");
                         Require(Contrast(((SolidColorBrush)focus.Foreground).Color, ((SolidColorBrush)focus.Background).Color) >= 4.5, "actual-theme-proposed-name-contrast");
                         Require(focus.IsKeyboardFocused, "real-editor-keyboard-focus");
-                        var uia = await ProgramsRecoveryScenario.Uia(window);
-                        var scoped = await ProgramsRecoveryScenario.Uia(window, "alias-editor-panel", true);
+                        var uia = await OwnedSurfaceCapture.Uia(window);
+                        var scoped = await OwnedSurfaceCapture.Uia(window, "alias-editor-panel", true);
                         Require(AppNamePrivacyFixtures.FindLeaks(Text(panel)).Count == 0 && AppNamePrivacyFixtures.FindLeaks(scoped.Select(v => v.Name + " " + v.Help)).Count == 0, "editor-wpf-uia-canary-safe");
                         Require(!Text(panel).Any(v => v?.Contains(".exe", StringComparison.OrdinalIgnoreCase) == true || v?.Contains(root, StringComparison.OrdinalIgnoreCase) == true) && !scoped.Any(v => (v.Name + v.Help).Contains(".exe", StringComparison.OrdinalIgnoreCase) || (v.Name + v.Help).Contains(root, StringComparison.OrdinalIgnoreCase)), "no-key-or-private-target-caption");
                         Require(scoped.Any(v => v.Focused && !v.Offscreen) && scoped.Count(v => v.Name.StartsWith("Editor (", StringComparison.Ordinal) && !v.Offscreen) >= 2, "visible-disambiguated-peers-and-focus");
                         Require(!apply.IsEnabled && editor.Rows.All(r => !r.IsSelected), "capture-has-no-implicit-confirmation");
                         string prefix = "application-alias-editor-" + (restarted ? "restarted-" : "") + scale;
                         File.WriteAllText(Path.Combine(output, prefix + ".uia.json"), JsonSerializer.Serialize(uia));
-                        report["capture"] = ProgramsRecoveryScenario.Capture(window, (FrameworkElement)window.Content, output, prefix + ".png", options);
+                        report["capture"] = OwnedSurfaceCapture.Capture(window, (FrameworkElement)window.Content, output, prefix + ".png", options);
                         Require(preserved.Select((p, i) => SHA256.HashData(File.ReadAllBytes(p)).SequenceEqual(hashes[i])).All(value => value), "imported-settings-menu-and-backups-byte-identical");
                         report["importedRevision"] = (await store.ReadAsync()).Revision;
                         report["status"] = "passed";
                     }
                     catch (Exception error)
                     {
-                        var capture = error as ProgramsRecoveryScenario.CaptureFailure;
+                        var capture = error as OwnedSurfaceCapture.CaptureFailure;
                         report["failure"] = new
                         {
                             stage,

@@ -171,7 +171,7 @@ namespace PlanBDesktop.Testing
                     window.Activate(); await ComponentScenario.Present(window);
                     var view = SampleView(); Keyboard.Focus(view); await ComponentScenario.Present(window);
                     Require(view.IsKeyboardFocused && view.IsVisible && view.ActualWidth >= view.MinWidth && view.ActualHeight > 0, "visible-keyboard-focus-and-layout" + suffix);
-                    var uia = await ProgramsRecoveryScenario.Uia(window);
+                    var uia = await OwnedSurfaceCapture.Uia(window);
                     Require(uia.Any(row => row.Name.StartsWith("Lugano — 制作") && !row.Offscreen), "visible-localized-uia" + suffix);
                     string prefix = "widget-sdk-sample" + suffix + "-" + scale;
                     File.WriteAllText(Path.Combine(output, prefix + ".uia.json"), JsonSerializer.Serialize(uia));

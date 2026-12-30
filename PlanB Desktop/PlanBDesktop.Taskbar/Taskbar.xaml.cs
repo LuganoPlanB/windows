@@ -98,7 +98,7 @@ namespace PlanBDesktop.Taskbar
             AppBarEdge edge,
             int modeSetting,
             TaskDisplayNames names = null,
-            TaskCategoryNames categories = null, TaskWidgetRuntime widgets = null)
+            TaskWidgetRuntime widgets = null)
             : base(planBApplication, shellManager, windowManager, screen, edge, modeSetting, 0)
         {
             object taskBarWindowAllowsTransparencyResource = TryFindResource("TaskBarWindowAllowsTransparency");
@@ -112,7 +112,6 @@ namespace PlanBDesktop.Taskbar
             TaskNames = names;
             TasksList.Names = TasksList2.Names = names;
             TasksList.Settings = TasksList2.Settings = settings;
-            TasksList.Categories = TasksList2.Categories = categories;
             _appGrabber = appGrabber;
             _shellManager = shellManager;
             _commandService = commandService;
@@ -148,7 +147,7 @@ namespace PlanBDesktop.Taskbar
             _taskPopupItems = _shellManager.Tasks.CreateGroupedWindowsCollection();
             _taskPopupItems.Filter = PopupFilter;
             TasksList2.ItemsSource = _taskPopupItems;
-            WidgetContext = new TaskWidgetContext(_settings, _appGrabber, TaskNames, TasksList.Categories, this, Screen.DeviceName,
+            WidgetContext = new TaskWidgetContext(_settings, _appGrabber, TaskNames, this, Screen.DeviceName,
                 _taskbarItems, _taskPopupItems, _widgets.Geometry,
                 () => new Rect(Left, Top, ActualWidth, ActualHeight), () => ButtonWidth,
                 () => TaskbarFilter.ReportsButtonBounds(Screen.Primary, _settings.TaskbarMultiMonMode),

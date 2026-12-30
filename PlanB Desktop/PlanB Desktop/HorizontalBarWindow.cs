@@ -98,7 +98,7 @@ namespace PlanBDesktop
                     var commands = host.Services.GetRequiredService<ICommandService>();
                     var context = new NavigationContext(catalog, commands, settings, StacksManager.Instance,
                         () => ActualWidth,
-                        () => ToggleNavigation(true), (source, app) => host.Services.GetRequiredService<MenuConfigurationIntegration>().LaunchProgram(source, app), Screen.DeviceName);
+                        Screen.DeviceName);
                     navigation = new NavigationBarPresentation(Surface, context, _planBApplication,
                         host.Services.GetService<IConfigurableActionService>(), host.Services.GetService<IConfigurableActionTargets>(),
                         shell.Tasks.GroupedWindows as System.Collections.Specialized.INotifyCollectionChanged);
@@ -126,15 +126,15 @@ namespace PlanBDesktop
             try { extras.Remove(this); } catch (Exception error) { errors.Add(error); }
             if (errors.Count > 0) throw new AggregateException(errors);
         }
-        public override bool ToggleNavigation(bool programs)
+        public override bool ToggleNavigation()
         {
-            if (navigation?.HasRoot(programs) != true || IsClosing) return false;
+            if (navigation?.HasRoot() != true || IsClosing) return false;
             delayed?.Stop(); delayed = null;
             NativeMethods.SetForegroundWindow(Handle);
-            if (AppBarMode != AppBarMode.AutoHide) return navigation.Open(programs);
+            if (AppBarMode != AppBarMode.AutoHide) return navigation.Open();
             PeekDuringAutoHide();
             var timer = delayed = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(Math.Max(1, AutoHideShowAnimationMs)) };
-            timer.Tick += (_, _) => { timer.Stop(); if (!ReferenceEquals(delayed, timer) || IsClosing || !IsVisible) return; delayed = null; navigation?.Open(programs); };
+            timer.Tick += (_, _) => { timer.Stop(); if (!ReferenceEquals(delayed, timer) || IsClosing || !IsVisible) return; delayed = null; navigation?.Open(); };
             timer.Start(); return true;
         }
         protected override bool ShouldAllowAutoHide() => !IsConfigurationPopupOpen && base.ShouldAllowAutoHide();

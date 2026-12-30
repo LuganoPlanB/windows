@@ -169,17 +169,17 @@ namespace PlanBDesktop.Taskbar
             DispatchInput(TaskGesture.PointerActivate, ticket);
         }
 
-        private void programsMenu_Open(object sender, RoutedEventArgs e)
+        private void pinMenu_Open(object sender, RoutedEventArgs e)
         {
             if (_menuTicket != null) DispatchInput(TaskGesture.KeyboardActivate, _menuTicket);
         }
 
-        private void programsMenu_OpenAsAdmin(object sender, RoutedEventArgs e)
+        private void pinMenu_OpenAsAdmin(object sender, RoutedEventArgs e)
         {
             if (TryMenuTarget(out var app) && app.AllowRunAsAdmin) LaunchPinned(app, "runas");
         }
 
-        private void programsMenu_OpenRunAs(object sender, RoutedEventArgs e)
+        private void pinMenu_OpenRunAs(object sender, RoutedEventArgs e)
         {
             if (TryMenuTarget(out var app) && !app.IsStoreApp) LaunchPinned(app, "runasuser");
         }
@@ -190,17 +190,17 @@ namespace PlanBDesktop.Taskbar
             else TaskWidgetContext.Launch(Catalog, item, verb);
         }
 
-        private void programsMenu_Remove(object sender, RoutedEventArgs e)
+        private void pinMenu_Remove(object sender, RoutedEventArgs e)
         {
             if (TryMenuTarget(out var app)) Catalog.RemoveAppConfirm(app, null);
         }
 
-        private void programsMenu_Rename(object sender, RoutedEventArgs e)
+        private void pinMenu_Rename(object sender, RoutedEventArgs e)
         {
             if (TryMenuTarget(out var app)) Catalog.RenameAppDialog(app, null);
         }
 
-        private void programsMenu_Properties(object sender, RoutedEventArgs e)
+        private void pinMenu_Properties(object sender, RoutedEventArgs e)
         {
             if (TryMenuTarget(out var app)) Catalog.ShowAppProperties(app);
         }
@@ -244,7 +244,7 @@ namespace PlanBDesktop.Taskbar
             if (fileNames != null)
             {
                 int dropIndex = CatalogEditor.IndexOfEntry(Catalog.QuickLaunch, replacedApp);
-                Catalog.InsertByPath(fileNames, dropIndex, AppCategoryType.QuickLaunch);
+                Catalog.InsertByPath(fileNames, dropIndex);
             }
             else if (e.Data.GetDataPresent(typeof(ApplicationInfo)))
             {

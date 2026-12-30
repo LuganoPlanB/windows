@@ -34,7 +34,7 @@ namespace PlanBDesktop.Infrastructure.ObjectModel
         public virtual bool IsConfigurationPopupOpen => HasOpenPopup(this);
         public virtual bool IsConfigurationMenuBar => false;
         public virtual void SuspendConfigurationPresentation(bool suspended) { }
-        public virtual bool ToggleNavigation(bool programs) => false;
+        public virtual bool ToggleNavigation() => false;
         public void ApplyConfigurationGeometry(AppBarScreen screen, AppBarEdge edge, double height)
         { Screen = screen; AppBarEdge = edge; appearanceBaseHeight = height; if (edge is AppBarEdge.Left or AppBarEdge.Right) DesiredHeight = height; else SetAppearanceHeight(); }
         private static bool HasOpenPopup(DependencyObject node)

@@ -15,7 +15,7 @@ namespace PlanBDesktop.AppGrabber
         public CatalogSaveStatus Status { get; }
         public bool Succeeded => Status == CatalogSaveStatus.Saved || Status == CatalogSaveStatus.Unchanged;
         public string Message => Succeeded ? "" : Status == CatalogSaveStatus.Conflict ?
-            DisplayString.sProgramsMenu_SaveConflict : DisplayString.sProgramsMenu_SaveFailed;
+            DisplayString.sQuickLaunch_SaveConflict : DisplayString.sQuickLaunch_SaveFailed;
         public CatalogSaveResult(CatalogSaveStatus status) => Status = status;
     }
 

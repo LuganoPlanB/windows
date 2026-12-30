@@ -8,9 +8,6 @@ namespace PlanBDesktop.Taskbar
 {
     internal static class TaskbarLayout
     {
-        // Other styles use the application as the category. Only style 2
-        // also replaces the individual buttons with one per group in Taskbar.xaml.
-        internal static bool UsesProgramCategories(int groupingStyle) => groupingStyle == 0;
 
         internal static int IconPadding(IconSize size) => size switch
         {

@@ -50,9 +50,9 @@ namespace PlanBDesktop.Testing
         [DllImport("user32.dll")] private static extern bool SetCursorPos(int x, int y);
         [DllImport("user32.dll")] private static extern bool GetCursorPos(out NativePoint point);
         [DllImport("user32.dll")] private static extern void keybd_event(byte key, byte scan, uint flags, UIntPtr extra);
-        private const string Unified = "schema=1\n[[bar]]\nid='unified'\nreplaces=['menubar','taskbar']\nsize=40\nleft=['programs','quicklaunch']\ncenter=['windows','stacks']\nright=['clock','task-list']\n";
-        private const string Separate = "schema=1\n[[bar]]\nid='navigation'\nreplaces=['menubar','taskbar']\nsize=40\nleft=['programs']\nright=['clock']\n[[bar]]\nid='tasks'\nposition='top'\nsize=45\ncenter=['windows']\nright=['task-list']\n";
-        private const string Reversed = "schema=1\n[[bar]]\nid='tasks'\nposition='top'\nsize=45\ncenter=['windows']\nright=['task-list']\n[[bar]]\nid='navigation'\nreplaces=['menubar','taskbar']\nsize=40\nleft=['programs']\nright=['clock']\n";
+        private const string Unified = "schema=1\n[[bar]]\nid='unified'\nreplaces=['menubar','taskbar']\nsize=40\nleft=['places','quicklaunch']\ncenter=['windows','stacks']\nright=['clock','task-list']\n";
+        private const string Separate = "schema=1\n[[bar]]\nid='navigation'\nreplaces=['menubar','taskbar']\nsize=40\nleft=['places']\nright=['clock']\n[[bar]]\nid='tasks'\nposition='top'\nsize=45\ncenter=['windows']\nright=['task-list']\n";
+        private const string Reversed = "schema=1\n[[bar]]\nid='tasks'\nposition='top'\nsize=45\ncenter=['windows']\nright=['task-list']\n[[bar]]\nid='navigation'\nreplaces=['menubar','taskbar']\nsize=40\nleft=['places']\nright=['clock']\n";
         internal static int Run(Dictionary<string, string> options)
         {
             string output = options["output-directory"]; Directory.CreateDirectory(output);
@@ -103,7 +103,7 @@ namespace PlanBDesktop.Testing
                     services.AddSingleton<TaskWidgetRuntime>();
                     services.AddSingleton<WindowMetadataService>(_ => new(new WindowIdentityLookup(), null));
                     services.AddSingleton<DesktopConfigurationService>(s => new(settings, s.GetRequiredService<IWindowManager>(), config));
-                    services.AddSingleton<MenuConfigurationIntegration>(s => new(s.GetRequiredService<ICommandService>(), s.GetRequiredService<IAppGrabber>(), null, null, s.GetRequiredService<DesktopConfigurationService>()));
+                    services.AddSingleton<MenuConfigurationIntegration>(s => new(s.GetRequiredService<ICommandService>(), null, null, s.GetRequiredService<DesktopConfigurationService>()));
                     services.AddSingleton<MenuBarWindowService>();
                     services.AddSingleton<TaskbarWindowService>(s => new(facade, s.GetRequiredService<AppBarEventService>(), s.GetRequiredService<ShellManagerService>(), s.GetRequiredService<IWindowManager>(), s.GetRequiredService<IAppGrabber>(), s.GetRequiredService<ICommandService>(), settings, s.GetRequiredService<WindowMetadataService>(), initializeTaskInventory: false, widgets: s.GetRequiredService<TaskWidgetRuntime>()));
                     services.AddSingleton<HorizontalBarWindowService>();
@@ -281,13 +281,13 @@ namespace PlanBDesktop.Testing
                         var sharedNames = taskService.PresentationNames;
                         var runningView = Descendants<TaskWindowList>(pinsBar.Surface).Single(list => !list.PopupMode);
                         Require(ReferenceEquals(runningView.Context.Names, sharedNames) && ReferenceEquals(runningView.Names, sharedNames) && taskService.PresentationResources.Users == 1 && taskService.PresentationResources.TimerLive, "promoted-context-and-view-use-one-live-name-owner");
-                        var beforeAlias = await ProgramsRecoveryScenario.Uia(pinsBar);
+                        var beforeAlias = await OwnedSurfaceCapture.Uia(pinsBar);
                         Require(beforeAlias.Any(row => row.Name.Contains("Code") && !row.Offscreen), "promoted-real-uia-before-alias");
                         Retained("same-id-promoted");
                         File.WriteAllText(Path.Combine(config, "aliases.toml"), "schema=1\n[aliases.aumid]\n'PlanB.Horizontal.Code'='Editor'\n");
                         var aliasReload = coordinator.ReloadAsync(); await Until(() => aliasReload.IsCompleted, "promoted-alias-reload-completed"); await aliasReload;
                         await Until(() => sharedNames.GetName(members[0])?.Name.Label == "Editor" && Descendants<TaskButton>(pinsBar.Surface).Any(button => button.IsVisible && TaskNameBinding.GetDisplayName(button) == "Editor"), "promoted-task-rows-follow-alias-change");
-                        var afterAlias = await ProgramsRecoveryScenario.Uia(pinsBar);
+                        var afterAlias = await OwnedSurfaceCapture.Uia(pinsBar);
                         Require(afterAlias.Any(row => row.Name.Contains("Editor") && !row.Offscreen) && AppNamePrivacyFixtures.FindLeaks(afterAlias.Select(row => row.Name + " " + row.Help)).Count == 0, "promoted-real-uia-after-alias-is-safe");
                         Require(ReferenceEquals(sharedNames, taskService.PresentationNames) && pinsBar.Handle == pinsHandle && retainedPin.IsDescendantOf(pinsBar.Surface) && pinButton.IsKeyboardFocused, "alias-update-retains-name-owner-pin-hwnd-and-focus");
                         Resources("alias-refreshed");
@@ -346,27 +346,27 @@ namespace PlanBDesktop.Testing
                         }
                         await ComponentScenario.Present(bar);
                         await LoadedWidgets();
-                        var clock = Descendants<Clock>(bar.Surface).Single(); var programs = Descendants<MenuItem>(bar.Surface).First(m => Equals(m.Header, Common.Localization.DisplayString.sProgramsMenu));
+                        var clock = Descendants<Clock>(bar.Surface).Single(); var places = Descendants<MenuItem>(bar.Surface).First(m => Equals(m.Header, Common.Localization.DisplayString.sPlacesMenu));
                         var clockTimer = (System.Windows.Threading.DispatcherTimer)typeof(Clock).GetField("_clock", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(clock);
-                        Require(programs.IsLoaded && clockTimer?.IsEnabled == true, "identity-baseline-is-loaded-and-running");
+                        Require(places.IsLoaded && clockTimer?.IsEnabled == true, "identity-baseline-is-loaded-and-running");
                         stage = "privacy-positive-control";
-                        object originalHeader = programs.Header; string originalName = AutomationProperties.GetName(programs);
+                        object originalHeader = places.Header; string originalName = AutomationProperties.GetName(places);
                         try
                         {
-                            programs.Header = "Budget-private-2026.xlsx"; AutomationProperties.SetName(programs, "Budget-private-2026.xlsx");
+                            places.Header = "Budget-private-2026.xlsx"; AutomationProperties.SetName(places, "Budget-private-2026.xlsx");
                             await ComponentScenario.Present(bar);
-                            var unsafeUia = await ProgramsRecoveryScenario.Uia(bar);
+                            var unsafeUia = await OwnedSurfaceCapture.Uia(bar);
                             Require(AppNamePrivacyFixtures.FindLeaks(unsafeUia.Select(row => row.Name + " " + row.Help)).Count > 0, "real-uia-detects-deliberately-unsafe-projection");
                         }
-                        finally { programs.Header = originalHeader; AutomationProperties.SetName(programs, originalName); }
-                        ManagedShell.Interop.NativeMethods.SetForegroundWindow(bar.Handle); programs.Focus();
-                        await Reload(Unified.Replace("['programs','quicklaunch']", "['quicklaunch','programs']"), () => layout.Windows.Count == 1);
+                        finally { places.Header = originalHeader; AutomationProperties.SetName(places, originalName); }
+                        ManagedShell.Interop.NativeMethods.SetForegroundWindow(bar.Handle); places.Focus();
+                        await Reload(Unified.Replace("['places','quicklaunch']", "['quicklaunch','places']"), () => layout.Windows.Count == 1);
                         await LoadedWidgets();
                         Require(ReferenceEquals(bar, layout.Windows.Single()) && bar.Handle == handle, "reorder-retains-native-owner");
                         Require(ReferenceEquals(clock, Descendants<Clock>(bar.Surface).Single()), "reorder-retains-clock-view");
                         Require(ReferenceEquals(clockTimer, typeof(Clock).GetField("_clock", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(clock)), "reorder-retains-clock-timer");
                         Require(clockTimer.IsEnabled, "retained-clock-timer-stays-running");
-                        Require(programs.IsKeyboardFocused, "reorder-retains-root-focus");
+                        Require(places.IsKeyboardFocused, "reorder-retains-root-focus");
                         stage = "native-rollback"; var beforeFault = HostedDesktopNative.WorkArea(); Observe("before-native-fault");
                         int registrationFaults = 0;
                         layout.Checkpoint = id => { if (id == "registered-tasks") { registrationFaults++; throw new InvalidOperationException("synthetic-registration-fault"); } };
@@ -408,28 +408,28 @@ namespace PlanBDesktop.Testing
                         MenuItem navigationRoot = null;
                         await Until(() =>
                         {
-                            navigationRoot = Descendants<MenuItem>(navigation.Surface).FirstOrDefault(root => Equals(root.Header, Common.Localization.DisplayString.sProgramsMenu));
+                            navigationRoot = Descendants<MenuItem>(navigation.Surface).FirstOrDefault(root => Equals(root.Header, Common.Localization.DisplayString.sPlacesMenu));
                             return navigationRoot?.IsLoaded == true && navigationRoot.IsVisible && navigationRoot.IsEnabled && navigationRoot.HasItems &&
                                 navigationRoot.ActualWidth > 0 && PresentationSource.FromVisual(navigationRoot) is HwndSource;
-                        }, "separate-programs-root-loaded-and-presented");
+                        }, "separate-places-root-loaded-and-presented");
                         void InputState(string id)
                         {
                             if (inputStates.Count < 48) inputStates.Add(new { stage = id, input = PhysicalInputFixture.Observe(navigation, navigationRoot) });
                         }
-                        navigationRoot.SubmenuOpened += (_, args) => { if (ReferenceEquals(args.Source, navigationRoot)) InputState("programs-submenu-opened"); };
-                        navigationRoot.SubmenuClosed += (_, args) => { if (ReferenceEquals(args.Source, navigationRoot)) InputState("programs-submenu-closed"); };
-                        navigationRoot.Loaded += (_, _) => InputState("programs-root-loaded");
-                        navigationRoot.Unloaded += (_, _) => InputState("programs-root-unloaded");
+                        navigationRoot.SubmenuOpened += (_, args) => { if (ReferenceEquals(args.Source, navigationRoot)) InputState("places-submenu-opened"); };
+                        navigationRoot.SubmenuClosed += (_, args) => { if (ReferenceEquals(args.Source, navigationRoot)) InputState("places-submenu-closed"); };
+                        navigationRoot.Loaded += (_, _) => InputState("places-root-loaded");
+                        navigationRoot.Unloaded += (_, _) => InputState("places-root-unloaded");
                         Native.SetForegroundWindow(navigation.Handle);
-                        await Until(() => PhysicalInputFixture.IsForeground(navigation), "programs-dispatch-owner-native-foreground");
-                        InputState("before-programs-toggle");
-                        Require(navigation.ToggleNavigation(true), "actual-programs-popup-open");
-                        InputState("immediately-after-programs-toggle");
+                        await Until(() => PhysicalInputFixture.IsForeground(navigation), "places-dispatch-owner-native-foreground");
+                        InputState("before-places-toggle");
+                        Require(navigation.ToggleNavigation(), "actual-places-popup-open");
+                        InputState("immediately-after-places-toggle");
                         await Until(() => navigation.IsConfigurationPopupOpen, "popup-is-open");
-                        InputState("after-programs-toggle");
+                        InputState("after-places-toggle");
                         requestedLayout = Unified; File.WriteAllText(desktop, Unified); var pending = coordinator.ReloadAsync(); await Until(Deferred, "popup-reload-is-deferred");
                         Require(layout.Windows.Count == 2, "open-popup-keeps-previous-generation");
-                        navigation.ToggleNavigation(true); await pending; await Until(() => layout.Windows.Count == 1 && coordinator.Diagnostic == null, "popup-close-applies-current-generation");
+                        navigation.ToggleNavigation(); await pending; await Until(() => layout.Windows.Count == 1 && coordinator.Diagnostic == null, "popup-close-applies-current-generation");
                         stage = "pending-task-hover"; settings.TaskbarGroupingStyle = 2;
                         bar = (HorizontalBarWindow)layout.Windows.Single();
                         await Until(() => Descendants<TaskButton>(bar.Surface).Any(button => button.IsVisible && button.WindowGroup?.Count == 2), "owned-group-is-realized");
@@ -438,7 +438,7 @@ namespace PlanBDesktop.Testing
                         Require(SetCursorPos((int)hover.X, (int)hover.Y), "native-pointer-enters-owned-task");
                         var hoverTimer = (System.Windows.Threading.DispatcherTimer)typeof(TaskButton).GetField("thumbTimer", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(grouped);
                         await Until(() => hoverTimer.IsEnabled, "actual-task-hover-delay-pending");
-                        Require(Candidate(Unified.Replace("['programs','quicklaunch']", "['quicklaunch','programs']")).Apply(settings.Configuration).Applied, "reload-cancels-pending-task-hover");
+                        Require(Candidate(Unified.Replace("['places','quicklaunch']", "['quicklaunch','places']")).Apply(settings.Configuration).Applied, "reload-cancels-pending-task-hover");
                         Require(!hoverTimer.IsEnabled && grouped.ThumbWindow == null, "retired-hover-cancelled-before-pointer-moves");
                         // A layout/grouping change can realize another control
                         // under a stationary pointer. That is a new hover, not
@@ -452,9 +452,9 @@ namespace PlanBDesktop.Testing
                         Observe("before-autohide-reload");
                         stage = "pending-auto-hide";
                         await Reload(Unified + "autohide=true\n", () => layout.Windows.Single().AppBarMode == AppBarMode.AutoHide); Observe("autohide-work-area");
-                        bar = (HorizontalBarWindow)layout.Windows.Single(); Require(bar.ToggleNavigation(true), "autohide-opens-real-popup");
+                        bar = (HorizontalBarWindow)layout.Windows.Single(); Require(bar.ToggleNavigation(), "autohide-opens-real-popup");
                         await Until(() => bar.IsConfigurationPopupOpen, "autohide-popup-open");
-                        var popupRoot = Descendants<MenuItem>(bar.Surface).First(m => Equals(m.Header, Common.Localization.DisplayString.sProgramsMenu));
+                        var popupRoot = Descendants<MenuItem>(bar.Surface).First(m => Equals(m.Header, Common.Localization.DisplayString.sPlacesMenu));
                         var popup = MenuCompositionScenario.Popup(popupRoot);
                         await Until(() => popup.Child is FrameworkElement element && element.IsLoaded && element.ActualWidth > 0 && PresentationSource.FromVisual(element) != null, "autohide-popup-native-ready");
                         Require(popup.Child is FrameworkElement, "owned-autohide-popup-surface");
@@ -466,8 +466,8 @@ namespace PlanBDesktop.Testing
                         var surfaceOrigin = bar.Surface.PointToScreen(new Point());
                         Require(surfaceOrigin.Y >= bar.Screen.Bounds.Top && surfaceOrigin.Y + bar.Surface.ActualHeight * bar.DpiScale <= bar.Screen.Bounds.Bottom &&
                             HostedDesktopNative.IsWindowVisible(((HwndSource)PresentationSource.FromVisual(child)).Handle), "popup-and-revealed-bar-remain-physically-onscreen");
-                        bar.ToggleNavigation(true); await Until(() => !bar.IsConfigurationPopupOpen, "autohide-popup-closed");
-                        bar = (HorizontalBarWindow)layout.Windows.Single(); Require(bar.ToggleNavigation(true), "pending-unhide-action-accepted");
+                        bar.ToggleNavigation(); await Until(() => !bar.IsConfigurationPopupOpen, "autohide-popup-closed");
+                        bar = (HorizontalBarWindow)layout.Windows.Single(); Require(bar.ToggleNavigation(), "pending-unhide-action-accepted");
                         Require(Candidate(Unified).Apply(settings.Configuration).Applied, "layout-reload-during-pending-timer");
                         await Task.Delay(400); Require(!bar.IsConfigurationPopupOpen, "retired-delayed-action-cancelled");
                         await Reload(Unified, () => layout.Windows.Single().AppBarMode == AppBarMode.Normal);
@@ -477,7 +477,7 @@ namespace PlanBDesktop.Testing
                         Require(layout.Windows.Select(w => w.Handle).SequenceEqual(safeHandles) && HostedDesktopNative.WorkArea().SequenceEqual(safeArea), "invalid-file-retains-native-generation");
                         Require(File.ReadAllText(desktop) == invalid, "invalid-file-never-rewritten");
                         stage = "dormant-original"; settings.EnableTaskbar = false;
-                        await Reload("schema=1\n[menubar]\nleft=['programs']\nright=['clock']", () => layout.Windows.Count == 1);
+                        await Reload("schema=1\n[menubar]\nleft=['places']\nright=['clock']", () => layout.Windows.Count == 1);
                         await Until(() => HostedDesktopNative.IsWindowVisible(HostedDesktopNative.ExplorerTaskbar()), "disabled-taskbar-physically-restores-explorer");
                         Require(!shell.ShellManager.ExplorerHelper.HideExplorerTaskbar, "disable-restores-explorer");
                         settings.TaskbarButtonHeight = 34; settings.TaskbarIconSize = ManagedShell.Common.Enums.IconSize.Small;
@@ -524,19 +524,19 @@ namespace PlanBDesktop.Testing
                         var overflowUia = await PopupUia(overflowPopup);
                         Require(AppNamePrivacyFixtures.FindLeaks(overflowUia.Select(row => row.Name + " " + row.Help)).Count == 0 && overflowUia.Any(row => row.Name.Contains("Code") && !row.Offscreen), "overflow-keeps-real-safe-task-actions");
                         Require(overflowUia.Any(row => row.Focused && !row.Offscreen), "native-keyboard-focus-enters-overflow");
-                        var hiddenPrograms = Descendants<MenuItem>(overflowPopup.Child).First(root => Equals(root.Header, Common.Localization.DisplayString.sProgramsMenu));
+                        var hiddenPlaces = Descendants<MenuItem>(overflowPopup.Child).First(root => Equals(root.Header, Common.Localization.DisplayString.sPlacesMenu));
                         bar.Surface.CloseOverflow();
                         // Popup.IsOpen changes before WPF finishes hiding its
                         // animated native presentation. Observe the settled
                         // closed state before testing the hotkey's reveal.
-                        await Until(() => !bar.Surface.IsOverflowOpen && !overflowPopup.IsOpen && !hiddenPrograms.IsVisible &&
+                        await Until(() => !bar.Surface.IsOverflowOpen && !overflowPopup.IsOpen && !hiddenPlaces.IsVisible &&
                             (PresentationSource.FromVisual(overflowPopup.Child) is not HwndSource closedSource ||
-                                !HostedDesktopNative.IsWindowVisible(closedSource.Handle)), "programs-root-is-in-closed-overflow");
-                        Require(bar.ToggleNavigation(true), "hotkey-reveals-overflow-root");
-                        await Until(() => hiddenPrograms.IsSubmenuOpen && hiddenPrograms.IsVisible, "hidden-root-remains-reachable");
-                        bar.ToggleNavigation(true); bar.Surface.CloseOverflow(); bar.Surface.MaxWidth = double.PositiveInfinity; await ComponentScenario.Present(bar);
+                                !HostedDesktopNative.IsWindowVisible(closedSource.Handle)), "places-root-is-in-closed-overflow");
+                        Require(bar.ToggleNavigation(), "hotkey-reveals-overflow-root");
+                        await Until(() => hiddenPlaces.IsSubmenuOpen && hiddenPlaces.IsVisible, "hidden-root-remains-reachable");
+                        bar.ToggleNavigation(); bar.Surface.CloseOverflow(); bar.Surface.MaxWidth = double.PositiveInfinity; await ComponentScenario.Present(bar);
                         stage = "capture-normal";
-                        var uia = await ProgramsRecoveryScenario.Uia(bar);
+                        var uia = await OwnedSurfaceCapture.Uia(bar);
                         Require(AppNamePrivacyFixtures.FindLeaks(uia.Select(row => row.Name + " " + row.Help)).Count == 0, "horizontal-uia-is-safe");
                         Require(uia.Any(row => row.Type == "ControlType.MenuItem" && !row.Offscreen), "real-uia-navigation-visible");
                         Require(uia.Any(row => row.Name.Contains("Code") && !row.Offscreen), "safe-synthetic-code-rows-visible-in-uia");
@@ -564,7 +564,7 @@ namespace PlanBDesktop.Testing
                         Require(File.ReadAllText(profile.AppGrabberFile) == catalogXml && File.ReadAllText(profile.AppGrabberFile + ".bak") == catalogXml, "synthetic-catalog-and-backup-unchanged");
                         report["status"] = "passed";
                     }
-                    catch (Exception error) { report["captureFailure"] = ProgramsRecoveryScenario.CaptureFailure.PublicEvidence(error); report["failure"] = new { stage, active, detail = ComponentFailure.Describe(error) }; Observe("failure"); }
+                    catch (Exception error) { report["captureFailure"] = OwnedSurfaceCapture.CaptureFailure.PublicEvidence(error); report["failure"] = new { stage, active, detail = ComponentFailure.Describe(error) }; Observe("failure"); }
                     finally
                     {
                         layout.Checkpoint = _ => { }; layout.ApplyFailureCheckpoint = _ => { }; taskService.PresentationCheckpoint = _ => { };
@@ -580,7 +580,7 @@ namespace PlanBDesktop.Testing
                 }));
                 app.Run();
             }
-            catch (Exception error) { report["captureFailure"] = ProgramsRecoveryScenario.CaptureFailure.PublicEvidence(error); report["failure"] = new { stage, active, detail = ComponentFailure.Describe(error) }; }
+            catch (Exception error) { report["captureFailure"] = OwnedSurfaceCapture.CaptureFailure.PublicEvidence(error); report["failure"] = new { stage, active, detail = ComponentFailure.Describe(error) }; }
             finally
             {
                 SetCursorPos(initialCursor.X, initialCursor.Y);
@@ -602,12 +602,12 @@ namespace PlanBDesktop.Testing
         }
         private static IEnumerable<T> Descendants<T>(DependencyObject root) where T : DependencyObject
         { if (root is T value) yield return value; for (int i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++) foreach (var child in Descendants<T>(VisualTreeHelper.GetChild(root, i))) yield return child; }
-        private static async Task<List<ProgramsRecoveryScenario.UiaValue>> PopupUia(Popup popup)
+        private static async Task<List<OwnedSurfaceCapture.UiaValue>> PopupUia(Popup popup)
         {
             var handle = ((HwndSource)PresentationSource.FromVisual(popup.Child)).Handle;
             return await Task.Run(() =>
             {
-                var result = new List<ProgramsRecoveryScenario.UiaValue>();
+                var result = new List<OwnedSurfaceCapture.UiaValue>();
                 var root = AutomationElement.FromHandle(handle);
                 foreach (AutomationElement element in root.FindAll(TreeScope.Subtree, System.Windows.Automation.Condition.TrueCondition))
                 {

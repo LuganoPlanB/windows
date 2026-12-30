@@ -10,7 +10,6 @@ namespace PlanBDesktop.Services
 {
     public class SettingsUIService : ISettingsUIService
     {
-        private readonly IAppGrabber _appGrabber;
         private readonly IPlanBApplication _planBApplication;
         private readonly ICommandService _commandService;
         private readonly ShellManagerService _shellManager;
@@ -22,9 +21,8 @@ namespace PlanBDesktop.Services
         private readonly ApplicationDiscoveryService _discovery;
         private readonly AliasEditorStore _aliases;
         internal SettingsUI SettingsUi;
-        public SettingsUIService(IPlanBApplication planBApplication, IAppGrabber appGrabber, IApplicationUpdateService updateService, ShellManagerService shellManager, IThemeService themeService, ICommandService commandService, Settings settings, WindowMetadataService metadata = null, DesktopConfigurationService configuration = null, ApplicationDiscoveryService discovery = null, AliasEditorStore aliases = null)
+        public SettingsUIService(IPlanBApplication planBApplication, IApplicationUpdateService updateService, ShellManagerService shellManager, IThemeService themeService, ICommandService commandService, Settings settings, WindowMetadataService metadata = null, DesktopConfigurationService configuration = null, ApplicationDiscoveryService discovery = null, AliasEditorStore aliases = null)
         {
-            _appGrabber = appGrabber;
             _planBApplication = planBApplication;
             _commandService = commandService;
             _shellManager = shellManager;
@@ -54,7 +52,7 @@ namespace PlanBDesktop.Services
                 }, PlanBDesktop.Common.Localization.DisplayString.sSettings_Taskbar_GroupByApplication);
                 try
                 {
-                    SettingsUi = new SettingsUI(_planBApplication, this, _shellManager, _updateService, _appGrabber, _themeService, _commandService, _settings, _configuration, editor);
+                    SettingsUi = new SettingsUI(_planBApplication, this, _shellManager, _updateService, _themeService, _commandService, _settings, _configuration, editor);
                 }
                 catch
                 {

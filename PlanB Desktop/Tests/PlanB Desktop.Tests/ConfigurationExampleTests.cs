@@ -62,7 +62,7 @@ namespace PlanBDesktop.Tests
             Assert.True(plan.Success, plan.Diagnostic?.ToString());
             return plan.Bars.Select(b => $"{b.Id}@{b.Monitor}:{b.Position}:{b.Size}:{string.Join(',', b.Start)}|{string.Join(',', b.Center)}|{string.Join(',', b.End)}").ToArray();
         }
-        private const string Menu = "menubar@synthetic-primary:Top:23:plan-b,programs,places|stacks|tray,volume,console,clock,search,compatibility";
+        private const string Menu = "menubar@synthetic-primary:Top:23:plan-b,places|stacks|tray,volume,console,clock,search,compatibility";
         private const string Tasks = "taskbar@synthetic-primary:Bottom:37:quicklaunch|windows|task-list";
 
         [Fact]
@@ -87,7 +87,7 @@ namespace PlanBDesktop.Tests
             string secondaryTasks = Tasks.Replace("synthetic-primary", "synthetic-secondary");
             string[] expected = name switch
             {
-                "combined" => new[] { "unified@synthetic-primary:Top:40:menu,programs,quicklaunch|windows,stacks|tray,clock,task-list" },
+                "combined" => new[] { "unified@synthetic-primary:Top:40:menu,places,quicklaunch|windows,stacks|tray,clock,task-list" },
                 "multi-monitor" => new[] { Menu, Menu.Replace("synthetic-primary", "synthetic-secondary"), Tasks, secondaryTasks },
                 "vertical-launcher" => new[] { Menu, "launcher@synthetic-primary:Left:64:quicklaunch||task-list", "taskbar@synthetic-primary:Bottom:37:|windows|",
                     "taskbar@synthetic-secondary:Bottom:37:|windows|" },
@@ -102,13 +102,17 @@ namespace PlanBDesktop.Tests
                 Assert.Empty(candidate.Aliases.Executables); Assert.Empty(candidate.Bindings.Entries);
                 return;
             }
-            Assert.Equal(new[] { "tools", "programs" }, candidate.Menus.Roots.Select(m => m.Id));
-            Assert.Equal(new[] { "shell.about", "settings", "categories" }, candidate.Menus.Menus[0].Items.Select(i => i.Target));
+            Assert.Equal(new[] { "tools", "places" }, candidate.Menus.Roots.Select(m => m.Id));
+            Assert.Equal(new[] { "shell.about", "settings" }, candidate.Menus.Menus[0].Items.Select(i => i.Target));
             Assert.Equal("shell.open-settings", Assert.Single(candidate.Menus.Menus[1].Items).Target);
-            Assert.Equal("categories", candidate.Menus.Menus[2].Source);
-            Assert.Equal("programs", candidate.Menus.Menus[3].Source);
+            Assert.Equal(3, candidate.Menus.Menus.Count);
+            var places = candidate.Menus.Menus[2];
+            Assert.Equal("places", places.Id);
+            Assert.Equal("places", places.Source);
+            Assert.Equal("sPlacesMenu", places.Caption.ResourceKey);
+            Assert.Empty(places.Items);
             var actions = new CatalogActions();
-            Assert.NotNull(MenuConfigurationBinding.Bind(candidate.Menus, actions, new EmptyTargets(), new HashSet<string>(), new HashSet<string>(), out var error));
+            Assert.NotNull(MenuConfigurationBinding.Bind(candidate.Menus, actions, new EmptyTargets(), new HashSet<string>(), out var error));
             Assert.Null(error);
             Assert.Null(BindingActionValidation.Validate(candidate.Bindings, actions, new HashSet<BindingChord>()));
             var binding = Assert.Single(candidate.Bindings.Entries);
@@ -121,10 +125,10 @@ namespace PlanBDesktop.Tests
             Assert.Equal("HH:mm", candidate.Appearance.ClockFormat); Assert.Equal("ddd dd MMM", candidate.Appearance.ClockDate);
             Assert.False(candidate.Snapshot.Privacy.TaskPreviews);
             Assert.Single(candidate.Rules.Rules);
-            var rule = candidate.Rules.Resolve(new("ExampleEditor.exe"), "Existing category", "Application", true);
+            var rule = candidate.Rules.Resolve(new("ExampleEditor.exe"), "Application", true);
             Assert.Equal("Editors", rule.Group.Value); Assert.False(rule.Previews.Value);
-            Assert.Equal("Existing category", rule.Category.Value);
-            Assert.True(candidate.Rules.Resolve(new("Other.exe"), null, "Application", true).Previews.Value);
+
+            Assert.True(candidate.Rules.Resolve(new("Other.exe"), "Application", true).Previews.Value);
         }
 
         [Theory]
@@ -155,7 +159,7 @@ namespace PlanBDesktop.Tests
                 roundtrip.Menus.Menus.Select(m => m.Id + ":" + m.Source + ":" + string.Join(',', m.Items.Select(i => i.Kind + ":" + i.Target))));
             Assert.Equal(original.Aliases.Executables, roundtrip.Aliases.Executables); Assert.Equal(original.Aliases.Aumids, roundtrip.Aliases.Aumids);
             Assert.Equal(original.Bindings.Entries.Select(b => (b.Chord, b.Action)), roundtrip.Bindings.Entries.Select(b => (b.Chord, b.Action)));
-            Assert.Equal(original.Rules.Resolve(new("ExampleEditor.exe"), "Existing", "Application", true), roundtrip.Rules.Resolve(new("ExampleEditor.exe"), "Existing", "Application", true));
+            Assert.Equal(original.Rules.Resolve(new("ExampleEditor.exe"), "Application", true), roundtrip.Rules.Resolve(new("ExampleEditor.exe"), "Application", true));
             Assert.Equal(0, SelectedProfileImport.Import(profile, Path.Combine(local, "selected", "settings.json"), Path.Combine(roaming, "selected-stacks.xml"), Path.Combine(roaming, "selected-programs.xml")));
             foreach (var file in before) Assert.Equal(file.Value, File.ReadAllBytes(file.Key));
             Assert.Equal(before.Keys.OrderBy(p => p), Directory.GetFiles(root, "*", SearchOption.AllDirectories).Where(p => !p.StartsWith(imported + Path.DirectorySeparatorChar, StringComparison.Ordinal)).OrderBy(p => p));
