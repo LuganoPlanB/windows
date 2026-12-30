@@ -423,6 +423,15 @@ namespace PlanBDesktop.Common.Localization
 
         public static string sSearch_Title => getString();
         public static string sDesktopSearch_Searching => getString();
+        public static string sDesktopSearch_FileMode => getString();
+        public static string sDesktopSearch_AppMode => getString();
+        public static string sDesktopSearch_AppSearching => getString();
+        public static string sDesktopSearch_AppNoMatches => getString();
+        public static string sDesktopSearch_AppUnavailable => getString();
+        public static string sDesktopSearch_RefreshApps => getString();
+        public static string sDesktopSearch_RefreshFailed => getString();
+        public static string sDesktopSearch_Clear => getString();
+        public static string sDesktopSearch_Results => getString();
         public static string sDesktopSearch_NoMatches => getString();
         public static string sDesktopSearch_Unavailable => getString();
         public static string sDesktopSearch_ShowMore => getString();

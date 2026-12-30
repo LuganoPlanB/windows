@@ -9,6 +9,7 @@ using PlanBDesktop.Infrastructure.Services;
 using PlanBDesktop.Common;
 using System;
 using System.Linq;
+using PlanBDesktop.AppGrabber;
 
 namespace PlanBDesktop.MenuBarExtensions
 {
@@ -19,6 +20,7 @@ namespace PlanBDesktop.MenuBarExtensions
         private readonly ShellManagerService _shellManager;
         private readonly WindowMetadataService _metadata;
         private readonly MenuBarWidgetService _widgets;
+        private readonly IAppGrabber _catalog;
         private bool _started;
 
         public List<IMenuBarExtension> MenuExtras { get; private set; }
@@ -26,13 +28,14 @@ namespace PlanBDesktop.MenuBarExtensions
         public MenuBarExtensionsShellExtension(IPlanBApplication planBApplication, ShellManagerService shellManagerService, Settings settings, WindowMetadataService metadata)
             : this(planBApplication, shellManagerService, settings, metadata, null) { }
 
-        public MenuBarExtensionsShellExtension(IPlanBApplication planBApplication, ShellManagerService shellManagerService, Settings settings, WindowMetadataService metadata = null, MenuBarWidgetService widgets = null)
+        public MenuBarExtensionsShellExtension(IPlanBApplication planBApplication, ShellManagerService shellManagerService, Settings settings, WindowMetadataService metadata = null, MenuBarWidgetService widgets = null, IAppGrabber catalog = null)
         {
             _planBApplication = planBApplication;
             _settings = settings;
             _shellManager = shellManagerService;
             _metadata = metadata;
             _widgets = widgets;
+            _catalog = catalog;
             MenuExtras = new List<IMenuBarExtension>();
         }
 
@@ -43,7 +46,7 @@ namespace PlanBDesktop.MenuBarExtensions
                                 new VolumeMenuBarExtension(_settings),
                                 new ConsoleMenuBarExtension(),
                                 new ClockMenuBarExtension(_settings),
-                                new SearchMenuBarExtension(_settings));
+                                new SearchMenuBarExtension(_settings, _catalog));
 
             MenuExtras.AddTo(_planBApplication.MenuBarExtensions);
             _started = true;

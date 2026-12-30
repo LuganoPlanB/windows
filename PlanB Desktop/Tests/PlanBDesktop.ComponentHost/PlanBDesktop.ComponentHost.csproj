@@ -38,6 +38,7 @@
     <Compile Include="../../../scripts/PhysicalInstalled.Contract.cs" Link="PhysicalInstalled.Contract.cs" />
     <Compile Include="../../../scripts/PhysicalDesktop.Native.cs" Link="PhysicalDesktop.Native.cs" />
     <Compile Include="../PlanB Desktop.Tests/Fixtures/AppNamePrivacyFixtures.cs" Link="AppNamePrivacyFixtures.cs" />
+    <Compile Include="../PlanB Desktop.Tests/Fixtures/LauncherSearchOracle.cs" Link="LauncherSearchOracle.cs" />
     <Compile Include="../PlanB Desktop.Tests/Fixtures/SelectedProfileImport.cs" Link="SelectedProfileImport.cs" />
     <Compile Include="../PlanB Desktop.Tests/Fixtures/RenderedAppearanceProbe.cs" Link="RenderedAppearanceProbe.cs" />
   </ItemGroup>

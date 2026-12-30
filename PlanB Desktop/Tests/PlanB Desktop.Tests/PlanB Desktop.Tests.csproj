@@ -18,6 +18,8 @@
     <None Include="../../../samples/Configuration/**/*.toml" Link="configuration-examples/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="Never" />
     <None Include="../../../samples/ScriptingFeasibility/desktop.toml" Link="script-feasibility/desktop.toml" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="Never" />
     <Compile Include="../PlanBDesktop.ComponentHost/SyntheticCaptureBackdrop.cs" Link="SyntheticCaptureBackdrop.cs" />
+    <Compile Include="../PlanBDesktop.ComponentHost/SearchScenarioProtocol.cs" Link="SearchScenarioProtocol.cs" />
+    <Compile Include="../PlanBDesktop.ComponentHost/SearchSurfaceGeometry.cs" Link="SearchSurfaceGeometry.cs" />
     <Compile Include="../PlanBDesktop.ComponentHost/InstalledControllerDispatcher.cs" Link="InstalledControllerDispatcher.cs" />
     <Compile Include="../PlanBDesktop.ComponentHost/InstalledControllerDpiScope.cs" Link="InstalledControllerDpiScope.cs" />
     <Compile Include="../PlanBDesktop.ComponentHost/InstalledUiaSelection.cs" Link="InstalledUiaSelection.cs" />

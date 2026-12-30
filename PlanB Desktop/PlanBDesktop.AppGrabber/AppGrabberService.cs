@@ -16,6 +16,7 @@ using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Threading;
 using System.Windows;
 using System.Windows.Data;
 
@@ -172,7 +173,23 @@ namespace PlanBDesktop.AppGrabber
             return mergeLists(listsToMerge);
         }
 
-        private List<ApplicationInfo> getStoreApps()
+        // Search supplies its own STA worker and snapshot lifetime. Keep discovery
+        // independent from the DependencyObject catalog and its editor/persistence.
+        internal static IReadOnlyList<ApplicationInfo> HarvestApplications(CancellationToken token = default) =>
+            HarvestApplications(searchLocations, () => GetStoreApps(), token);
+
+        internal static IReadOnlyList<ApplicationInfo> HarvestApplications(IEnumerable<string> roots,
+            Func<IReadOnlyList<ApplicationInfo>> registered, CancellationToken token)
+        {
+            var apps = new List<ApplicationInfo>();
+            foreach (string root in roots) { token.ThrowIfCancellationRequested(); apps.AddRange(GenerateAppList(root, true, token)); }
+            token.ThrowIfCancellationRequested(); apps.AddRange(registered()); token.ThrowIfCancellationRequested();
+            return apps.ToArray();
+        }
+
+        private List<ApplicationInfo> getStoreApps() => GetStoreApps();
+
+        private static List<ApplicationInfo> GetStoreApps()
         {
             List<ApplicationInfo> storeApps = new List<ApplicationInfo>();
 
@@ -220,21 +237,25 @@ namespace PlanBDesktop.AppGrabber
             }
         }
 
-        private List<ApplicationInfo> generateAppList(string directory)
+        private List<ApplicationInfo> generateAppList(string directory) => GenerateAppList(directory, false);
+
+        private static List<ApplicationInfo> GenerateAppList(string directory, bool strict, CancellationToken token = default)
         {
             List<ApplicationInfo> rval = new List<ApplicationInfo>();
             ShellFolder folder = null;
 
             try
             {
+                token.ThrowIfCancellationRequested();
                 folder = new ShellFolder(directory, IntPtr.Zero, false, false);
 
                 foreach (var file in folder.Files)
                 {
+                    token.ThrowIfCancellationRequested();
                     if (file.IsFolder)
                     {
                         if (!file.Path.ToLower().EndsWith("\\startup"))
-                            rval.AddRange(generateAppList(file.Path));
+                            rval.AddRange(GenerateAppList(file.Path, strict, token));
                     }
                     else
                     {
@@ -244,7 +265,7 @@ namespace PlanBDesktop.AppGrabber
                     }
                 }
             }
-            catch (Exception)
+            catch (Exception) when (!strict)
             {
                 ShellLogger.Warning("AppGrabber: operation unavailable.");
             }

@@ -40,33 +40,45 @@
         "resolved": "8.0.1",
         "contentHash": "02I0BXo1kmMBgw03E8Hu4K6nTqur4wpQdcDZrndczPzY2fEoGvlinE35AWbyzLZ2h2IksEZ6an4tVt3hi9j1oA=="
       },
+      "planbdesktop.appgrabber": {
+        "type": "Project",
+        "dependencies": {
+          "PlanBDesktop.Application": "[1.0.0, )",
+          "PlanBDesktop.Common": "[1.0.0, )",
+          "PlanBDesktop.Infrastructure": "[1.0.0, )",
+          "PlanBDesktop.Interop": "[1.0.0, )"
+        }
+      },
       "planbdesktop.application": {
         "type": "Project"
       },
       "planbdesktop.common": {
         "type": "Project",
         "dependencies": {
-          "PlanBDesktop.Interop": "[1.0.0, )",
           "ManagedShell": "[0.0.379, )",
           "Microsoft.Extensions.Logging": "[8.0.1, )",
           "Microsoft.Extensions.Logging.Abstractions": "[8.0.3, )",
+          "PlanBDesktop.Interop": "[1.0.0, )",
           "Tomlyn": "[2.11.6, )"
         }
       },
       "planbdesktop.infrastructure": {
         "type": "Project",
         "dependencies": {
-          "PlanBDesktop.Application": "[1.0.0, )",
-          "PlanBDesktop.Common": "[1.0.0, )",
           "Microsoft.Extensions.Configuration.Abstractions": "[8.0.0, )",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[8.0.2, )",
           "Microsoft.Extensions.Hosting.Abstractions": "[8.0.1, )",
           "Microsoft.Extensions.Logging.Abstractions": "[8.0.3, )",
-          "System.ComponentModel.Composition": "[8.0.0, )",
-          "PlanBDesktop.Interop.WinSparkle": "[1.0.0, )"
+          "PlanBDesktop.Application": "[1.0.0, )",
+          "PlanBDesktop.Common": "[1.0.0, )",
+          "PlanBDesktop.Interop.WinSparkle": "[1.0.0, )",
+          "System.ComponentModel.Composition": "[8.0.0, )"
         }
       },
       "planbdesktop.interop": {
+        "type": "Project"
+      },
+      "planbdesktop.interop.winsparkle": {
         "type": "Project"
       },
       "ManagedShell": {
@@ -157,9 +169,6 @@
         "requested": "[2.11.6, )",
         "resolved": "2.11.6",
         "contentHash": "WWnd+AHvYU/aK5TbzeQHU6BW8NrdKI7woVUIVBFZoD2Ril+2lpDBCzj8K98Xo8FcAhYKiFfJBaCanA1lzTb0cA=="
-      },
-      "planbdesktop.interop.winsparkle": {
-        "type": "Project"
       }
     },
     "net10.0-windows7.0/win-x64": {

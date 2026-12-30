@@ -118,6 +118,7 @@ namespace PlanBDesktop.Testing
         {
             if (File.Exists(ProfileSettingsPath())) throw new InvalidOperationException("Existing application profile");
             return options["component"] == "DesktopTransitions" ? DesktopIntegratedScenario.Run(options) :
+                options["component"] == "Search" ? SearchScenario.Run(options) :
                 options["component"] == "DesktopComparison" ? DesktopComparisonWorkload.RunPhysical(options) :
                 options["component"] == "DesktopIntegrated" ? DesktopIntegratedScenario.Run(options) :
                 options["component"] == "WidgetSdkSample" ? WidgetSdkSampleScenario.Run(options) :

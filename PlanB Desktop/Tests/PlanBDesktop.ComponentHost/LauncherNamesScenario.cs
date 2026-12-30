@@ -116,7 +116,8 @@ namespace PlanBDesktop.Testing
                         AutomationProperties.SetAutomationId(results, "launcher-search-results");
                         Require(results.Items.Count == 2, "distinct-launch-profiles-in-search");
                         var matches = results.Items.Cast<ApplicationInfo>().ToArray();
-                        Require(matches[0].AccessibleName != matches[1].AccessibleName, "neutral-profile-ordinals");
+                        Require(LauncherSearchOracle.ProfilesMatch(matches, all.Single(item => item.Path == firstShortcut),
+                            all.Single(item => item.Path == secondShortcut), item => ((ApplicationInfo)item).AccessibleName), "neutral-profile-ordinals");
                         CatalogApplicationNames.Prepare(matches.Take(1));
                         Require(matches[0].AccessibleName == "Code (1)" && matches[1].AccessibleName == "Code (2)", "pin-ordinals-survive-narrow-search-scope");
                         var searchUia = await SearchRows(host, results, new[] { (matches[0], "Code (1)"), (matches[1], "Code (2)") }, "search-initial-current-peers");
@@ -124,7 +125,7 @@ namespace PlanBDesktop.Testing
                         Require(AppNamePrivacyFixtures.FindLeaks(searchUia.Select(v => v.Name + " " + v.Help)).Count == 0, "safe-search-uia-with-visible-results");
                         foreach (var item in matches)
                             Dispatch(results, item);
-                        Require(proxy.Launched.SequenceEqual(matches, ReferenceEqualityComparer.Instance), "production-menu-dispatch-keeps-action-reference");
+                        Require(LauncherSearchOracle.DispatchMatches(proxy.Launched, matches), "production-menu-dispatch-keeps-action-reference");
                         var otherCode = new ApplicationInfo { Path = Path.Combine(root, "another-profile.lnk"), Target = "Code.exe", Name = "title-CANARY-L1", Icon = matches[0].Icon };
                         all.Insert(0, otherCode);
                         search.Text = "Code (";
