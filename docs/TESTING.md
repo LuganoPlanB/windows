@@ -606,6 +606,15 @@ menu. Inspect both scales for wrapped errors, localized headings, focus, disable
 actions, navigation and restored entries. Captures contain only the unobstructed
 synthetic component crop. Assertion IDs and bounded failures remain in metadata.
 
+## Unified Search
+
+Use the [unified Search checks](search-unified-testing.md) for native session/view
+regressions, the true-parent paired performance runner and the independently
+reviewed physical `Search` scenario at both display/text targets. Existing hosted
+LauncherNames admission remains unchanged. The physical fixture captures both
+Search modes using synthetic data and controlled launch collaborators; no
+installed application or personal file is executed.
+
 ## Launcher application names
 
 The guarded component procedure accepts `-LauncherNames` with the same candidate

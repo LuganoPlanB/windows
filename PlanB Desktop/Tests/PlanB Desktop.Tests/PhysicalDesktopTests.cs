@@ -727,7 +727,7 @@ namespace PlanBDesktop.Tests
         { var review=Review();review.Scenario=scenario;Assert.Throws<PhysicalGuardException>(()=>PhysicalDesktopPolicy.ValidateReview(review,DateTimeOffset.UtcNow)); }
         [Theory]
         [InlineData("HorizontalBars")] [InlineData("TaskWidgets")] [InlineData("VerticalLauncher")] [InlineData("ApplicationRules")]
-        [InlineData("WidgetSdkSample")]
+        [InlineData("WidgetSdkSample")] [InlineData("Search")]
         public void OnlyAssignedPhysicalScenariosKeepAllReviewRequirements(string scenario)
         {
             var review = Review(); review.Scenario = scenario;

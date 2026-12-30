@@ -9,6 +9,7 @@
              xmlns:l10n="clr-namespace:PlanBDesktop.Common.Localization;assembly=PlanBDesktop.Common">
     <Menu Style="{StaticResource PlanBMenuBarMainContainerStyle}">
         <MenuItem x:Name="PlanBSearchMenu"
+                  AutomationProperties.Name="{Binding Path=(l10n:DisplayString.sSearch_Title)}"
                   Style="{DynamicResource PlanBMenuItemPlanBSearchMenuStyle}"
                   ItemContainerStyle="{StaticResource PlanBMenuItemContainerStyle}"
                   SubmenuOpened="FocusSearchBox">
@@ -17,7 +18,18 @@
                                        Fallback="{DynamicResource SearchIcon}" Tint="{DynamicResource MenuHeaderForeground}"
                                        Width="38" Height="22" />
             </MenuItem.Header>
-            <DockPanel>
+            <DockPanel Background="{DynamicResource SearchResultBackground0}">
+                <DockPanel DockPanel.Dock="Top" Margin="15,8,15,0">
+                    <Button Name="btnRefreshApps" DockPanel.Dock="Right" Margin="12,0,0,0" Padding="8,4"
+                            AutomationProperties.AutomationId="search-refresh-apps"
+                            Click="RefreshApps_Click" Content="{Binding Path=(l10n:DisplayString.sDesktopSearch_RefreshApps)}" Visibility="Collapsed" />
+                    <ComboBox Name="searchMode" MinWidth="160" HorizontalAlignment="Left" SelectedIndex="0"
+                              SelectionChanged="ModeChanged" AutomationProperties.AutomationId="search-mode"
+                              AutomationProperties.Name="{Binding Path=(l10n:DisplayString.sSearch_Title)}">
+                        <ComboBoxItem Content="{Binding Path=(l10n:DisplayString.sDesktopSearch_FileMode)}" />
+                        <ComboBoxItem Content="{Binding Path=(l10n:DisplayString.sDesktopSearch_AppMode)}" />
+                    </ComboBox>
+                </DockPanel>
                 <StackPanel Orientation="Horizontal"
                             FocusManager.FocusedElement="{Binding ElementName=searchStr}"
                             Background="{DynamicResource ResourceKey=SearchTitleBackground}">
@@ -34,11 +46,15 @@
                             <StackPanel Orientation="Horizontal">
                                 <TextBox Style="{StaticResource SearchTextBox}"
                                          Name="searchStr"
+                                         AutomationProperties.AutomationId="search-input"
+                                         AutomationProperties.Name="{Binding Path=(l10n:DisplayString.sSearch_Title)}"
                                          PreviewKeyDown="searchStr_KeyDown"
                                          PreviewLostKeyboardFocus="searchStr_PreviewLostKeyboardFocus" />
                                 <Button Style="{StaticResource SearchTextBoxClearButton}"
                                         Content="r"
                                         Name="btnClearSearch"
+                                        AutomationProperties.AutomationId="search-clear"
+                                        AutomationProperties.Name="{Binding Path=(l10n:DisplayString.sDesktopSearch_Clear)}"
                                         Click="btnClearSearch_Click" />
                             </StackPanel>
                         </Border>
@@ -61,6 +77,7 @@
                 </StackPanel>
                 <DockPanel>
                     <Button Name="btnBuildIndex"
+                            AutomationProperties.AutomationId="search-build-index"
                             DockPanel.Dock="Top"
                             Margin="15,4"
                             Padding="8,4"
@@ -69,6 +86,7 @@
                             Content="{Binding Path=(l10n:DisplayString.sDesktopSearch_BuildIndex)}" />
                     <Button Style="{StaticResource PlanBSearchResultsButtonStyle}"
                             Name="btnViewResults"
+                            AutomationProperties.AutomationId="search-more-results"
                             DockPanel.Dock="Bottom"
                             Visibility="Collapsed"
                             Click="btnViewResults_Click"
@@ -78,36 +96,42 @@
                                Margin="15,4"
                                MaxWidth="320"
                                Visibility="Collapsed"
-                               Foreground="{DynamicResource SearchResultSubtext}"
+                               Foreground="{DynamicResource SearchResultText}"
                                TextWrapping="Wrap"
                                AutomationProperties.LiveSetting="Polite" />
-                    <ListView BorderThickness="0"
+                    <controls:SearchResultsList BorderThickness="0"
                               Background="{x:Null}"
                               MinHeight="0"
                               MaxHeight="600"
                               HorizontalAlignment="Stretch"
                               Margin="-1"
                               AlternationCount="2"
-                              Name="lstSearchResults"
+                              x:Name="lstSearchResults"
+                              AutomationProperties.AutomationId="search-results"
+                              AutomationProperties.Name="{Binding Path=(l10n:DisplayString.sDesktopSearch_Results)}"
+                              PreviewKeyDown="Results_KeyDown"
                               VirtualizingStackPanel.VirtualizationMode="Recycling"
                               ScrollViewer.HorizontalScrollBarVisibility="Hidden">
                         <ListView.ItemContainerStyle>
                             <Style TargetType="ListViewItem"
                                    BasedOn="{StaticResource PlanBSearchResultsItemStyle}">
+                                <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
+                                <Setter Property="AutomationProperties.HelpText" Value="{Binding Name}" />
                                 <Setter Property="Template">
                                     <Setter.Value>
                                         <ControlTemplate TargetType="{x:Type ListViewItem}">
                                             <Border BorderBrush="Transparent"
                                                     BorderThickness="0"
                                                     Background="{TemplateBinding Background}">
-                                                <controls:SearchResult DataContext="{Binding}" />
+                                                <controls:SearchResult DataContext="{Binding}"
+                                                    Activation="{Binding Tag, RelativeSource={RelativeSource AncestorType={x:Type ListView}}}" />
                                             </Border>
                                         </ControlTemplate>
                                     </Setter.Value>
                                 </Setter>
                             </Style>
                         </ListView.ItemContainerStyle>
-                    </ListView>
+                    </controls:SearchResultsList>
                 </DockPanel>
             </DockPanel>
         </MenuItem>

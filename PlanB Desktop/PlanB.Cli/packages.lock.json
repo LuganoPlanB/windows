@@ -412,6 +412,7 @@
       "planbdesktop.menubarextensions": {
         "type": "Project",
         "dependencies": {
+          "PlanBDesktop.AppGrabber": "[1.0.0, )",
           "PlanBDesktop.Application": "[1.0.0, )",
           "PlanBDesktop.Common": "[1.0.0, )",
           "PlanBDesktop.Infrastructure": "[1.0.0, )",

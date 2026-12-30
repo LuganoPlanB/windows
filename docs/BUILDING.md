@@ -157,7 +157,17 @@ and packaged files. Inno Setup includes the DLL and its license notices.
 The [Microsoft Visual C++ x64 Redistributable](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist)
 is required to load the upstream DLL.
 
-Desktop Search indexes file and folder names on the local drive that contains
+The Search widget opens in **File search**. Select **App search** to search
+applications from the user and common Start Menus and registered packaged apps.
+The first App search reads the inventory; later typing reuses it. **Refresh apps**
+reads it again, retaining the previous results if refresh fails. Alias and
+application-name updates refresh captions without another inventory scan.
+Distinct shortcuts keep their original launch arguments and packaged actions
+keep their exact activation identity. Enter launches the current App result;
+Escape clears the query, then closes the popup. File search remains independent
+of App search and its inventory.
+
+File search indexes file and folder names on the local drive that contains
 the current user profile, usually `C:\`. For a profile on a network share,
 it scans `C:\`. **Build search index** starts the first libffssw scan. Plan B
 saves a private folder inventory in its local profile. On later launches,

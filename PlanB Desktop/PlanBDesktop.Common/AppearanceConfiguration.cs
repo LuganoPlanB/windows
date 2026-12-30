@@ -36,6 +36,11 @@ namespace PlanBDesktop.Common
             }
             Colors(Background, SystemColors.WindowBrush, "MenuBarBackground", "MenuBackgroundGradient", "TaskbarTopBackground", "TaskbarBottomBackground");
             Colors(Foreground, SystemColors.WindowTextBrush, "MenuHeaderForeground", "MenuItemForeground", "TaskbarItemForeground");
+            if (highContrast)
+            {
+                Colors(null, SystemColors.WindowBrush, "SearchResultBackground0", "SearchResultBackground1", "SearchTitleBackground");
+                Colors(null, SystemColors.WindowTextBrush, "SearchResultText", "SearchResultSubtext", "SearchTitleText");
+            }
             // Legacy highlighted templates share their normal foreground key.
             // Use the system window pair there rather than mixing WindowText
             // with Highlight, whose foreground is independently configurable.
