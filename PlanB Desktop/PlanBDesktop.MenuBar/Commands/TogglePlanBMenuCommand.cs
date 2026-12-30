@@ -42,7 +42,7 @@ namespace PlanBDesktop.MenuBar.Commands
             {
                 foreach (var window in services.SelectMany(service => service.Windows).Where(w => w.IsVisible && !w.IsClosing)
                     .OrderByDescending(w => CursorHelper.IsCursorOnScreen(w.Screen)).ThenByDescending(w => w.Screen.Primary))
-                    if (window.ToggleNavigation(false)) return true;
+                    if (window.ToggleNavigation()) return true;
                 return false;
             }
             if (_windowService == null)

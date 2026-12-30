@@ -150,13 +150,13 @@ namespace PlanBDesktop.Testing
                 }
                 window.DpiChanged += (_, _) => { dpiEvents++; app.Dispatcher.BeginInvoke(new Action(() => { if (!surfacesCleaned) PositionBetweenProbeRows(); })); };
                 navigationHost = new HorizontalRegionHost(); navigationHost.SetResourceReference(FrameworkElement.HeightProperty, "AppearanceMenuHeight");
-                navigationHost.Configure(new[] { "plan-b", "programs" }, Array.Empty<string>(), new[] { "clock" });
-                var context = new NavigationContext(catalog, commands, settings, null, () => 400, () => navigation.Open(true), (_, _) => throw new InvalidOperationException("Launch refused"));
+                navigationHost.Configure(new[] { "plan-b", "places" }, Array.Empty<string>(), new[] { "clock" });
+                var context = new NavigationContext(catalog, commands, settings, null, () => 400);
                 navigation = new NavigationBarPresentation(navigationHost, context, facade, null, null, null);
                 clock = new Clock(new ClockHost(window), settings); navigationHost.Attach("clock", "clock", clock); body.Children.Add(navigationHost);
                 taskHost = new HorizontalRegionHost { Height = 44 }; taskHost.Configure(Array.Empty<string>(), new[] { "windows" }, new[] { "task-list" });
                 tasks = new TaskbarWidgets(); widgets = new TaskWidgetRuntime();
-                var taskContext = new TaskWidgetContext(settings, catalog, null, null, window, "theme", Array.Empty<object>(), Array.Empty<object>(), widgets.Geometry,
+                var taskContext = new TaskWidgetContext(settings, catalog, null, window, "theme", Array.Empty<object>(), Array.Empty<object>(), widgets.Geometry,
                     () => new Rect(0, 0, window.ActualWidth, window.ActualHeight), () => 120, () => false,
                     () => window.Activate(), () => { }, () => { }, open => tasks.Popup.IsOpen = open, _ => { });
                 tasks.ConfigureLayout(taskHost, new[] { "windows", "task-list" }); tasks.Mount(widgets, taskContext);
@@ -238,19 +238,14 @@ namespace PlanBDesktop.Testing
                         Require(AreDpiAwarenessContextsEqual(GetWindowDpiAwarenessContext(new WindowInteropHelper(window).Handle), new IntPtr(-4)), "actual-window-per-monitor-v2");
                         PositionBetweenProbeRows(); await Until(BetweenProbeRows, "initial-native-bounds-between-probe-rows");
                         var menus = typeof(NavigationBarPresentation).GetField("menus", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(navigation);
-                        var programs = (ProgramsMenu)menus.GetType().GetField("programsMenuControl", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(menus);
-                        var programsRoot = (MenuItem)menus.GetType().GetField("ProgramsMenu", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(menus);
-                        var categories = (TabControl)programs.FindName("categorizedProgramsList");
-                        navigation.Open(true); await Until(() => programs.IsLoaded, "actual-programs-menu-loaded");
-                        categories.SelectedIndex = categories.Items.Count - 1;
-                        int selectedCategory = categories.SelectedIndex;
-                        Require(selectedCategory >= 0 && categories.Items.Count > 0, "actual-category-selection-nonempty");
-                        navigation.Open(true);
+                        var placesRoot = (MenuItem)menus.GetType().GetField("PlacesMenu", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(menus);
+                        Require(placesRoot.IsLoaded && placesRoot.IsVisible, "actual-places-root-presented");
                         stage = "reload";
                         await Reload("appearance={palette='test',font='Segoe UI',font_size=14,opacity=0.9,spacing=2}\nclock.format='HH:mm:ss'\nclock.date='ddd dd MMM WW'");
                         Require(diagnostic == null && AppearanceConfigurationState.Current.ClockFormat == "HH:mm:ss", "complete-live-candidate");
                         var clockText = (TextBlock)clock.FindName("dateText");
                         report["clock"] = new { formatSeparators = clockText.Text.Count(c => c == ':'), fontSize = clockText.FontSize, expectedFontSize = app.Resources["LargeFontSize"] };
+                        Require(placesRoot.IsLoaded && placesRoot.IsVisible, "actual-places-root-retained");
                         await Until(() => clockText.Text.Count(c => c == ':') == 2 && clockText.FontSize == (double)app.Resources["LargeFontSize"], "actual-clock-visible-format-and-font");
                         report["clock"] = new { formatSeparators = clockText.Text.Count(c => c == ':'), fontSize = clockText.FontSize, expectedFontSize = app.Resources["LargeFontSize"] };
                         var known = appearance.Overlay; int count = layouts;
@@ -262,7 +257,6 @@ namespace PlanBDesktop.Testing
                         known = appearance.Overlay;
                         await Reload("appearance={background='#ffffff',font_size=99}\nclock.format='ss'");
                         Require(diagnostic != null && ReferenceEquals(known, appearance.Overlay) && AppearanceConfigurationState.Current.ClockFormat == "WW", "bad-last-token-preserves-resources-and-clock");
-                        Require(categories.SelectedIndex == selectedCategory, "actual-menu-selection-retained");
                         await Reload("appearance={palette='test',font_size=18,spacing=3}\nclock.format='HH:mm'\nclock.date='ddd dd MMM'");
                         stage = "compensation";
                         EventHandler reject = (_, _) => { if (AppearanceConfigurationState.Current.FontSize == 20) throw new InvalidOperationException("owned fault"); };
@@ -309,8 +303,8 @@ namespace PlanBDesktop.Testing
                         await Until(() => SystemParameters.HighContrast == ((originalContrast.Flags & 1) != 0) &&
                             ((originalContrast.Flags & 1) != 0 || app.Resources["MenuBarBackground"] is SolidColorBrush restored && restored.Color == Color.FromRgb(0x33, 0x44, 0x55)), "original-high-contrast-restored");
                         stage = "usability";
-                        Require(clock.ActiveTimerCount == 1 && navigation.HasRoot(true), "production-menu-clock-survive");
-                        navigation.Open(true); await Task.Delay(150); navigation.Open(true);
+                        Require(clock.ActiveTimerCount == 1 && navigation.HasRoot(), "production-menu-clock-survive");
+                        navigation.Open(); await Task.Delay(150); navigation.Open();
                         navigationHost.Width = 100; navigationHost.UpdateLayout();
                         var overflow = Descendants<ToggleButton>(navigationHost).First(button => Equals(button.Content, "\u2026"));
                         Require(overflow.Visibility == Visibility.Visible, "actual-region-overflow-after-theme");
@@ -322,14 +316,14 @@ namespace PlanBDesktop.Testing
                         ManagedShell.Interop.NativeMethods.SetForegroundWindow(new WindowInteropHelper(window).Handle); window.Activate();
                         Require(tasks.ListButton.Focus(), "actual-task-list-keyboard-focus"); await ComponentScenario.Present(window);
                         Require(clock.ActiveTimerCount == 1, "one-clock-timer-after-overflow-remount");
-                        var programsText = Descendants<TextBlock>(programsRoot).First(value => value.Text == PlanBDesktop.Common.Localization.DisplayString.sProgramsMenu);
-                        programsRoot.Height = 22; window.UpdateLayout();
-                        Require(!RenderedAppearanceProbe.Text(programsText, window).Fits, "rendered-text-guard-detects-legacy-header-clip");
-                        programsRoot.ClearValue(FrameworkElement.HeightProperty); window.UpdateLayout(); await ComponentScenario.Present(window);
-                        var programRender = RenderedAppearanceProbe.Text(programsText, window);
+                        var placesText = Descendants<TextBlock>(placesRoot).First(value => value.Text == PlanBDesktop.Common.Localization.DisplayString.sPlacesMenu);
+                        placesRoot.Height = 22; window.UpdateLayout();
+                        Require(!RenderedAppearanceProbe.Text(placesText, window).Fits, "rendered-text-guard-detects-legacy-header-clip");
+                        placesRoot.ClearValue(FrameworkElement.HeightProperty); window.UpdateLayout(); await ComponentScenario.Present(window);
+                        var programRender = RenderedAppearanceProbe.Text(placesText, window);
                         var clockRender = RenderedAppearanceProbe.Text(clockText, window);
-                        report["renderedText"] = new { programs = programRender, clock = clockRender, menuHeight = app.Resources["AppearanceMenuHeight"], headerHeight = app.Resources["AppearanceMenuHeaderHeight"] };
-                        Require(programsText.IsVisible && clockText.IsVisible && programRender.Fits && clockRender.Fits, "actual-programs-clock-glyphs-fully-unclipped");
+                        report["renderedText"] = new { places = programRender, clock = clockRender, menuHeight = app.Resources["AppearanceMenuHeight"], headerHeight = app.Resources["AppearanceMenuHeaderHeight"] };
+                        Require(placesText.IsVisible && clockText.IsVisible && programRender.Fits && clockRender.Fits, "actual-places-clock-glyphs-fully-unclipped");
                         var cue = tasks.ListButton.Template?.FindName("KeyboardFocusCue", tasks.ListButton) as FrameworkElement;
                         var icon = tasks.ListButton.Content as Image;
                         object VisualState(FrameworkElement element)
@@ -372,7 +366,7 @@ namespace PlanBDesktop.Testing
                             RenderedAppearanceProbe.VisibleBounds(icon, window).Width >= icon.ActualWidth - 0.5 &&
                             RenderedAppearanceProbe.VisibleBounds(icon, window).Height >= icon.ActualHeight - 0.5 && RenderedAppearanceProbe.InkPixels(icon) > 0,
                             "actual-task-list-icon-and-painted-focus-cue-visible");
-                        var uia = await ProgramsRecoveryScenario.Uia(window);
+                        var uia = await OwnedSurfaceCapture.Uia(window);
                         Require(uia.Any(row => row.Focused && !row.Offscreen), "real-focused-uia");
                         await Until(() => HostedDesktopNative.WorkArea().SequenceEqual(beforeArea), "no-native-work-area-change");
                         Require(!Directory.Exists(ApplicationIdentity.Profile.LocalDirectory) && !Directory.Exists(ApplicationIdentity.Profile.RoamingDirectory), "canonical-profiles-remain-absent");

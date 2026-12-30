@@ -49,7 +49,6 @@ caller IDs and MainMenuLayout order remain unchanged.
 | `shell.hibernate` | `Hibernate` |
 | `shell.lock` | `Lock` |
 | `shell.log-off` | `LogOff` |
-| `shell.open-app-grabber` | `OpenAppGrabber` |
 | `shell.open-settings` | `OpenPlanBSettings` |
 | `shell.open-control-panel` | `OpenControlPanel` |
 | `shell.open-windows-settings` | `OpenWindowsSettings` |
@@ -71,10 +70,8 @@ caller IDs and MainMenuLayout order remain unchanged.
 | `shell.open-personalize-control-panel` | `OpenPersonalizeControlPanel` |
 | `shell.open-programs-control-panel` | `OpenProgramsControlPanel` |
 | `shell.task-view` | `TaskView` |
-| `shell.add-to-programs` | `AddToPrograms` |
 | `shell.add-to-quick-launch` | `AddToQuickLaunch` |
 | `shell.toggle-menu` | `TogglePlanBMenu` |
-| `shell.toggle-programs-menu` | `ToggleProgramsMenu` |
 | `shell.toggle-search` | `ToggleSearch` |
 
 ## Configurable actions
@@ -127,7 +124,7 @@ The dedicated native launcher makes one CreateProcess-style attempt at the exact
 approved image, with `UseShellExecute=false`, no arguments, shell verb, runas,
 shortcut fallback or retry. It never writes admin preferences or the catalog.
 An elevation-required executable fails through normal process creation.
-Existing Programs and Quick Launch handlers retain their existing behavior.
+Quick Launch uses the stored pin action and exact target when dispatching.
 
 Window references are temporary and belong to the current source object,
 collection generation, HWND, PID and process-start identity. Collection changes

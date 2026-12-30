@@ -8,10 +8,9 @@ using ManagedShell.Common.Enums;
 namespace PlanBDesktop.Common
 {
     public enum TaskbarDisplayMode { Reserved = 0, Unreserved = 1, AutoHide = 2 }
-    public enum TaskGroupingMode { Programs = 0, Application = 1, CollapsedApplication = 2 }
+    public enum TaskGroupingMode { Application = 1, CollapsedApplication = 2 }
     public enum TaskMonitorMode { All = 0, PerMonitor = 1, AllOnPrimary = 2 }
     public enum MiddleClickMode { Launch = 0, Close = 1 }
-    public enum ProgramsLayoutMode { Right = 0, Left = 1 }
     // Unknown numbers are retained, never silently normalized or written back.
     // Consumers keep their existing fallback when Known is null (not necessarily
     // the default mode: unknown middle-click modes launch even with Shift).
@@ -35,8 +34,7 @@ namespace PlanBDesktop.Common
     }
 
     public sealed record TaskSettings(SavedMode<TaskGroupingMode> Grouping, SavedMode<TaskMonitorMode> Monitors,
-        bool Labels, bool Badges, int ButtonWidth, int ButtonHeight, IconSize IconSize,
-        string DefaultCategory, SavedMode<ProgramsLayoutMode> ProgramsLayout);
+        bool Labels, bool Badges, int ButtonWidth, int ButtonHeight, IconSize IconSize);
 
     public sealed record InputSettings(SavedMode<MiddleClickMode> MiddleClick,
         bool MenuHotKeyEnabled, IReadOnlyList<string> MenuHotKey);
@@ -57,8 +55,7 @@ namespace PlanBDesktop.Common
             return new(BarSettings.Capture(settings),
                 new(new(settings.TaskbarGroupingStyle), new(settings.TaskbarMultiMonMode),
                     settings.ShowTaskbarLabels, settings.ShowTaskbarBadges, settings.TaskbarButtonWidth,
-                    settings.TaskbarButtonHeight, settings.TaskbarIconSize, settings.DefaultProgramsCategory,
-                    new(settings.ProgramsMenuLayout)),
+                    settings.TaskbarButtonHeight, settings.TaskbarIconSize),
                 new(new(settings.TaskbarMiddleClick), settings.EnablePlanBMenuHotKey, Copy(settings.PlanBMenuHotKey)),
                 new(settings.Theme, settings.Language, settings.EnableMenuBarShadow, settings.EnableMenuBarBlur),
                 new(settings.EnableTaskbarThumbnails));

@@ -37,7 +37,7 @@ namespace PlanBDesktop.MenuBar
         private bool disposed;
         private readonly NavigationWidgetHost widgets;
         private readonly HorizontalRegionHost surface;
-        private static string WidgetId(MenuDefinition definition) => definition.Source is "programs" or "places" ? definition.Source : definition.Id == "plan-b" ? "plan-b" : "menu";
+        private static string WidgetId(MenuDefinition definition) => definition.Source is "places" ? definition.Source : definition.Id == "plan-b" ? "plan-b" : "menu";
         private int sequence;
         private sealed record Root(MenuDefinition Definition, string Signature, MenuItem Item, Ownership Owner, string Token);
         private sealed class Ownership : IDisposable
@@ -90,7 +90,7 @@ namespace PlanBDesktop.MenuBar
                         var legacyRoot = special(definition, ReferenceEquals(document, MenuDocument.Default));
                         var root = legacyRoot ?? new MenuItem { Header = new TextBlock { Text = Caption(definition.Caption, definition.Source) } };
                         if (legacyRoot != null) owner.Releases.Add(() => releaseSpecial?.Invoke(root));
-                        if (legacyRoot == null || definition.Source is not ("programs" or "places"))
+                        if (legacyRoot == null || definition.Source is not "places")
                         {
                             root.Items.Clear();
                             var sources = new Lazy<MenuSources>(() => createSources(document));
@@ -129,12 +129,11 @@ namespace PlanBDesktop.MenuBar
         }
         internal static string Caption(MenuCaption caption, string source = null) => caption.ResourceKey switch
         {
-            "sProgramsMenu" => DisplayString.sProgramsMenu,
             "sPlacesMenu" => DisplayString.sPlacesMenu,
             _ => caption.Text ?? (source?.Split(':')[0] switch
             {
-                "programs" => DisplayString.sProgramsMenu, "places" => DisplayString.sPlacesMenu,
-                "categories" => DisplayString.sMenus_Categories, "running" => DisplayString.sMenus_Running,
+                "places" => DisplayString.sPlacesMenu,
+                "running" => DisplayString.sMenus_Running,
                 "recent" => DisplayString.sMenus_Recent, "collections" => DisplayString.sMenus_Collections,
                 "bookmarks" => DisplayString.sMenus_Bookmarks, "folder" => DisplayString.sMenus_Folder,
                 _ => DisplayString.sMenus_Menu
@@ -167,7 +166,6 @@ namespace PlanBDesktop.MenuBar
                 if (parent.Header is TextBlock heading) AutomationProperties.SetName(parent, heading.Text);
                 AddSource(parent, request, sources.Value, owner); return;
             }
-            var applications = new List<(MenuItem Item, string Id)>();
             foreach (var reference in definition.Items)
             {
                 switch (reference.Kind)
@@ -188,27 +186,19 @@ namespace PlanBDesktop.MenuBar
                         AddCommand(parent, reference, owner); break;
                     case MenuReferenceKind.Submenu:
                         var child = byId[reference.Target];
-                        var legacySubmenu = child.Source is "programs" or "places" ? special(child, false) : null;
+                        var legacySubmenu = child.Source is "places" ? special(child, false) : null;
                         var submenu = legacySubmenu ?? new MenuItem { Header = new TextBlock { Text = Caption(child.Caption, child.Source) } }; parent.Items.Add(submenu);
                         if (submenu.Header is TextBlock heading) AutomationProperties.SetName(submenu, heading.Text);
                         if (legacySubmenu != null) owner.Releases.Add(() => releaseSpecial?.Invoke(submenu));
                         else FillDefinition(submenu, child, byId, sources, owner);
                         TrackSource(submenu, child.Source, owner);
                         break;
-                    case MenuReferenceKind.Application:
-                        var app = new MenuItem { Header = new TextBlock { Text = DisplayString.sSettings_Taskbar_GroupByApplication }, IsEnabled = false };
-                        parent.Items.Add(app); applications.Add((app, reference.Target)); break;
-                    default:
-                        string source = reference.Kind == MenuReferenceKind.Category ? "category" : "folder";
-                        var request = new MenuSourceRequest(source, reference.Target);
+                    case MenuReferenceKind.Folder:
+                        var request = new MenuSourceRequest("folder", reference.Target);
                         var dynamic = new MenuItem { Header = new TextBlock { Text = sources.Value.Caption(request) } };
                         AutomationProperties.SetName(dynamic, ((TextBlock)dynamic.Header).Text);
                         parent.Items.Add(dynamic); AddSource(dynamic, request, sources.Value, owner); break;
                 }
-            }
-            if (applications.Count > 0)
-            {
-                var binding = new ApplicationRows(parent, applications, sources.Value, owner); owner.Releases.Add(binding.Dispose);
             }
             Normalize(parent);
         }
@@ -261,95 +251,6 @@ namespace PlanBDesktop.MenuBar
         {
             var branch = new Branch(parent, request, sources, owner);
             owner.Releases.Add(branch.Dispose);
-        }
-        private sealed class ApplicationRows : IDisposable
-        {
-            private readonly MenuItem parent;
-            private readonly List<(MenuItem Item, string Id)> items;
-            private readonly MenuSources sources;
-            private readonly Ownership owner;
-            private readonly HashSet<Lease> leases = new();
-            private Lease current;
-            private bool disposed;
-            private sealed class Lease : IDisposable
-            {
-                private readonly ApplicationRows binding;
-                internal readonly CancellationTokenSource Stop = new();
-                internal readonly List<Action> Releases = new();
-                internal MenuSourceResult Result;
-                internal bool Closed, Disposed, Retired;
-                internal int Active;
-                internal Lease(ApplicationRows binding) => this.binding = binding;
-                public void Dispose() { if (Active == 0) ForceDispose(); }
-                internal void ForceDispose()
-                {
-                    if (Disposed) return; Disposed = true;
-                    Stop.Cancel(); Result?.Dispose(); foreach (var release in Releases) release(); Stop.Dispose();
-                    binding.leases.Remove(this);
-                }
-            }
-            internal ApplicationRows(MenuItem parent, IReadOnlyList<(MenuItem Item, string Id)> items, MenuSources sources, Ownership owner)
-            {
-                this.parent = parent; this.items = items.ToList(); this.sources = sources; this.owner = owner;
-                parent.SubmenuOpened += Opened; parent.SubmenuClosed += Closed; sources.Changed += Changed;
-            }
-            private async void Opened(object sender, RoutedEventArgs args)
-            {
-                if (!ReferenceEquals(args.Source, parent) || disposed) return;
-                if (current != null) { current.Closed = true; current.Retired = true; current.Dispose(); }
-                var lease = new Lease(this); current = lease; leases.Add(lease);
-                // Deferred WPF Click targets the old control. A fresh control
-                // per opening prevents it acquiring a newly bound row action.
-                for (int i = 0; i < items.Count; i++)
-                {
-                    var previous = items[i]; int index = parent.Items.IndexOf(previous.Item);
-                    var item = new MenuItem { Header = new TextBlock { Text = DisplayString.sSettings_Taskbar_GroupByApplication }, IsEnabled = false };
-                    parent.Items.RemoveAt(index); parent.Items.Insert(index, item); items[i] = (item, previous.Id);
-                }
-                try
-                {
-                    var result = await sources.OpenAsync(new("applications", Applications: items.Select(item => item.Id).ToArray()), lease.Stop.Token);
-                    lease.Result = result;
-                    if (lease.Disposed || lease.Closed || !ReferenceEquals(current, lease) || disposed)
-                    { result.Dispose(); lease.Dispose(); return; }
-                    if (result.Rows.Count != items.Count) return;
-                    for (int i = 0; i < items.Count; i++)
-                    {
-                        var item = items[i].Item; var row = result.Rows[i];
-                        item.Header = new TextBlock { Text = row.Label }; item.ToolTip = row.Label;
-                        AutomationProperties.SetName(item, row.Label); item.IsEnabled = row.Available;
-                        bool admitted = false;
-                        RoutedEventHandler click = async (_, e) =>
-                        {
-                            if (!ReferenceEquals(e.Source, item) || admitted || disposed || owner.Disposed || lease.Disposed || lease.Retired || !ReferenceEquals(current, lease)) return;
-                            admitted = true; e.Handled = true; lease.Active++;
-                            try { await row.ActivateAsync(); }
-                            finally { lease.Active--; if (lease.Closed) lease.Dispose(); }
-                        };
-                        item.Click += click; lease.Releases.Add(() => item.Click -= click);
-                    }
-                }
-                catch (OperationCanceledException) { }
-                catch { if (!disposed && ReferenceEquals(current, lease)) foreach (var item in items) item.Item.IsEnabled = false; }
-            }
-            private void Closed(object sender, RoutedEventArgs args)
-            {
-                if (!ReferenceEquals(args.Source, parent) || current == null) return;
-                var lease = current; lease.Closed = true;
-                parent.Dispatcher.BeginInvoke((Action)lease.Dispose, DispatcherPriority.ContextIdle);
-            }
-            private void Changed(object sender, MenuSourcesChangedEventArgs args)
-            {
-                if (disposed || !args.Sources.Contains("applications")) return;
-                foreach (var item in items) item.Item.IsEnabled = false;
-                if (current?.Closed == true) current.Dispose();
-            }
-            public void Dispose()
-            {
-                if (disposed) return; disposed = true;
-                parent.SubmenuOpened -= Opened; parent.SubmenuClosed -= Closed; sources.Changed -= Changed;
-                foreach (var lease in leases.ToArray()) lease.ForceDispose(); leases.Clear();
-            }
         }
         private sealed class Branch : IDisposable
         {
@@ -488,7 +389,7 @@ namespace PlanBDesktop.MenuBar
         }
         private void TrackSource(MenuItem item, string source, Ownership owner)
         {
-            if (source is not ("programs" or "places")) return;
+            if (source is not "places") return;
             sourceItems.Add(item, source); owner.Releases.Add(() => sourceItems.Remove(item));
         }
         public void Dispose()

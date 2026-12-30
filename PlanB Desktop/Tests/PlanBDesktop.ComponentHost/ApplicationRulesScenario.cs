@@ -127,14 +127,14 @@ namespace PlanBDesktop.Testing
                         await Until(() => coordinator.Diagnostic == null && members.All(member => bar.TaskNames.GetName(member)?.Name.Label == (restarted ? "IDEA" : "Editor")), "verified-identities-and-rule-file");
                         await PhysicalInputFixture.Acquire(bar, checks, input);
                         await Until(() => view.Windows.Items.Count == 2 && view.PopupList.Items.Count == 3, "hidden-task-only-removed-from-running-source");
-                        Require(members[0].Category == "Editors" && members[1].Category == "Editors" && members[2].Category == "制作", "rules-and-explicit-catalog-provenance");
+                        Require(members[0].Category == "Editors" && members[1].Category == "Editors" && members[2].Category == StableTaskIdentity.Group(null, "PlanB.Rules.Other", "Application"), "rules-and-application-identity-grouping");
                         Require(!ReferenceEquals(view.Windows.ItemsSource, view.PopupList.ItemsSource), "independent-popup-source");
                         var visible = Descendants<TaskButton>(view.Windows).First(button => button.WindowGroup?.Contains(members[0]) == true);
                         Require(!visible.WindowGroup.Contains(members[1]), "hidden-peer-excluded-from-thumbnail-membership");
                         int ruleRevisionNotices = 0; EventHandler<TaskDisplayNames.RuleChanges> observer = (_, _) => ruleRevisionNotices++;
                         bar.TaskNames.RulePresentationChanged += observer;
                         foreach (var member in members) { typeof(ApplicationWindow).GetField("_title", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(member, "title-CANARY-L1 Editor"); member.OnPropertyChanged("Title"); }
-                        Require(ruleRevisionNotices == 0 && members[2].Category == "制作", "title-churn-and-shared-alias-do-not-regroup");
+                        Require(ruleRevisionNotices == 0 && members[2].Category == StableTaskIdentity.Group(null, "PlanB.Rules.Other", "Application"), "title-churn-and-shared-alias-do-not-regroup");
                         bar.TaskNames.RulePresentationChanged -= observer;
                         await OpenList();
                         var hidden = Descendants<TaskButton>(view.PopupList).Single(button => button.WindowGroup?.Contains(members[1]) == true && button.WindowGroup.Count == 1);
@@ -224,14 +224,9 @@ namespace PlanBDesktop.Testing
                         Require(visible.ThumbWindow?.IsVisible == true, "restricted-caption-popup-remains-usable");
                         Require(previews.Active.Count == 0, "committed-restriction-has-no-native-image");
                         visible.ThumbWindow?.Close(); visible.ThumbWindow = null;
-                        // A temporary in-memory rename tests the catalog notification
-                        // path, then restores it without an edit/save operation.
-                        var category = catalog.CategoryList.GetCategory("制作"); category.Name = "制作 renamed";
-                        await Until(() => members[2].Category == "制作 renamed", "explicit-category-rename-refreshes-affected-task");
-                        Require(members[0].Category == "Editors", "category-rename-preserves-rule-group"); category.Name = "制作";
                         File.WriteAllText(aliasesFile, File.ReadAllText(aliasesFile).Replace("='Editor'", "='IDEA'"));
                         await coordinator.ReloadAsync(); await Until(() => members.All(member => bar.TaskNames.GetName(member).Name.Label == "IDEA"), "alias-reload-only-changes-labels");
-                        Require(view.Windows.Items.Count == 2 && members[0].Category == "Editors" && members[2].Category == "制作", "alias-collision-keeps-identity-and-membership");
+                        Require(view.Windows.Items.Count == 2 && members[0].Category == "Editors" && members[2].Category == StableTaskIdentity.Group(null, "PlanB.Rules.Other", "Application"), "alias-collision-keeps-identity-and-membership");
                         Require(menuBytes.SequenceEqual(File.ReadAllBytes(profile.AppGrabberFile)) && backupBytes.SequenceEqual(File.ReadAllBytes(profile.AppGrabberFile + ".bak")), "imported-menu-and-backup-byte-proof");
                         var canary = new TextBlock { Text = "Budget-private-2026.xlsx tab-CANARY" };
                         var panel = (StackPanel)bar.FindName("grdTaskbar"); panel.Children.Add(canary); await Present();
@@ -424,11 +419,11 @@ namespace PlanBDesktop.Testing
         }
         private static IEnumerable<T> Descendants<T>(DependencyObject root) where T : DependencyObject
         { if (root is T value) yield return value; for (int i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++) foreach (var child in Descendants<T>(VisualTreeHelper.GetChild(root, i))) yield return child; }
-        private static async Task<List<ProgramsRecoveryScenario.UiaValue>> Uia(Window bar, Popup popup)
+        private static async Task<List<OwnedSurfaceCapture.UiaValue>> Uia(Window bar, Popup popup)
         {
             var handles = new[] { new WindowInteropHelper(bar).Handle, (PresentationSource.FromVisual(popup.Child) as HwndSource)?.Handle ?? IntPtr.Zero };
             return await Task.Run(() => handles.Where(handle => handle != IntPtr.Zero).SelectMany(handle => AutomationElement.FromHandle(handle).FindAll(TreeScope.Subtree, System.Windows.Automation.Condition.TrueCondition).Cast<AutomationElement>())
-                .Select(element => { var value = element.Current; if (value.ProcessId != Environment.ProcessId) throw new InvalidOperationException("foreign-uia"); return new ProgramsRecoveryScenario.UiaValue(value.Name, value.HelpText, value.AutomationId, value.ControlType.ProgrammaticName, value.IsEnabled, value.IsOffscreen, value.HasKeyboardFocus); }).ToList()).WaitAsync(TimeSpan.FromSeconds(15));
+                .Select(element => { var value = element.Current; if (value.ProcessId != Environment.ProcessId) throw new InvalidOperationException("foreign-uia"); return new OwnedSurfaceCapture.UiaValue(value.Name, value.HelpText, value.AutomationId, value.ControlType.ProgrammaticName, value.IsEnabled, value.IsOffscreen, value.HasKeyboardFocus); }).ToList()).WaitAsync(TimeSpan.FromSeconds(15));
         }
 
         private sealed class ScenarioCommands : ICommandService

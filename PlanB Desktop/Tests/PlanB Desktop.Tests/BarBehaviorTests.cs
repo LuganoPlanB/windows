@@ -18,11 +18,11 @@ namespace PlanBDesktop.Tests
             Assert.Equal(new[]
             {
                 "AboutPlanB", "CheckForUpdates", "",
-                "OpenAppGrabber", "OpenPlanBSettings", "OpenControlPanel", "OpenWindowsSettings", "",
+                "OpenPlanBSettings", "OpenControlPanel", "OpenWindowsSettings", "",
                 "ShowRunDialog", "StartTaskManager", "", "ExitPlanB", "",
                 "Sleep", "Hibernate", "Restart", "ShutDown", "", "Lock", "LogOff"
             }, MainMenuLayout.Commands);
-            Assert.Equal(7, MainMenuLayout.ExtensionIndex);
+            Assert.Equal(6, MainMenuLayout.ExtensionIndex);
         }
 
         [Fact]
@@ -128,13 +128,6 @@ namespace PlanBDesktop.Tests
         [InlineData(false, 2, false)]
         public void OnlyOneBarReportsButtonBounds(bool primary, int mode, bool expected) =>
             Assert.Equal(expected, TaskbarFilter.ReportsButtonBounds(primary, mode));
-
-        [Theory]
-        [InlineData(0, true)]
-        [InlineData(1, false)]
-        [InlineData(2, false)]
-        public void OnlyProgramGroupingUsesMenuCategories(int style, bool expected) =>
-            Assert.Equal(expected, TaskbarLayout.UsesProgramCategories(style));
 
         [Theory]
         [InlineData(IconSize.Small, 0)]

@@ -20,8 +20,6 @@ namespace PlanBDesktop.Taskbar.SupportingClasses
     {
         public static readonly DependencyProperty EnabledProperty = DependencyProperty.RegisterAttached("Enabled", typeof(bool), typeof(TaskNameBinding), new PropertyMetadata(false, EnabledChanged));
         public static readonly DependencyProperty OwnerProperty = DependencyProperty.RegisterAttached("Owner", typeof(TaskDisplayNames), typeof(TaskNameBinding), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.Inherits, PresentationChanged));
-        public static readonly DependencyProperty CategoryModeProperty = DependencyProperty.RegisterAttached("CategoryMode", typeof(bool), typeof(TaskNameBinding), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.Inherits, PresentationChanged));
-        public static readonly DependencyProperty CategoriesProperty = DependencyProperty.RegisterAttached("Categories", typeof(TaskCategoryNames), typeof(TaskNameBinding), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.Inherits, PresentationChanged));
         private static readonly DependencyProperty StateProperty = DependencyProperty.RegisterAttached("State", typeof(Presentation), typeof(TaskNameBinding));
         private static readonly DependencyPropertyKey DisplayNameKey = DependencyProperty.RegisterAttachedReadOnly("DisplayName", typeof(string), typeof(TaskNameBinding), new PropertyMetadata("Application"));
         public static readonly DependencyProperty DisplayNameProperty = DisplayNameKey.DependencyProperty;
@@ -32,10 +30,6 @@ namespace PlanBDesktop.Taskbar.SupportingClasses
         public static void SetEnabled(DependencyObject target, bool value) => target.SetValue(EnabledProperty, value);
         public static TaskDisplayNames GetOwner(DependencyObject target) => (TaskDisplayNames)target.GetValue(OwnerProperty);
         public static void SetOwner(DependencyObject target, TaskDisplayNames value) => target.SetValue(OwnerProperty, value);
-        public static bool GetCategoryMode(DependencyObject target) => (bool)target.GetValue(CategoryModeProperty);
-        public static void SetCategoryMode(DependencyObject target, bool value) => target.SetValue(CategoryModeProperty, value);
-        public static TaskCategoryNames GetCategories(DependencyObject target) => (TaskCategoryNames)target.GetValue(CategoriesProperty);
-        public static void SetCategories(DependencyObject target, TaskCategoryNames value) => target.SetValue(CategoriesProperty, value);
         public static string GetDisplayName(DependencyObject target) => (string)target.GetValue(DisplayNameProperty);
         public static string GetAccessibleName(DependencyObject target) => (string)target.GetValue(AccessibleNameProperty);
         private static void EnabledChanged(DependencyObject target, DependencyPropertyChangedEventArgs args)
@@ -56,7 +50,7 @@ namespace PlanBDesktop.Taskbar.SupportingClasses
         private static void PresentationChanged(DependencyObject target, DependencyPropertyChangedEventArgs args) =>
             (target.GetValue(StateProperty) as Presentation)?.Refresh();
 
-        internal static (string Label, string Accessible) Describe(object context, TaskDisplayNames names, bool categoryMode, TaskCategoryNames categories = null)
+        internal static (string Label, string Accessible) Describe(object context, TaskDisplayNames names)
         {
             string fallback = new AppNameResolver(genericLabel: DisplayString.sSettings_Taskbar_GroupByApplication).Resolve(new AppNameInput()).Label;
             string label = fallback;
@@ -71,16 +65,11 @@ namespace PlanBDesktop.Taskbar.SupportingClasses
                     label = names?.GetDisplayName(tasks.Windows) ?? fallback;
                     suffix = tasks.Windows.Count > 1 ? tasks.Windows.Count : names?.GetOrdinal(tasks.Windows.FirstOrDefault()) ?? 0;
                     break;
-                case CollectionViewGroup category:
-                    // Only the explicit category mode grants provenance to group.Name.
-                    if (categoryMode && categories != null && categories.TryGetLabel(category.Name, out var heading)) label = heading;
-                    else
-                    {
-                        label = names?.GetDisplayName(category.Items) ?? fallback;
-                        // Combined templates expose the GroupItem itself to UIA, rather
-                        // than its button. Match the button's count or stable ordinal.
-                        suffix = category.Items.Count > 1 ? category.Items.Count : names?.GetOrdinal(category.Items.FirstOrDefault()) ?? 0;
-                    }
+                case CollectionViewGroup group:
+                    label = names?.GetDisplayName(group.Items) ?? fallback;
+                    // Combined templates expose the GroupItem itself to UIA.
+                    // Match its button's count or stable ordinal.
+                    suffix = group.Items.Count > 1 ? group.Items.Count : names?.GetOrdinal(group.Items.FirstOrDefault()) ?? 0;
                     break;
             }
             return (label, suffix > 0 ? label + " · " + suffix.ToString(CultureInfo.CurrentUICulture) : label);
@@ -90,7 +79,6 @@ namespace PlanBDesktop.Taskbar.SupportingClasses
         {
             private readonly FrameworkElement element;
             private TaskDisplayNames owner;
-            private TaskCategoryNames categories;
             private INotifyPropertyChanged group;
             private INotifyCollectionChanged members;
             private bool loaded;
@@ -115,8 +103,6 @@ namespace PlanBDesktop.Taskbar.SupportingClasses
                 {
                     owner = GetOwner(element);
                     if (owner != null) owner.PropertyChanged += Changed;
-                    categories = GetCategories(element);
-                    if (categories != null) categories.PropertyChanged += Changed;
                     if (element.DataContext is TaskGroup taskGroup)
                     {
                         group = taskGroup;
@@ -130,7 +116,7 @@ namespace PlanBDesktop.Taskbar.SupportingClasses
             }
             private void Update()
             {
-                var name = Describe(element.DataContext, GetOwner(element), GetCategoryMode(element), GetCategories(element));
+                var name = Describe(element.DataContext, GetOwner(element));
                 element.SetValue(DisplayNameKey, name.Label);
                 element.SetValue(AccessibleNameKey, name.Accessible);
                 AutomationProperties.SetName(element, name.Accessible);
@@ -138,10 +124,9 @@ namespace PlanBDesktop.Taskbar.SupportingClasses
             private void Detach()
             {
                 if (owner != null) owner.PropertyChanged -= Changed;
-                if (categories != null) categories.PropertyChanged -= Changed;
                 if (group != null) group.PropertyChanged -= Changed;
                 if (members != null) members.CollectionChanged -= MembershipChanged;
-                owner = null; categories = null; group = null; members = null;
+                owner = null; group = null; members = null;
             }
             public void Dispose()
             {

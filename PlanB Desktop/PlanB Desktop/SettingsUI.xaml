@@ -408,15 +408,6 @@
             <TabItem Name="TabMenuBar" Header="{Binding Path=(l10n:DisplayString.sSettings_MenuBar)}">
                 <StackPanel Orientation="Vertical">
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="{Binding Path=(l10n:DisplayString.sSettings_MenuBar_DefaultProgramsCategory)}"
-                                   MinWidth="160" />
-                        <ComboBox Name="cboDefaultProgramsCategory"
-                                  IsDropDownOpen="False"
-                                  IsEditable="False"
-                                  SelectedValue="{Binding Path=DefaultProgramsCategory, UpdateSourceTrigger=PropertyChanged}"
-                                  Width="170" />
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal">
                         <CheckBox IsChecked="{Binding Path=EnablePlanBMenuHotKey, UpdateSourceTrigger=PropertyChanged}"
                                   Name="chkEnablePlanBMenuHotKey">
                             <Label Content="{Binding Path=(l10n:DisplayString.sSettings_MenuBar_EnablePlanBMenuHotKey)}" />
@@ -493,25 +484,6 @@
                             </RadioButton>
                         </StackPanel>
                     </StackPanel>
-                    <StackPanel Orientation="Horizontal"
-                                Style="{StaticResource RadioGroup}">
-                        <TextBlock Text="{Binding Path=(l10n:DisplayString.sSettings_MenuBar_ProgramsMenuLayout)}"
-                                   MinWidth="165"
-                                   VerticalAlignment="Top"
-                                   Margin="5,3,5,4" />
-                        <StackPanel Orientation="Vertical">
-                            <RadioButton GroupName="rdoProgramsMenuLayout"
-                                         Name="radProgramsMenuLayout0"
-                                         Click="radProgramsMenuLayout0_Click">
-                                <Label Content="{Binding Path=(l10n:DisplayString.sSettings_MenuBar_ProgramsMenuLayoutRight)}" />
-                            </RadioButton>
-                            <RadioButton GroupName="rdoProgramsMenuLayout"
-                                         Name="radProgramsMenuLayout1"
-                                         Click="radProgramsMenuLayout1_Click">
-                                <Label Content="{Binding Path=(l10n:DisplayString.sSettings_MenuBar_ProgramsMenuLayoutLeft)}" />
-                            </RadioButton>
-                        </StackPanel>
-                    </StackPanel>
                     <TextBlock Text="{Binding Path=(l10n:DisplayString.sSettings_MenuBar_MenuExtras)}"
                                Style="{StaticResource SettingGroupHeader}" />
                     <StackPanel Orientation="Horizontal">
@@ -530,10 +502,6 @@
                             </CheckBox>
                         </StackPanel>
                         <StackPanel Orientation="Vertical" Margin="10,0,0,0">
-                            <CheckBox IsChecked="{Binding Path=EnableProgramsMenu, UpdateSourceTrigger=PropertyChanged}"
-                                      Name="chkEnablePrgoramsMenu">
-                                <Label Content="{Binding Path=(l10n:DisplayString.sProgramsMenu)}" />
-                            </CheckBox>
                             <CheckBox IsChecked="{Binding Path=EnableMenuExtraVolume, UpdateSourceTrigger=PropertyChanged}"
                                       Name="chkEnableMenuExtraVolume">
                                 <Label Content="{Binding Path=(l10n:DisplayString.sSettings_MenuBar_EnableMenuExtraVolume)}" />
@@ -688,11 +656,6 @@
                                    VerticalAlignment="Top"
                                    Margin="5,3,5,4" />
                         <StackPanel Orientation="Vertical">
-                            <RadioButton GroupName="rdoTaskbarGrouping"
-                                         Name="radTaskbarGrouping0"
-                                         Click="radTaskbarGrouping0_Click">
-                                <Label Content="{Binding Path=(l10n:DisplayString.sSettings_Taskbar_GroupByProgramsMenuCategory)}" />
-                            </RadioButton>
                             <RadioButton GroupName="rdoTaskbarGrouping"
                                          Name="radTaskbarGrouping1"
                                          Click="radTaskbarGrouping1_Click">

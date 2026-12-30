@@ -15,7 +15,6 @@
     <SolidColorBrush Color="{StaticResource MiniMeowColor}" x:Key="MenuItemHoverGradient" />
     <SolidColorBrush Color="{StaticResource MiniMeowColor}" x:Key="MenuHeaderPressedGradient" />
     <SolidColorBrush Color="{StaticResource MiniMeowColor}" x:Key="MenuTopBorderBrush" />
-    <SolidColorBrush Color="{StaticResource MiniMeowColor}" x:Key="ProgramsMenuCategoryHoverBackground" />
 
     <!-- Search resources -->
     <SolidColorBrush Color="{StaticResource MiniMeowColor}" x:Key="SearchTitleBackground" />

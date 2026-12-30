@@ -18,7 +18,6 @@
     <SolidColorBrush Color="#DF0080ff" x:Key="MenuItemHoverGradient" />
     <SolidColorBrush Color="#DF0080ff" x:Key="MenuHeaderPressedGradient" />
     <SolidColorBrush Color="#DF0080ff" x:Key="MenuTopBorderBrush" />
-    <SolidColorBrush Color="#20FFFFFF" x:Key="ProgramsMenuCategoryHoverBackground" />
     <Thickness x:Key="MenuBarBorderThickness" Left="0" Right="0" Top="0" Bottom="0" />
 
     <!-- Search resources -->

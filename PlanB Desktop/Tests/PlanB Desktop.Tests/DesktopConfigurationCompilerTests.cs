@@ -88,7 +88,6 @@ namespace PlanBDesktop.Tests
         }
 
         [Theory]
-        [InlineData("category", TaskGroupingMode.Programs)]
         [InlineData("application", TaskGroupingMode.Application)]
         [InlineData("collapsed-application", TaskGroupingMode.CollapsedApplication)]
         public void GroupingMatchesExistingSavedModes(string text, TaskGroupingMode expected)
@@ -113,6 +112,7 @@ namespace PlanBDesktop.Tests
         [InlineData("taskbar.icon_size=33", "taskbar.icon_size")]
         [InlineData("taskbar.icon_size=16.0", "taskbar.icon_size")]
         [InlineData("taskbar.icon_size='16'", "taskbar.icon_size")]
+        [InlineData("taskbar.grouping='category'", "taskbar.grouping")]
         [InlineData("taskbar.grouping='Programs'", "taskbar.grouping")]
         [InlineData("taskbar.grouping=0", "taskbar.grouping")]
         public void WrongTypesAndUnitsRejectTheEntireCandidate(string body, string key)

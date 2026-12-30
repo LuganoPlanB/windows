@@ -28,15 +28,13 @@ namespace PlanBDesktop.Tests
             Assert.True(snapshot.Bars.TaskbarMultiMonitor);
             Assert.False(snapshot.Bars.FullWidth);
             Assert.Equal(250, snapshot.Bars.AutoHideDelayMs);
-            Assert.Equal(TaskGroupingMode.Programs, snapshot.Tasks.Grouping.Known);
+            Assert.Equal(TaskGroupingMode.Application, snapshot.Tasks.Grouping.Known);
             Assert.Equal(TaskMonitorMode.PerMonitor, snapshot.Tasks.Monitors.Known);
             Assert.True(snapshot.Tasks.Labels);
             Assert.True(snapshot.Tasks.Badges);
             Assert.Equal(140, snapshot.Tasks.ButtonWidth);
             Assert.Equal(29, snapshot.Tasks.ButtonHeight);
             Assert.Equal(IconSize.Medium, snapshot.Tasks.IconSize);
-            Assert.Equal("All", snapshot.Tasks.DefaultCategory);
-            Assert.Equal(ProgramsLayoutMode.Right, snapshot.Tasks.ProgramsLayout.Known);
             Assert.Equal(MiddleClickMode.Launch, snapshot.Input.MiddleClick.Known);
             Assert.True(snapshot.Input.MenuHotKeyEnabled);
             Assert.Equal(new[] { "Win", "Shift", "Z" }, snapshot.Input.MenuHotKey);
@@ -59,14 +57,13 @@ namespace PlanBDesktop.Tests
             var settings = new Settings
             {
                 TaskbarMode = value, TaskbarGroupingStyle = value, TaskbarMultiMonMode = value,
-                TaskbarMiddleClick = value, ProgramsMenuLayout = value
+                TaskbarMiddleClick = value
             };
             var snapshot = FeatureSettings.Capture(settings);
             Check(snapshot.Bars.TaskbarMode, value);
             Check(snapshot.Tasks.Grouping, value);
             Check(snapshot.Tasks.Monitors, value);
             Check(snapshot.Input.MiddleClick, value);
-            Check(snapshot.Tasks.ProgramsLayout, value);
         }
 
         private static void Check<T>(SavedMode<T> mode, int raw) where T : struct, Enum

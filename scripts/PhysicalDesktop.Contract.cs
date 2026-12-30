@@ -534,7 +534,7 @@ namespace PlanBDesktop.Testing.Physical
                     bool transitionConfig=review.Scenario=="DesktopTransitions" && PhysicalDesktopPolicy.SamePath(System.IO.Path.GetDirectoryName(path),System.IO.Path.Combine(review.ProfileRoamingDirectory,"config")) &&
                         (System.IO.Path.GetFileName(path)=="aliases.toml" && File.ReadAllText(path)=="schema=1\n[aliases.aumid]\n'PlanB.Integrated_abc!Draw'='Draw'\n" ||
                          System.IO.Path.GetFileName(path)=="rules.toml" && File.ReadAllText(path)=="schema=1\n[[rules]]\nmatch.aumid=['PlanB.Integrated_abc!Draw']\ngroup='制作'\npreviews=false\n" ||
-                         System.IO.Path.GetFileName(path)=="desktop.toml" && new[]{"schema=1\n[[bar]]\nid='integrated'\nreplaces=['menubar','taskbar']\nsize=48\nleft=['programs','quicklaunch']\ncenter=['windows']\nright=['clock','task-list']\n","schema=1\n[[bar]]\nsize='invalid'\n"}.Contains(File.ReadAllText(path),StringComparer.Ordinal));
+                         System.IO.Path.GetFileName(path)=="desktop.toml" && new[]{"schema=1\n[[bar]]\nid='integrated'\nreplaces=['menubar','taskbar']\nsize=48\nleft=['places','quicklaunch']\ncenter=['windows']\nright=['clock','task-list']\n","schema=1\n[[bar]]\nsize='invalid'\n"}.Contains(File.ReadAllText(path),StringComparer.Ordinal));
                     if(transitionConfig)continue;
                     PhysicalDesktopPolicy.Require(false, "physical-profile-unexpected-file");
                     }

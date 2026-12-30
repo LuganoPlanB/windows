@@ -26,8 +26,8 @@ namespace PlanBDesktop.Tests
         private void Write(string file, string text) => File.WriteAllText(Path.Combine(root, file), text, new UTF8Encoding(false));
 
         [Theory]
-        [InlineData("commands", "list", 10)]
-        [InlineData("widgets", "list", 14)]
+        [InlineData("commands", "list", 9)]
+        [InlineData("widgets", "list", 13)]
         public void ListsProductionDefinitionsWithoutApplicationOrProfile(string noun, string verb, int count)
         {
             var result = Run(noun, verb, "--json");
@@ -42,6 +42,7 @@ namespace PlanBDesktop.Tests
                 Assert.Contains("catalog.launch", ids);
                 Assert.Contains("window.activate", ids);
                 Assert.DoesNotContain("shell.toggle-desktop-overlay", ids);
+                Assert.DoesNotContain("shell.toggle-programs-menu", ids);
             }
             else
             {
@@ -50,6 +51,7 @@ namespace PlanBDesktop.Tests
                 Assert.Contains("quicklaunch", ids);
                 Assert.Contains("windows", ids);
                 Assert.DoesNotContain("show-desktop", ids);
+                Assert.DoesNotContain("programs", ids);
             }
             Assert.Null(System.Windows.Application.Current);
             Assert.Empty(Directory.GetFiles(root));
@@ -80,7 +82,7 @@ namespace PlanBDesktop.Tests
         [Theory]
         [InlineData("schema=1\n[taskbar]\nlabels=false\n")]
         [InlineData("schema=1\n[clock]\nformat='HH:mm'\n")]
-        [InlineData("schema=1\n[menubar]\nleft=['plan-b', 'programs']\n")]
+        [InlineData("schema=1\n[menubar]\nleft=['plan-b', 'places']\n")]
         public void ExportRemovesPrivateTriviaAndRoundTrips(string source)
         {
             Write("desktop.toml", "# Budget-private-2026.xlsx C:\\Private\\Docs\\ tab-CANARY\n" + source);
@@ -90,7 +92,36 @@ namespace PlanBDesktop.Tests
             Assert.True(DesktopConfigurationCompiler.Compile(new System.Collections.Generic.Dictionary<string, TomlReadResult>
             { ["desktop.toml"] = DesktopTomlReader.Parse("desktop.toml", Encoding.UTF8.GetBytes(result.Out)) }, owner).Success);
         }
+        [Fact]
+        public void ExportDropsRetiredRuleCategoriesAndPreservesSupportedAssignments()
+        {
+            const string source = """
+                schema = 1
+                [[rules]]
+                match.executable = ["Unused.exe"]
+                category = "Legacy category only"
+                [[rules]]
+                match.executable = ["Editor.exe"]
+                category = "Legacy combined rule"
+                group = "Editors"
+                previews = false
+                """;
+            Write("rules.toml", source);
+            var exported = Run("config", "export", "--config", root, "--file", "rules.toml");
+            Assert.Equal(0, exported.Code);
+            Assert.Empty(exported.Error);
+            Assert.DoesNotContain("category", exported.Out);
+            Assert.DoesNotContain("Unused.exe", exported.Out);
+            var compiled = RuleConfigurationCompiler.Compile(DesktopTomlReader.Parse("rules.toml", Encoding.UTF8.GetBytes(exported.Out)), out var error);
+            Assert.Null(error);
+            var resolved = compiled.Resolve(new("Editor.exe"), "Application", true);
+            Assert.Equal("Editors", resolved.Group.Value);
+            Assert.False(resolved.Previews.Value);
+            Assert.Equal(source, File.ReadAllText(Path.Combine(root, "rules.toml")));
+        }
+
         [Theory]
+        [InlineData("schema=1\n[menubar]\nleft=['plan-b', 'programs']")]
         [InlineData("schema=1\nprivate='Budget-private-2026.xlsx'")]
         [InlineData("schema=1\n[taskbar]\nlabels='C:\\Private\\Docs\\'")]
         [InlineData("schema=999")]

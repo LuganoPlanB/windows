@@ -75,11 +75,11 @@ namespace PlanBDesktop.AppGrabber
             if (isUWP)
             {
                 // store app, do special stuff
-                _appGrabber.AddStoreApp(path, AppCategoryType.QuickLaunch);
+                _appGrabber.AddStoreApp(path);
             }
             else
             {
-                _appGrabber.AddByPath(path, AppCategoryType.QuickLaunch);
+                _appGrabber.AddByPath(path);
             }
         }
 

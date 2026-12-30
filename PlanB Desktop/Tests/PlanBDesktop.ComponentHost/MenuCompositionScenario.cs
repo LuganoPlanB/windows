@@ -170,7 +170,7 @@ namespace PlanBDesktop.Testing
         private static Rect RowBounds(MenuItem item) => new(item.PointToScreen(new Point()), item.RenderSize);
         private static bool SameBounds(Rect first, Rect second) => Math.Abs(first.X - second.X) < 0.01 &&
             Math.Abs(first.Y - second.Y) < 0.01 && Math.Abs(first.Width - second.Width) < 0.01 && Math.Abs(first.Height - second.Height) < 0.01;
-        internal static async Task<List<ProgramsRecoveryScenario.UiaValue>> Uia(Window bar, params MenuItem[] roots)
+        internal static async Task<List<OwnedSurfaceCapture.UiaValue>> Uia(Window bar, params MenuItem[] roots)
         {
             var handles = new List<IntPtr> { new WindowInteropHelper(bar).Handle };
             foreach (var root in roots.Where(root => root.IsSubmenuOpen))
@@ -182,7 +182,7 @@ namespace PlanBDesktop.Testing
             }
             return await Task.Run(() =>
             {
-                var result = new Dictionary<string, ProgramsRecoveryScenario.UiaValue>();
+                var result = new Dictionary<string, OwnedSurfaceCapture.UiaValue>();
                 foreach (var handle in handles.Distinct())
                 {
                     var root = AutomationElement.FromHandle(handle);
@@ -197,7 +197,7 @@ namespace PlanBDesktop.Testing
                 return result.Values.ToList();
             }).WaitAsync(TimeSpan.FromSeconds(15));
         }
-        internal static async Task<List<ProgramsRecoveryScenario.UiaValue>> UiaScoped(MenuItem owner, string automationId)
+        internal static async Task<List<OwnedSurfaceCapture.UiaValue>> UiaScoped(MenuItem owner, string automationId)
         {
             var popup = Popup(owner);
             if (!owner.IsSubmenuOpen || !popup.IsOpen || popup.Child is not FrameworkElement { IsLoaded: true } child ||
@@ -205,7 +205,7 @@ namespace PlanBDesktop.Testing
                 throw new InvalidOperationException("Unloaded scoped production popup provider");
             return await Task.Run(() =>
             {
-                var result = new List<ProgramsRecoveryScenario.UiaValue>();
+                var result = new List<OwnedSurfaceCapture.UiaValue>();
                 var root = AutomationElement.FromHandle(source.Handle);
                 var scope = root.FindFirst(TreeScope.Subtree, new PropertyCondition(AutomationElement.AutomationIdProperty, automationId));
                 if (scope == null) return result; // The bounded caller waits for this actual provider.
@@ -255,11 +255,10 @@ namespace PlanBDesktop.Testing
                         .Select(path => (Key: index + ":" + Path.GetRelativePath(root, path), Hash: Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path))))))
                     .ToDictionary(file => file.Key, file => file.Hash, StringComparer.Ordinal);
                 var profileTree = ProfileTree();
-                var settings = new Settings { Language = "en_US", DefaultProgramsCategory = "制作", EnableSysTray = false, EnableTaskbar = false, EnableMenuBarShadow = false, EnableMenuBarBlur = false, ShowStacksRemovableDrives = false, EnableTaskbarThumbnails = false, EnablePlanBMenuHotKey = false };
+                var settings = new Settings { Language = "en_US", EnableSysTray = false, EnableTaskbar = false, EnableMenuBarShadow = false, EnableMenuBarBlur = false, ShowStacksRemovableDrives = false, EnableTaskbarThumbnails = false, EnablePlanBMenuHotKey = false };
                 SyntheticSettings.Publish(settings);
                 stored = new AppGrabberService(profile.AppGrabberFile);
                 var catalog = DispatchProxy.Create<IAppGrabber, Catalog>(); var proxy = (Catalog)(object)catalog; proxy.Stored = stored;
-                proxy.SearchApps = stored.CategoryList.Where(category => category.Type != AppCategoryType.All).SelectMany(category => category).ToList();
                 var original = stored.CategoryList.Where(category => category.Type != AppCategoryType.All).SelectMany(category => category).Single();
                 string appId = "catalog." + Convert.ToHexString(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(original.Target))).ToLowerInvariant();
                 var targets = new Targets(appId, original);
@@ -268,7 +267,7 @@ namespace PlanBDesktop.Testing
                 var browser = new Command("OpenLocationInWindow", "Open folder") { Run = args =>
                 { Require(args.Length == 1 && args[0].name == "Path" && string.Equals((string)args[0].value, browse, StringComparison.Ordinal), "exact-pinned-folder-browser-dispatch"); return true; } };
                 var registered = new List<IPlanBCommand> { about, unavailable, browser };
-                foreach (string id in new[] { "CheckForUpdates", "OpenAppGrabber", "OpenPlanBSettings", "OpenControlPanel", "ShowRunDialog", "StartTaskManager", "ExitPlanB", "Sleep", "Hibernate", "Restart", "ShutDown", "Lock", "LogOff" }) registered.Add(new Command(id, id));
+                foreach (string id in new[] { "CheckForUpdates", "OpenPlanBSettings", "OpenControlPanel", "ShowRunDialog", "StartTaskManager", "ExitPlanB", "Sleep", "Hibernate", "Restart", "ShutDown", "Lock", "LogOff" }) registered.Add(new Command(id, id));
                 host.Values[typeof(IEnumerable<IPlanBCommand>)] = registered;
                 commands = new(NullLogger<CommandService>.Instance, host); commands.Start();
                 var actions = new ConfigurableActionService(commands, targets, new[]
@@ -280,7 +279,7 @@ namespace PlanBDesktop.Testing
                 var extension = new Extension("Extension One"); facade.PlanBMenu.Add(extension); var placeExtension = new Extension("Workspace extension"); facade.Places.Add(placeExtension);
                 app.Resources.MergedDictionaries.Add(new ResourceDictionary { Source = new Uri("pack://application:,,,/PlanBDesktop;component/Themes/PlanB.xaml") });
                 shell = new(settings); manager = new(facade, NullLogger<WindowManager>.Instance, shell);
-                coordinator = new(settings, manager, config); integration = new(commands, catalog, actions, targets, coordinator);
+                coordinator = new(settings, manager, config); integration = new(commands, actions, targets, coordinator);
                 host.Values[typeof(MenuConfigurationIntegration)] = integration;
                 coordinator.StartAsync(CancellationToken.None).GetAwaiter().GetResult(); integration.CompleteStartup();
                 menuService = new(facade, host, new AppBarEventService(), shell, manager, catalog, new SettingsUpdateScenario.CountingUpdater(), null, commands, settings);
@@ -334,7 +333,7 @@ namespace PlanBDesktop.Testing
                         Require(AppNamePrivacyFixtures.FindLeaks(Rows(root).Select(Text)).Count == 0, prefix + "-safe-wpf");
                         string scale = options["resolution"] == "1366x768" ? "Low" : "High";
                         File.WriteAllText(Path.Combine(output, prefix + "-" + scale + ".uia.json"), JsonSerializer.Serialize(uia));
-                        captures.Add(ProgramsRecoveryScenario.Capture(bar, (FrameworkElement)Popup(root).Child, output, prefix + "-" + scale + ".png", options));
+                        captures.Add(OwnedSurfaceCapture.Capture(bar, (FrameworkElement)Popup(root).Child, output, prefix + "-" + scale + ".png", options));
                     }
                     try
                     {
@@ -351,7 +350,7 @@ namespace PlanBDesktop.Testing
                         Require(Rows(places).Length >= 4 && Text(Rows(places)[^1]) == placeExtension.Header, "complete-legacy-places-and-extension");
                         var retainedPlace = Rows(places)[^1]; await Capture("menu-places", places);
                         stage = "custom-generation";
-                        string basic = "schema=1\n[[menu]]\nid='tools'\nlabel='制作_Tools'\nitems=['command:shell.about','command:shell.about','separator','command:SyntheticUnavailable','submenu:more','extensions','app:" + appId + "']\n[[menu]]\nid='more'\nlabel='More actions'\nitems=['command:shell.about','submenu:nested-programs']\n[[menu]]\nid='nested-programs'\nlabel='Nested Programs'\nsource='programs'\n[[menu]]\nid='programs'\nsource='programs'\n[[menu]]\nid='places'\nsource='places'\n[[menu]]\nid='browse'\nlabel='Workspace'\nsource='folder:work'\n[[menu]]\nid='recent'\nsource='recent'\n[[folder]]\nid='work'\nlabel='Workspace'\npath='" + browse + "'\n";
+                        string basic = "schema=1\n[[menu]]\nid='tools'\nlabel='制作_Tools'\nitems=['command:shell.about','command:shell.about','separator','command:SyntheticUnavailable','submenu:more','extensions']\n[[menu]]\nid='more'\nlabel='More actions'\nitems=['command:shell.about','submenu:nested-places']\n[[menu]]\nid='nested-places'\nlabel='Nested Places'\nsource='places'\n[[menu]]\nid='places'\nsource='places'\n[[menu]]\nid='browse'\nlabel='Workspace'\nsource='folder:work'\n[[menu]]\nid='recent'\nsource='recent'\n[[folder]]\nid='work'\nlabel='Workspace'\npath='" + browse + "'\n[[collection]]\nid='saved'\nlabel='Saved apps'\napps=['" + appId + "']\n";
                         CloseAll(menu); await ComponentScenario.Present(bar);
                         File.WriteAllText(Path.Combine(config, "desktop.toml"), "schema=1\ntaskbar.labels=false");
                         File.WriteAllText(Path.Combine(config, "aliases.toml"), "schema=1\n[aliases.exe]\n'Code.exe'='Editor'");
@@ -389,16 +388,15 @@ namespace PlanBDesktop.Testing
                         about.Metadata.Set("About the desktop", false); Require(Rows(tools).Count(row => Text(row) == "About the desktop" && !row.IsEnabled) == 2, "all-repeated-occurrences-refresh");
                         about.Metadata.Set("About Plan B Windows", true); Require(Rows(tools).Where(row => Text(row) == about.Metadata.Label).All(row => row.IsEnabled), "availability-restored");
                         var more = Rows(tools).Single(row => Text(row) == "More actions"); more.IsSubmenuOpen = true; await ComponentScenario.Present(bar);
-                        var nestedPrograms = Rows(more).Single(row => Text(row) == "Nested Programs"); nestedPrograms.IsSubmenuOpen = true; await ComponentScenario.Present(bar);
-                        Require(Rows(nestedPrograms)[0].Header is ProgramsMenu, "nested-programs-keeps-real-search-and-drag-control");
-                        var nestedRow = Rows(more)[0]; var nestedPopup = Popup(nestedPrograms);
+                        var nestedPlaces = Rows(more).Single(row => Text(row) == "Nested Places"); nestedPlaces.IsSubmenuOpen = true; await ComponentScenario.Present(bar);
+                        var nestedRow = Rows(more)[0]; var nestedPopup = Popup(nestedPlaces);
                         bool NestedPresented() => nestedPopup.Child is Visual child && PresentationSource.FromVisual(child) is HwndSource;
                         nestedState = () => new
                         {
-                            toolsOpen = tools.IsSubmenuOpen, moreOpen = more.IsSubmenuOpen, programsOpen = nestedPrograms.IsSubmenuOpen,
+                            toolsOpen = tools.IsSubmenuOpen, moreOpen = more.IsSubmenuOpen, placesOpen = nestedPlaces.IsSubmenuOpen,
                             popupOpen = nestedPopup.IsOpen, popupPresented = NestedPresented(),
-                            rowFocused = nestedRow.IsKeyboardFocused, headerFocused = nestedPrograms.IsKeyboardFocused, parentFocused = more.IsKeyboardFocused,
-                            rowCue = VisibleFocusCue(nestedRow), headerCue = VisibleFocusCue(nestedPrograms),
+                            rowFocused = nestedRow.IsKeyboardFocused, headerFocused = nestedPlaces.IsKeyboardFocused, parentFocused = more.IsKeyboardFocused,
+                            rowCue = VisibleFocusCue(nestedRow), headerCue = VisibleFocusCue(nestedPlaces),
                             visibleCues = Rows(more).Count(VisibleFocusCue), parentMouseOver = more.IsMouseOver,
                             pointerReadiness = InputReadiness(more, true)
                         };
@@ -420,7 +418,7 @@ namespace PlanBDesktop.Testing
                         nestedPopup.Closed += closed;
                         try
                         {
-                            nestedPrograms.IsSubmenuOpen = false;
+                            nestedPlaces.IsSubmenuOpen = false;
                             if (NestedPresented()) await nestedClosed.Task.WaitAsync(TimeSpan.FromSeconds(15));
                             await Until(() => !nestedPopup.IsOpen && !NestedPresented());
                         }
@@ -428,20 +426,20 @@ namespace PlanBDesktop.Testing
                         await ComponentScenario.Present(bar);
                         Require(!nestedPopup.IsOpen && !NestedPresented() && InputReadiness(more, true) == null, "nested-popup-closed-before-native-traversal");
                         stage = "nested-native-down";
-                        await NativeKey(nestedRow, 40); await Until(() => nestedPrograms.IsKeyboardFocused);
+                        await NativeKey(nestedRow, 40); await Until(() => nestedPlaces.IsKeyboardFocused);
                         await ComponentScenario.Present(bar);
-                        Require(nestedPrograms.IsKeyboardFocused && VisibleFocusCue(nestedPrograms) && !VisibleFocusCue(nestedRow) && Rows(more).Count(VisibleFocusCue) == 1, "nested-header-native-down-visible-focus-cue");
+                        Require(nestedPlaces.IsKeyboardFocused && VisibleFocusCue(nestedPlaces) && !VisibleFocusCue(nestedRow) && Rows(more).Count(VisibleFocusCue) == 1, "nested-header-native-down-visible-focus-cue");
                         stage = "nested-native-up";
-                        await NativeKey(nestedPrograms, 38); await Until(() => nestedRow.IsKeyboardFocused);
+                        await NativeKey(nestedPlaces, 38); await Until(() => nestedRow.IsKeyboardFocused);
                         await ComponentScenario.Present(bar);
-                        Require(nestedRow.IsKeyboardFocused && VisibleFocusCue(nestedRow) && !VisibleFocusCue(nestedPrograms) && Rows(more).Count(VisibleFocusCue) == 1, "nested-row-native-up-visible-focus-cue");
+                        Require(nestedRow.IsKeyboardFocused && VisibleFocusCue(nestedRow) && !VisibleFocusCue(nestedPlaces) && Rows(more).Count(VisibleFocusCue) == 1, "nested-row-native-up-visible-focus-cue");
                         stage = "nested-native-enter";
                         before = about.Calls; await NativeKey(nestedRow, 13); await Until(() => about.Calls == before + 1); Require(about.Calls == before + 1, "nested-native-enter-once");
                         stage = "focus-hover-open"; tools.IsSubmenuOpen = true;
                         MenuItem[] focusRows = null; MenuItem hovered = null;
                         bool FindHover(bool owned, bool pointer = false)
                         {
-                            var current = Rows(tools); var matches = current.Where(row => Text(row) == "Code").Take(2).ToArray();
+                            var current = Rows(tools); var matches = current.Where(row => Text(row) == extension.Header).Take(2).ToArray();
                             var candidate = matches.Length == 1 ? matches[0] : null;
                             bool presented = candidate is { IsEnabled: true, IsLoaded: true, IsVisible: true, IsMeasureValid: true, IsArrangeValid: true } && candidate.ActualWidth > 0 && candidate.ActualHeight > 0;
                             string reason = !tools.IsSubmenuOpen ? "root-closed" : !presented ? "row-not-ready" : owned ? InputReadiness(candidate, pointer) : null;
@@ -497,35 +495,12 @@ namespace PlanBDesktop.Testing
                         Require(browser.Calls == before + 1 && !folder.IsSubmenuOpen, "async-folder-native-enter-after-popup-dismissal-once");
                         folder.IsSubmenuOpen = true; await Until(() => Rows(folder).Length > 1 && Rows(folder)[0].IsEnabled); await ComponentScenario.Present(bar);
                         await NativeClick(Rows(folder)[0]); await Until(() => browser.Calls == before + 2); Require(browser.Calls == before + 2, "async-folder-native-mouse-once");
-                        stage = "programs-search-and-drag"; CloseAll(menu); await ComponentScenario.Present(bar);
-                        var currentMore = Rows((MenuItem)menu.Items[0]).Single(row => Text(row) == "More actions");
-                        var currentNestedPrograms = Rows(currentMore).Single(row => Text(row) == "Nested Programs");
-                        var currentPrograms = menu.Items.OfType<MenuItem>().Single(root => Text(root) == "Programs");
-                        settings.EnableProgramsMenu = false;
-                        Require(currentNestedPrograms.Visibility == Visibility.Collapsed && currentPrograms.Visibility == Visibility.Collapsed, "nested-and-root-programs-visibility-toggle-together");
-                        settings.EnableProgramsMenu = true;
-                        Require(currentNestedPrograms.Visibility == Visibility.Visible && currentPrograms.Visibility == Visibility.Visible, "nested-and-root-programs-visibility-restored");
-                        Require((bool)Call(bar, "ToggleProgramsMenu"), "custom-programs-hotkey-target"); await ComponentScenario.Present(bar);
-                        var programsRoot = menu.Items.OfType<MenuItem>().Single(root => Text(root) == "Programs");
-                        var programs = (ProgramsMenu)Rows(programsRoot)[0].Header;
-                        Require(ReferenceEquals(((TabControl)programs.FindName("categorizedProgramsList")).ItemsSource, stored.CategoryList), "programs-real-imported-source");
-                        var search = (TextBox)programs.FindName("txtProgramsSearch"); search.Text = "Code"; await ComponentScenario.Present(bar);
-                        await Until(() => ((ItemsControl)programs.FindName("searchResultsList")).Items.Count > 0);
-                        await Capture("menu-programs", programsRoot); before = proxy.Launches;
-                        await NativeKey(search, 13); await Until(() => proxy.Launches == before + 1); Require(ReferenceEquals(proxy.Launched, original), "programs-search-original-action-once");
-                        var drag = Drag(new DataObject(typeof(ApplicationInfo), original), DragDropKeyStates.LeftMouseButton, programsRoot, DragDrop.DragOverEvent);
-                        programsRoot.RaiseEvent(drag); Require(drag.Handled && drag.Effects == DragDropEffects.Link, "programs-original-drag-contract");
-                        var drop = Drag(new DataObject(typeof(ApplicationInfo), original), DragDropKeyStates.None, programsRoot, DragDrop.DropEvent);
-                        programsRoot.RaiseEvent(drop); Require(proxy.Adds == 1 && proxy.Added == original.Path, "programs-drop-original-path-no-storage-copy");
                         stage = "invalid-generation-and-omitted-root";
                         await Save(revised); var stable = menu.Items[0];
                         File.WriteAllText(Path.Combine(config, "menus.toml"), revised.Replace("command:shell.about", "command:internal-only"));
                         _ = coordinator.ReloadAsync(); await Until(() => coordinator.Diagnostic?.File == "menus.toml" && !Deferred(coordinator));
                         Require(ReferenceEquals(menu.Items[0], stable), "invalid-config-retains-known-good-controls");
                         await Save("schema=1\n[[menu]]\nid='only'\nlabel='Only actions'\nitems=['command:shell.about']");
-                        Require(!(bool)Call(bar, "ToggleProgramsMenu"), "omitted-programs-hotkey-does-not-open-detached-root");
-                        var stalePrograms = programs; int launchedBefore = proxy.Launches;
-                        Call(stalePrograms, "LaunchFromMenu", original); Require(proxy.Launches == launchedBefore, "retired-programs-launch-revoked");
                         stage = "bar-recreation"; settings.EnableMenuBar = false; await Until(() => menuService.Windows.Count == 0);
                         Require(about.Metadata.Subscribers == 0, "closed-bar-no-command-subscriptions");
                         settings.EnableMenuBar = true; await Until(() => menuService.Windows.Count == 1);
@@ -614,13 +589,11 @@ namespace PlanBDesktop.Testing
         }
         public class Catalog : DispatchProxy
         {
-            internal AppGrabberService Stored; internal List<ApplicationInfo> SearchApps; internal int Launches, Adds; internal string Added; internal ApplicationInfo Launched;
+            internal AppGrabberService Stored;
             protected override object Invoke(MethodInfo method, object[] args)
             {
                 if (method.Name == "get_CategoryList") return Stored.CategoryList;
-                if (method.Name == "GetApps") return SearchApps;
-                if (method.Name == "LaunchProgram") { Launches++; Launched = (ApplicationInfo)args[0]; return null; }
-                if (method.Name == "AddByPath") { Adds++; Added = args[0] as string; return null; }
+                if (method.Name == "LaunchProgram") throw new InvalidOperationException("Unexpected legacy launch");
                 throw new InvalidOperationException("Unapproved catalog operation");
             }
         }

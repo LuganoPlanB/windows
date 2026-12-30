@@ -89,7 +89,6 @@
     "PlanB Desktop/PlanBDesktop.AppGrabber/CatalogPersistence.cs",
     "PlanB Desktop/PlanBDesktop.AppGrabber/LegacyCatalogMetadata.cs",
     "PlanB Desktop/PlanBDesktop.Taskbar/SupportingClasses/TaskDisplayNames.cs",
-    "PlanB Desktop/PlanBDesktop.Taskbar/SupportingClasses/TaskCategoryNames.cs",
     "PlanB Desktop/PlanBDesktop.Taskbar/SupportingClasses/TaskNameBinding.cs",
     "PlanB Desktop/PlanBDesktop.Taskbar/SupportingClasses/TaskThumbnailItems.cs",
     "PlanB Desktop/PlanBDesktop.Taskbar/SupportingClasses/TaskPreviewPolicy.cs",

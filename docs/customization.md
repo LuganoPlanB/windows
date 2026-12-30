@@ -5,7 +5,7 @@
 
 Start from a [tested example](../samples/Configuration/README.md): minimal,
 shipped default, combined bar, multi-monitor or vertical launcher. Use one profile
-at a time. No example needs an external plugin or changes Programs categories or
+at a time. The examples use built-in features and preserve saved catalog entries and
 Quick Launch pins. Their configuration is data, never a command to install an app.
 
 From a clean source checkout, use x64 PowerShell 7 and the pinned .NET 10 SDK:
@@ -81,7 +81,7 @@ Built-in values, saved `%LOCALAPPDATA%\plan-b-windows\PlanBSettings.json` prefer
 and explicit TOML fields apply in that order. Explicit or derived TOML ownership
 disables the corresponding Settings control. Remove a field to restore its saved
 preference; `schema = 1` alone owns no individual setting. Removing `menus.toml`
-restores the shipped menu structure and keeps existing Programs XML/pins.
+restores the shipped menu structure and keeps the existing app catalog XML and pins.
 
 Save valid edits to reload in the same process, or use **Reload configuration** in
 Settings. With `$cli` set above, the explicit CLI request is:

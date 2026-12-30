@@ -75,7 +75,6 @@ namespace PlanBDesktop.Taskbar
             TasksList.Settings = TasksList2.Settings = context.Settings;
             foreach (var list in new[] { TasksList, TasksList2 })
                 BindingOperations.SetBinding(list, TaskWindowList.NamesProperty, new Binding(nameof(TaskWidgetContext.Names)) { Source = context });
-            TasksList.Categories = TasksList2.Categories = context.Categories;
             TasksList.ItemsSource = context.Running; TasksList2.ItemsSource = context.Popup;
             quickLaunchList.ItemsSource = context.Catalog.QuickLaunch;
             foreach (var view in new FrameworkElement[] { quickLaunchList, TasksList, TaskListWidget }) SetPresentationContext(view, context);
@@ -180,7 +179,7 @@ namespace PlanBDesktop.Taskbar
         private void quickLaunchList_DragEnter(object sender, DragEventArgs args)
         { args.Effects = Context?.IsActive == true && args.Data.GetDataPresent(DataFormats.FileDrop) ? DragDropEffects.Copy : DragDropEffects.None; args.Handled = true; }
         private void quickLaunchList_Drop(object sender, DragEventArgs args)
-        { if (Context?.IsActive == true && args.Data.GetData(DataFormats.FileDrop) is string[] files) Context.Catalog.AddByPath(files, AppCategoryType.QuickLaunch); args.Handled = true; }
+        { if (Context?.IsActive == true && args.Data.GetData(DataFormats.FileDrop) is string[] files) Context.Catalog.AddByPath(files); args.Handled = true; }
         private sealed class Instance(object view) : WidgetInstance
         {
             public override object View => view;

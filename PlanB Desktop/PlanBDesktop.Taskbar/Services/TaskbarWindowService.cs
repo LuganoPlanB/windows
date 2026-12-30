@@ -36,8 +36,6 @@ namespace PlanBDesktop.Taskbar.Services
         internal IDisposable HoldLayoutResources() => nameLifetime.Hold();
         private DispatcherTimer _identityTimer;
         private TaskWindowMonitorTracking _monitorTracking;
-        private readonly TaskCategoryNames _categories = new TaskCategoryNames(Array.Empty<string>());
-        private readonly HashSet<Category> _observedCategories = new HashSet<Category>(ReferenceEqualityComparer.Instance);
         private readonly IDisposable ruleBinding;
 
         public TaskbarWindowService(IPlanBApplication planBApplication,
@@ -56,10 +54,8 @@ namespace PlanBDesktop.Taskbar.Services
             this.initializeTaskInventory = initializeTaskInventory;
             this.widgets = widgets ?? new TaskWidgetRuntime(); ownsWidgets = widgets == null;
             nameLifetime = new(CreateNames, _ => StopNames(), () => _settings.EnableTaskbar);
-            ruleBinding = RuleConfigurationState.Bind(document => document.ValidateCategories(_appGrabber.CategoryList.Select(category => category.DisplayName)));
+            ruleBinding = RuleConfigurationState.Bind(_ => null);
             RuleConfigurationState.Changed += RulesChanged;
-            _appGrabber.CategoryList.CategoryChanged += CategoriesChanged;
-            RefreshCategories();
 
             EnableMultiMon = _settings.EnableTaskbarMultiMon;
             EnableService = _settings.EnableTaskbar;
@@ -137,7 +133,7 @@ namespace PlanBDesktop.Taskbar.Services
 
         protected override void OpenWindow(AppBarScreen screen)
         {
-            Taskbar newTaskbar = new Taskbar(_planBApplication, _shellManager, _windowManager, _appGrabber, _commandService, _settings, screen, _settings.TaskbarEdge, _settings.TaskbarMode, _names, _categories, widgets);
+            Taskbar newTaskbar = new Taskbar(_planBApplication, _shellManager, _windowManager, _appGrabber, _commandService, _settings, screen, _settings.TaskbarEdge, _settings.TaskbarMode, _names, widgets);
             Windows.Add(newTaskbar);
             newTaskbar.Show();
         }
@@ -145,16 +141,13 @@ namespace PlanBDesktop.Taskbar.Services
             Func<IReadOnlyList<string>> windowMonitors, Action<bool> popupState)
         {
             return new TaskBarPresentation(owner, surface, _settings, _windowManager, _shellManager,
-                _appGrabber, _commandService, _categories, widgets, ids, windowMonitors, popupState,
+                _appGrabber, _commandService, widgets, ids, windowMonitors, popupState,
                 nameLifetime.Acquire, stage => PresentationCheckpoint(stage));
         }
         public override void Dispose()
         {
             RuleConfigurationState.Changed -= RulesChanged; ruleBinding.Dispose();
             nameLifetime.Dispose();
-            _appGrabber.CategoryList.CategoryChanged -= CategoriesChanged;
-            foreach (var category in _observedCategories) category.PropertyChanged -= CategoriesChanged;
-            _observedCategories.Clear();
             base.Dispose();
             if (ownsWidgets) widgets.Dispose();
 
@@ -217,7 +210,7 @@ namespace PlanBDesktop.Taskbar.Services
         }
 
         private void RefreshNames(object sender, EventArgs args) => _names?.RefreshIdentities();
-        private void RulesChanged(object sender, EventArgs args) { RefreshCategories(); RefreshRuleGroups(sender, args); }
+        private void RulesChanged(object sender, EventArgs args) => RefreshRuleGroups(sender, args);
         private void RefreshRuleGroups(object sender, EventArgs args)
         {
             if (args is TaskDisplayNames.RuleChanges { Layout: false }) return;
@@ -234,32 +227,8 @@ namespace PlanBDesktop.Taskbar.Services
             var keys = state?.IdentityKeys;
             string image = keys == null ? window.WinFileName : state.IdentityImagePath;
             string aumid = keys == null ? window.AppUserModelID : keys.ExactAumid;
-            var category = TaskbarLayout.UsesProgramCategories(_settings.TaskbarGroupingStyle)
-                ? AppGrabberTaskCategoryProvider.CatalogCategory(_appGrabber, image, aumid) : null;
-            string fallback = TaskbarLayout.UsesProgramCategories(_settings.TaskbarGroupingStyle)
-                ? Common.Localization.DisplayString.sAppGrabber_Uncategorized
-                : StableTaskIdentity.Group(image, aumid, Common.Localization.DisplayString.sAppGrabber_Uncategorized);
             return RuleConfigurationState.Current.Resolve(keys == null ? null : new(keys.ExecutableLeaf, keys.ExactAumid),
-                category, fallback, true, keys == null).Group.Value;
-        }
-
-        private void CategoriesChanged(object sender, EventArgs args)
-        {
-            if (_appGrabber.CategoryList.IsEditing) return;
-            if (args is PropertyChangedEventArgs property && property.PropertyName != "DisplayName") return;
-            RefreshCategories();
-            RefreshRuleGroups(sender, args);
-        }
-        private void RefreshCategories()
-        {
-            var current = new HashSet<Category>(_appGrabber.CategoryList, ReferenceEqualityComparer.Instance);
-            foreach (var removed in _observedCategories.Where(category => !current.Contains(category)).ToArray())
-            { removed.PropertyChanged -= CategoriesChanged; _observedCategories.Remove(removed); }
-            foreach (var added in current.Where(category => !_observedCategories.Contains(category)))
-            { added.PropertyChanged += CategoriesChanged; _observedCategories.Add(added); }
-            _categories.Update(current.Select(category => category.DisplayName).Concat(new[]
-            { "Plan B Windows", "Windows", Common.Localization.DisplayString.sAppGrabber_Uncategorized })
-                .Concat(RuleConfigurationState.Current.Rules.SelectMany(rule => new[] { rule.Category, rule.Group }).Where(label => label != null)));
+                StableTaskIdentity.Group(image, aumid, Common.Localization.DisplayString.sAppGrabber_Uncategorized), true, keys == null).Group.Value;
         }
 
         private ITaskCategoryProvider getTaskCategoryProvider()

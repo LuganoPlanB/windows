@@ -216,7 +216,6 @@ namespace PlanBDesktop
                     services.AddSingleton<IPlanBCommand, HibernateCommand>();
                     services.AddSingleton<IPlanBCommand, LockCommand>();
                     services.AddSingleton<IPlanBCommand, LogOffCommand>();
-                    services.AddSingleton<IPlanBCommand, OpenAppGrabberCommand>();
                     services.AddSingleton<IPlanBCommand, OpenPlanBSettingsCommand>();
                     services.AddSingleton<IPlanBCommand, OpenControlPanelCommand>();
                     services.AddSingleton<IPlanBCommand, OpenWindowsSettingsCommand>();
@@ -238,10 +237,8 @@ namespace PlanBDesktop
                     services.AddSingleton<IPlanBCommand, OpenPersonalizeControlPanelCommand>();
                     services.AddSingleton<IPlanBCommand, OpenProgramsControlPanelCommand>();
                     services.AddSingleton<IPlanBCommand, TaskViewCommand>();
-                    services.AddSingleton<IPlanBCommand, AddToProgramsCommand>();
                     services.AddSingleton<IPlanBCommand, AddToQuickLaunchCommand>();
                     services.AddSingleton<IPlanBCommand, TogglePlanBMenuCommand>();
-                    services.AddSingleton<IPlanBCommand, ToggleProgramsMenuCommand>();
                     services.AddSingleton<IPlanBCommand, ToggleSearchCommand>();
                     services.AddDesktopActions();
                 })

@@ -202,8 +202,11 @@ Retain `Search-after-cold-<resolution>.json` and these PNG/UIA pairs under
 `component/`: `search-app-{Low,High}`, `search-app-refresh-failed-{Low,High}`,
 `search-app-aliased-{Low,High}`, `search-file-{Low,High}`. Inspect both modes at
 both targets; a component pass does not replace image inspection or restoration.
-The same fixture remains usable after Programs/editor retirement because its
-inventory, launches and views are independent of those surfaces.
+After both Search modes finish, the same run mounts the production navigation
+and Quick Launch controls over the synthetic inventory. Inspect
+`retirement-menu-{Low,High}` and `retirement-quick-launch-{Low,High}` PNG and UIA
+pairs. The fixture checks the current menu roots, pin order, exact focused
+shortcut dispatch, safe names and fit at both scales.
 
 ## Result activation lifetime
 

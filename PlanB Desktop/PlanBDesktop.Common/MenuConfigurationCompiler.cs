@@ -12,7 +12,7 @@ namespace PlanBDesktop.Common
         internal const int MaximumDepth = 8;
         internal const int MaximumMenus = 64;
         private static readonly HashSet<string> Sources = new(StringComparer.Ordinal)
-            { "programs", "places", "categories", "collections", "bookmarks", "running", "recent" };
+            { "places", "collections", "bookmarks", "running", "recent" };
 
         // Menu identities have the same bounded token alphabet as references;
         // command authorization remains exclusively with the action binder.
@@ -60,7 +60,7 @@ namespace PlanBDesktop.Common
                 var label = Text("label");
                 var labelKey = Text("label_key");
                 if (label != null && (string.IsNullOrWhiteSpace(label) || label.Length > 128 || label.Any(char.IsControl)) ||
-                    labelKey != null && labelKey is not ("sProgramsMenu" or "sPlacesMenu") || label != null && labelKey != null)
+                    labelKey != null && labelKey != "sPlacesMenu" || label != null && labelKey != null)
                     Fail(table.Span, "invalid-label");
                 var source = Text("source");
                 var items = new List<MenuReference>();
@@ -139,8 +139,6 @@ namespace PlanBDesktop.Common
             return text.Substring(0, colon) switch
             {
                 "command" => new(MenuReferenceKind.Command, target),
-                "app" => new(MenuReferenceKind.Application, target),
-                "category" => new(MenuReferenceKind.Category, target),
                 "folder" => new(MenuReferenceKind.Folder, target),
                 "submenu" => new(MenuReferenceKind.Submenu, target),
                 _ => null

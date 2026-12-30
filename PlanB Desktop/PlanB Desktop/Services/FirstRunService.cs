@@ -1,7 +1,6 @@
 ﻿// SPDX-FileCopyrightText: Copyright (C) 2026-2027 Denis Roio, Plan B foundation
 // SPDX-License-Identifier: Apache-2.0 AND GPL-3.0-or-later
 
-using PlanBDesktop.AppGrabber;
 using PlanBDesktop.Application.Interfaces;
 using PlanBDesktop.Common;
 using PlanBDesktop.Infrastructure.DependencyInjection;
@@ -15,16 +14,14 @@ namespace PlanBDesktop.Services
 {
     class FirstRunService : PlanBBackgroundService
     {
-        private readonly IAppGrabber _appGrabber;
         private readonly IPlanBApplication _planBApplication;
         private readonly ILogger<FirstRunService> _logger;
         private readonly Settings _settings;
 
         private readonly bool _forceTour;
 
-        public FirstRunService(IPlanBApplication planBApplication, IAppGrabber appGrabber, ILogger<FirstRunService> logger, IOptionsMonitor<CommandLineOptions> options, Settings settings)
+        public FirstRunService(IPlanBApplication planBApplication, ILogger<FirstRunService> logger, IOptionsMonitor<CommandLineOptions> options, Settings settings)
         {
-            _appGrabber = appGrabber;
             _planBApplication = planBApplication;
             _logger = logger;
             _settings = settings;
@@ -54,7 +51,7 @@ namespace PlanBDesktop.Services
 
         private void ShowWelcome()
         {
-            Welcome welcome = new Welcome(_planBApplication, _appGrabber, _settings);
+            Welcome welcome = new Welcome(_planBApplication, _settings);
             welcome.Show();
         }
     }

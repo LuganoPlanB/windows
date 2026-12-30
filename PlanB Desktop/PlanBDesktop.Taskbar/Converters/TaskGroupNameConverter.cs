@@ -13,17 +13,10 @@ namespace PlanBDesktop.Taskbar.Converters
     public class TaskGroupNameConverter : IValueConverter
     {
         public TaskDisplayNames Names { get; set; }
-        public Settings Settings { get; set; }
-        public TaskCategoryNames Categories { get; set; }
         public object Convert(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture)
         {
             if (value is CollectionViewGroup group && group.ItemCount > 0)
             {
-                if (Settings != null && TaskbarLayout.UsesProgramCategories(Settings.TaskbarGroupingStyle) && Categories != null && Categories.TryGetLabel(group.Name, out var category))
-                {
-                    return category;
-                }
-
                 return Names?.GetDisplayName(group.Items) ?? Fallback();
             }
 

@@ -161,7 +161,6 @@ namespace PlanBDesktop.Testing
         internal async Task Select(AutomationElement element){await ActionGuard(element);((SelectionItemPattern)element.GetCurrentPattern(SelectionItemPattern.Pattern)).Select();}
         internal async Task Expand(AutomationElement element,bool expand)
         {await ActionGuard(element);var pattern=(ExpandCollapsePattern)element.GetCurrentPattern(ExpandCollapsePattern.Pattern);if(expand)pattern.Expand();else pattern.Collapse();await wait(()=>pattern.Current.ExpandCollapseState==(expand?ExpandCollapseState.Expanded:ExpandCollapseState.Collapsed),expand?"installed-menu-expanded":"installed-menu-collapsed");}
-        internal async Task OpenPrograms()=>await Expand(await Ready(id:"ProgramsMenu",type:ControlType.MenuItem),true);
         internal async Task OpenPlanB()=>await Expand(await Ready(id:"PlanBMenu",type:ControlType.MenuItem),true);
         internal async Task OpenSettings()
         {await OpenPlanB();await Invoke(await Ready(name:"Plan B Windows Settings",type:ControlType.MenuItem));await Ready(name:"Plan B Windows Settings",type:ControlType.Window);}

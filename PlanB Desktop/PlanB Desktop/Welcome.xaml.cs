@@ -4,7 +4,6 @@
 using System;
 using System.Collections.Generic;
 using System.Windows;
-using PlanBDesktop.AppGrabber;
 using PlanBDesktop.Application.Interfaces;
 using PlanBDesktop.Common;
 using PlanBDesktop.Common.Localization;
@@ -17,16 +16,14 @@ namespace PlanBDesktop
     /// </summary>
     public partial class Welcome : Window
     {
-        private readonly IAppGrabber _appGrabber;
         private readonly IPlanBApplication _planBApplication;
         private readonly Settings _settings;
 
         const int maxSize = 780;
         string _initialLanguage = "en_US";
 
-        public Welcome(IPlanBApplication planBApplication, IAppGrabber appGrabber, Settings settings)
+        public Welcome(IPlanBApplication planBApplication, Settings settings)
         {
-            _appGrabber = appGrabber;
             _planBApplication = planBApplication;
             _settings = settings;
 
@@ -97,10 +94,9 @@ namespace PlanBDesktop
             bdrTaskbar.Visibility = Visibility.Visible;
         }
 
-        private void btnAppGrabber_Click(object sender, RoutedEventArgs e)
+        private void btnFinishTour_Click(object sender, RoutedEventArgs e)
         {
             _settings.IsFirstRun = false;
-            _appGrabber?.ShowDialog();
             Close();
         }
 

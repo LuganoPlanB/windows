@@ -14,7 +14,7 @@ namespace PlanBDesktop.MenuBar
     internal static class MenuConfigurationBinding
     {
         internal static MenuTree Bind(MenuDocument document, IConfigurableActionService actions,
-            IConfigurableActionTargets targets, IReadOnlySet<string> categories,
+            IConfigurableActionTargets targets,
             IReadOnlySet<string> localFolderIds, out ConfigurationDiagnostic diagnostic)
         {
             diagnostic = null;
@@ -23,8 +23,7 @@ namespace PlanBDesktop.MenuBar
             var commands = actions.Descriptors.Where(d => d.Scope == ActionScope.Shell &&
                 ActionValidation.TryParameters(d, new(d.Id, new(ActionScope.Shell), Array.Empty<ActionArgument>()), out _))
                 .Select(d => d.Id).ToHashSet(StringComparer.Ordinal);
-            bool needsApplications = document.Menus.Any(menu => menu.Items.Any(item => item.Kind == MenuReferenceKind.Application)) ||
-                document.Sources.Collections.Any(collection => collection.Applications.Count > 0);
+            bool needsApplications = document.Sources.Collections.Any(collection => collection.Applications.Count > 0);
             var applications = needsApplications ? targets.CatalogReferences.ToHashSet(StringComparer.Ordinal) : new HashSet<string>(StringComparer.Ordinal);
             // Explicit local roots are configuration intent. Native access and
             // identity are checked lazily by the folder source, never on the UI.
@@ -40,8 +39,6 @@ namespace PlanBDesktop.MenuBar
                     invalid |= item.Kind switch
                     {
                         MenuReferenceKind.Command => !commands.Contains(item.Target),
-                        MenuReferenceKind.Application => !ActionValidation.ValidContext(new(ActionScope.Application, item.Target)) || !applications.Contains(item.Target),
-                        MenuReferenceKind.Category => !categories.Contains(item.Target),
                         MenuReferenceKind.Folder => !folders.Contains(item.Target),
                         MenuReferenceKind.LegacyCommand or MenuReferenceKind.Extension => true,
                         _ => false

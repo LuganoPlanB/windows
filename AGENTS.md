@@ -4,7 +4,7 @@
 # Working on Plan B Windows
 
 Plan B Windows is a per-user WPF desktop companion for Windows x64. It adds
-monitor-aware menu bars, taskbars, Programs categories, Quick Launch pins,
+monitor-aware menu bars, taskbars, Quick Launch pins,
 Stacks folder browsing, search and a system tray. **Explorer owns the desktop.**
 Keep it running. Never change the Windows shell registry, terminate Explorer
 or enable startup as part of a routine development cycle.
@@ -275,7 +275,7 @@ through its consumer and teardown. [Architecture](docs/ARCHITECTURE.md) and
 | Settings and themes | Trace `PlanB Desktop/SettingsUI.xaml` and code-behind into `PlanBDesktop.Common/Settings.cs`, the consuming service, `SettingsStore` and `SettingsWriter`. Use existing dynamic resources, localization and [theme tokens](docs/theme-tokens.md). Check high contrast and live changes. |
 | Bars and widgets | `PlanBDesktop.Common/BarLayout.cs` and `BarLayoutCompiler.cs` define the layout. Follow `PlanBDesktop.MenuBar`, `PlanBDesktop.MenuBarExtensions` and `PlanBDesktop.Taskbar`. Menu bar registration precedes taskbar registration. Check monitor changes, both edges, work area, popups, focus and auto-hide. See [layout](docs/bar-layout.md) and [widget SDK](docs/widget-sdk.md). |
 | Quick console | `ConsoleMenuBarExtension.cs`, `QuickConsole.xaml` and `ConsoleInput.cs` in MenuBarExtensions. The CPU chip opens a transient multiline editor in the upper-right quarter of the monitor work area. Closing clears it. No shell execution or speech dependency. Legacy `action-center` layouts map to `console`. |
-| Apps, pins and folders | `PlanBDesktop.AppGrabber` manages Programs and Quick Launch. Common's `StacksManager` persists folder locations. `FolderView` prepares sort snapshots for `StacksScroller`. Search inventory and cache live in MenuBarExtensions. Use synthetic folders for testing. |
+| Apps, pins and folders | `PlanBDesktop.AppGrabber` preserves the app catalog and manages Quick Launch. Common's `StacksManager` persists folder locations. `FolderView` prepares sort snapshots for `StacksScroller`. Search inventory and cache live in MenuBarExtensions. Use synthetic folders for testing. |
 | Names and privacy | Infrastructure's `WindowIdentityLookup`, `WindowMetadataService` and `WindowLabelSession` feed labels and aliases. Recheck window lifetime before publishing async results. Preserve [identity boundaries](docs/windows-application-identity.md) and [label rules](docs/application-label-surfaces.md). Keep titles, private paths and real app inventories out of fixtures and diagnostics. |
 | Commands and input | See `PlanB Desktop/Services/DesktopActionRegistration.cs`, `CommandRegistry`, `DesktopBindingService`, [commands](docs/commands.md), [keybindings](docs/keybindings.md) and [task input](docs/task-input.md). Preserve stable IDs, context checks, registration rollback and native Explorer shortcuts. |
 | CLI and configuration | `PlanB.Cli/Program.cs` calls `PlanB Desktop/Services/DesktopOfflineCli.cs`. Common owns parsing and compilation. Infrastructure's `DesktopConfigurationService` coordinates changes and `DesktopReloadEndpoint` handles explicit reload. |

@@ -4,16 +4,12 @@ schema = 1
 [[menu]]
 id = "tools"
 label = "Tools"
-items = ["command:shell.about", "submenu:settings", "submenu:categories"]
+items = ["command:shell.about", "submenu:settings"]
 [[menu]]
 id = "settings"
 label = "Settings"
 items = ["command:shell.open-settings"]
 [[menu]]
-id = "categories"
-label = "Programs categories"
-source = "categories"
-[[menu]]
-id = "programs"
-label_key = "sProgramsMenu"
-source = "programs"
+id = "places"
+label_key = "sPlacesMenu"
+source = "places"

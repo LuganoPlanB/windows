@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using ManagedShell.Common.Logging;
 
 namespace PlanBDesktop.Common
 {
@@ -39,7 +40,14 @@ namespace PlanBDesktop.Common
         internal static ConfigurationDiagnostic Validate(RuleDocument document) => document == null || document.Rules.Count == 0 ? null :
             binding == null ? new("rules.toml", 1, 1, "rules", "rules-consumer-unavailable") : binding.Validate(document);
         internal static IDisposable Bind(Func<RuleDocument, ConfigurationDiagnostic> validate) => binding = new(validate, binding);
-        internal static void Stage(RuleDocument document) { Current = document ?? RuleDocument.Default; Pending = null; fileOff = false; }
+        internal static void Stage(RuleDocument document)
+        {
+            if (!ReferenceEquals(Current, document) && document?.Rules.Any(rule => rule.HasRetiredCategory) == true)
+                ShellLogger.Warning("rules.toml: category assignments are retired and ignored.");
+            Current = document ?? RuleDocument.Default;
+            Pending = null;
+            fileOff = false;
+        }
         internal static IEnumerable<SettingsNotification> Notifications() =>
             (Changed?.GetInvocationList() ?? Array.Empty<Delegate>()).Select(handler =>
                 new SettingsNotification("$rules", (_, _) => ((EventHandler)handler)(null, EventArgs.Empty)));

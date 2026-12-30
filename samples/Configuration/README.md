@@ -12,9 +12,9 @@ Back up existing configuration before merging individual settings.
 
 | Directory | Expected graph on factory preferences |
 | --- | --- |
-| [minimal](minimal/desktop.toml) | Two original bars and the default Plan-B, Programs and Places menus; no setting is owned |
-| [shipped-default](shipped-default/desktop.toml) | Explicit shipped widget order: Plan-B, Programs, Places / Stacks / tray, volume, quick console, clock, search, compatibility; Quick Launch / windows / task-list |
-| [combined](combined/desktop.toml) | One 40-DIP top `unified` bar replacing both originals: menu, Programs, Quick Launch / windows, Stacks / tray, clock, task-list |
+| [minimal](minimal/desktop.toml) | Two original bars and the default Plan B and Places menus; no setting is owned |
+| [shipped-default](shipped-default/desktop.toml) | Explicit shipped widget order: Plan B, Places / Stacks / tray, volume, quick console, clock, search, compatibility; Quick Launch / windows / task-list |
+| [combined](combined/desktop.toml) | One 40-DIP top `unified` bar replacing both originals: menu, Places, Quick Launch / windows, Stacks / tray, clock, task-list |
 | [multi-monitor](multi-monitor/desktop.toml) | Original two bars on every available screen; removing a screen leaves the primary pair |
 | [vertical-launcher](vertical-launcher/desktop.toml) | Original menu, a 64-DIP left launcher with Quick Launch and task-list, and the original bottom bar with windows |
 
@@ -24,10 +24,8 @@ Omitted sizes, monitor choices and settings still inherit saved preferences.
 it does not reset JSON settings, enable disabled features or clear imported data.
 The minimal example preserves existing preferences, including unfamiliar saved modes.
 
-The combined profile includes six files. Its `menus.toml` has Tools → Settings
-and Tools → Programs categories submenus, plus a dynamic Programs root. Category
-contents come from the existing Programs catalog; it neither invents nor renames
-categories. `keybindings.toml` maps Ctrl+Alt+F10 to About; offline validation does
+The combined profile includes six files. Its `menus.toml` has a Tools → Settings
+submenu and a Places root. `keybindings.toml` maps Ctrl+Alt+F10 to About; offline validation does
 not reserve the chord or prove that another app has not claimed it.
 `themes/evening.toml` supplies clock/bar colors; `desktop.toml` selects it and
 formats the clock. High contrast still uses system colors. Global thumbnails
@@ -101,9 +99,9 @@ An absent configuration directory/file uses lower layers without creating it.
 An invalid save retains the last valid complete generation and reports a located
 error; startup retains lower-layer defaults/preferences. Missing selected palette
 files are errors. Clearing an override restores its saved preference; this never
-deletes Programs XML or pins. Keep imports separate from configuration export:
+deletes the app catalog XML or pins. Keep imports separate from configuration export:
 export includes explicit TOML, not legacy profile data. Missing `menus.toml`
-cannot export its implicit default tree. Folder/catalog/category references and
+cannot export its implicit default tree. Folder or catalog references and
 exact monitor identities require manual review and can be refused as nonportable.
 See [configuration grammar](../../docs/desktop-configuration.md),
 [CLI and exit codes](../../docs/desktop-cli.md),

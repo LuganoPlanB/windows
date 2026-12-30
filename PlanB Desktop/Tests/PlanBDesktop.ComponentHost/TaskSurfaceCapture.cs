@@ -81,16 +81,16 @@ namespace PlanBDesktop.Testing
                 Check(missed == 0 && (bool)metrics["taskbarUnoccluded"], "unobstructed-owned-surface");
                 return new(handle, crop, metrics);
             }
-            catch (ProgramsRecoveryScenario.CaptureFailure) { throw; }
+            catch (OwnedSurfaceCapture.CaptureFailure) { throw; }
             catch (Exception error)
             {
                 metrics["causeType"] = error.GetType().FullName; metrics["causeHresult"] = error.HResult;
-                throw new ProgramsRecoveryScenario.CaptureFailure("owned-surface-observation", metrics);
+                throw new OwnedSurfaceCapture.CaptureFailure("owned-surface-observation", metrics);
             }
             finally { if (awareness != IntPtr.Zero) HostedDesktopNative.SetThreadDpiAwarenessContext(awareness); }
 
             void Check(bool value, string id)
-            { if (!value) throw new ProgramsRecoveryScenario.CaptureFailure(id, metrics); }
+            { if (!value) throw new OwnedSurfaceCapture.CaptureFailure(id, metrics); }
         }
 
         internal static async Task<object> Capture(Window owner, FrameworkElement surface, bool popup, string output, string name, Dictionary<string, string> options)
@@ -105,19 +105,19 @@ namespace PlanBDesktop.Testing
                 while (stable < 3)
                 {
                     before = Inspect(owner, surface, popup, options);
-                    if (before.Handle != initial.Handle || before.Crop != initial.Crop) throw new ProgramsRecoveryScenario.CaptureFailure("stable-owned-surface", before.Metrics);
+                    if (before.Handle != initial.Handle || before.Crop != initial.Crop) throw new OwnedSurfaceCapture.CaptureFailure("stable-owned-surface", before.Metrics);
                     backdrop.Verify();
                     double opacity = 1;
                     for (DependencyObject parent = surface; parent != null; parent = VisualTreeHelper.GetParent(parent))
                         if (parent is UIElement element) opacity *= element.Opacity;
                     stable = double.IsFinite(opacity) && opacity >= 0.999 ? stable + 1 : 0;
-                    if (DateTime.UtcNow >= deadline) throw new ProgramsRecoveryScenario.CaptureFailure("settled-capture-animation", before.Metrics);
+                    if (DateTime.UtcNow >= deadline) throw new OwnedSurfaceCapture.CaptureFailure("settled-capture-animation", before.Metrics);
                     await Task.Delay(50);
                 }
                 var protectedBefore = backdrop.Verify();
                 using var bitmap = new Bitmap(before.Crop.Width, before.Crop.Height);
                 IntPtr awareness = HostedDesktopNative.SetThreadDpiAwarenessContext(new IntPtr(-4));
-                if (awareness == IntPtr.Zero) throw new ProgramsRecoveryScenario.CaptureFailure("capture-awareness", before.Metrics);
+                if (awareness == IntPtr.Zero) throw new OwnedSurfaceCapture.CaptureFailure("capture-awareness", before.Metrics);
                 try
                 {
                     using var graphics = Graphics.FromImage(bitmap);
@@ -127,7 +127,7 @@ namespace PlanBDesktop.Testing
                 var after = Inspect(owner, surface, popup, options);
                 var protectedAfter = backdrop.Verify();
                 if (before.Handle != after.Handle || before.Crop != after.Crop)
-                    throw new ProgramsRecoveryScenario.CaptureFailure("stable-owned-surface", after.Metrics);
+                    throw new OwnedSurfaceCapture.CaptureFailure("stable-owned-surface", after.Metrics);
                 backdrop.Dispose(); backdrop = null;
                 bitmap.Save(Path.Combine(output, name), System.Drawing.Imaging.ImageFormat.Png);
                 return new { path = name, sha256 = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(Path.Combine(output, name)))),
@@ -135,13 +135,13 @@ namespace PlanBDesktop.Testing
                     backgroundBefore = SyntheticCaptureBackdrop.PublicObservation(protectedBefore), backgroundAfter = SyntheticCaptureBackdrop.PublicObservation(protectedAfter), backgroundDestroyed = true,
                     source = "Direct physical crop of real controls composited over verified opaque owned synthetic background" };
             }
-            catch (ProgramsRecoveryScenario.CaptureFailure) { throw; }
+            catch (OwnedSurfaceCapture.CaptureFailure) { throw; }
             catch (Exception error)
             {
                 initial.Metrics["causeType"] = error.GetType().FullName;
                 initial.Metrics["backgroundStep"] = error.Message.StartsWith("capture-background-", StringComparison.Ordinal) ? error.Message : "capture-background-exception";
                 if (error.Data[nameof(CaptureBackdropState)] is CaptureBackdropState state) initial.Metrics["backgroundState"] = SyntheticCaptureBackdrop.PublicObservation(state);
-                throw new ProgramsRecoveryScenario.CaptureFailure("protected-synthetic-capture", initial.Metrics);
+                throw new OwnedSurfaceCapture.CaptureFailure("protected-synthetic-capture", initial.Metrics);
             }
             finally { backdrop?.Dispose(); }
         }

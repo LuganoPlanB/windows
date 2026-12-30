@@ -22,16 +22,14 @@ namespace PlanBDesktop.Tests
         {
             var catalog = DispatchProxy.Create<IAppGrabber, SourceCatalog>();
             var commands = DispatchProxy.Create<ICommandService, NoCalls>();
-            var settings = new Settings(); var app = new ApplicationInfo(); int first = 0, second = 0;
-            var left = Context(catalog, commands, settings, () => first++);
-            var right = Context(catalog, commands, settings, () => second++);
+            var settings = new Settings();
+            var left = Context(catalog, commands, settings);
+            var right = Context(catalog, commands, settings);
             Assert.Same(catalog, left.Catalog); Assert.Same(left.Catalog, right.Catalog);
             Assert.Same(commands, left.Commands); Assert.Same(settings, left.Settings);
             Assert.Equal(800, left.PopupWidth()); Assert.Null(left.Stacks);
-            left.OpenPrograms(); left.Launch(app); Assert.Equal(2, first);
-            left.Revoke(); left.Revoke(); left.OpenPrograms(); left.Launch(app);
-            Assert.False(left.IsActive); Assert.True(right.IsActive); Assert.Equal(2, first);
-            right.OpenPrograms(); right.Launch(app); Assert.Equal(2, second);
+            left.Revoke(); left.Revoke();
+            Assert.False(left.IsActive); Assert.True(right.IsActive);
             return Task.CompletedTask;
         });
 
@@ -39,13 +37,11 @@ namespace PlanBDesktop.Tests
         public Task InvalidContextsFailBeforeAcquiringResources() => MenuSourcesTests.OnSta(() =>
         {
             var catalog = DispatchProxy.Create<IAppGrabber, SourceCatalog>(); var commands = DispatchProxy.Create<ICommandService, NoCalls>();
-            var settings = new Settings(); Action open = () => { }; Action<IAppGrabber, ApplicationInfo> launch = (_, _) => { };
-            Assert.Throws<ArgumentNullException>(() => new NavigationContext(null, commands, settings, null, () => 1, open, launch));
-            Assert.Throws<ArgumentNullException>(() => new NavigationContext(catalog, null, settings, null, () => 1, open, launch));
-            Assert.Throws<ArgumentNullException>(() => new NavigationContext(catalog, commands, null, null, () => 1, open, launch));
-            Assert.Throws<ArgumentNullException>(() => new NavigationContext(catalog, commands, settings, null, null, open, launch));
-            Assert.Throws<ArgumentNullException>(() => new NavigationContext(catalog, commands, settings, null, () => 1, null, launch));
-            Assert.Throws<ArgumentNullException>(() => new NavigationContext(catalog, commands, settings, null, () => 1, open, null));
+            var settings = new Settings();
+            Assert.Throws<ArgumentNullException>(() => new NavigationContext(null, commands, settings, null, () => 1));
+            Assert.Throws<ArgumentNullException>(() => new NavigationContext(catalog, null, settings, null, () => 1));
+            Assert.Throws<ArgumentNullException>(() => new NavigationContext(catalog, commands, null, null, () => 1));
+            Assert.Throws<ArgumentNullException>(() => new NavigationContext(catalog, commands, settings, null, null));
             return Task.CompletedTask;
         });
 
@@ -54,9 +50,9 @@ namespace PlanBDesktop.Tests
         {
             var left = new Menu(); var right = new Menu(); var shared = new object(); int released = 0;
             using var first = new NavigationWidgetHost(left, null, "primary"); using var second = new NavigationWidgetHost(right, null, "secondary");
-            var a = new MenuItem { Header = "Programs", DataContext = shared }; var b = new MenuItem { Header = "Programs", DataContext = shared };
-            first.Reconcile(new[] { ("programs", "programs", (object)a, (Action)(() => released++)) });
-            second.Reconcile(new[] { ("programs", "programs", (object)b, (Action)(() => released++)) });
+            var a = new MenuItem { Header = "Custom menu", DataContext = shared }; var b = new MenuItem { Header = "Custom menu", DataContext = shared };
+            first.Reconcile(new[] { ("menu", "menu", (object)a, (Action)(() => released++)) });
+            second.Reconcile(new[] { ("menu", "menu", (object)b, (Action)(() => released++)) });
             Assert.Same(left, a.Parent); Assert.Same(right, b.Parent); Assert.Same(a.DataContext, b.DataContext);
             first.Dispose(); first.Dispose(); Assert.Empty(left.Items); Assert.Single(right.Items); Assert.Equal(1, released);
             Assert.True(b.IsEnabled); second.Dispose(); Assert.Equal(2, released);
@@ -67,11 +63,11 @@ namespace PlanBDesktop.Tests
         public Task DefaultOrderReorderRetainsViewsAndDisabledMenuState() => MenuSourcesTests.OnSta(() =>
         {
             var menu = new Menu(); using var host = new NavigationWidgetHost(menu, null, "primary");
-            var entries = new[] { "plan-b", "programs", "places" }.Select(id =>
+            var entries = new[] { "plan-b", "menu", "places" }.Select(id =>
                 (id, id, (object)new MenuItem { Header = id, IsEnabled = id != "places" }, (Action)(() => { }))).ToArray();
-            host.Reconcile(entries); Assert.Equal(new[] { "plan-b", "programs", "places" }, menu.Items.Cast<MenuItem>().Select(item => item.Header));
+            host.Reconcile(entries); Assert.Equal(new[] { "plan-b", "menu", "places" }, menu.Items.Cast<MenuItem>().Select(item => item.Header));
             host.Reconcile(entries.Reverse().ToArray()); Assert.Same(entries[0].Item3, menu.Items[2]);
-            Assert.False(((MenuItem)menu.Items[0]).IsEnabled); Assert.Equal(5, NavigationWidgetHost.Ids.Length);
+            Assert.False(((MenuItem)menu.Items[0]).IsEnabled); Assert.Equal(4, NavigationWidgetHost.Ids.Length);
             return Task.CompletedTask;
         });
 
@@ -82,10 +78,10 @@ namespace PlanBDesktop.Tests
             var leading = new Menu();
             using var host = new NavigationWidgetHost(menu, null, "primary", leadingMenu: leading);
             var main = new MenuItem { Header = "Plan B" };
-            var programs = new MenuItem { Header = "Programs" };
+            var programs = new MenuItem { Header = "Custom menu" };
             var places = new MenuItem { Header = "Places" };
             var entries = new[] { ("main", "plan-b", (object)main, (Action)null),
-                ("programs", "programs", (object)programs, (Action)null),
+                ("menu", "menu", (object)programs, (Action)null),
                 ("places", "places", (object)places, (Action)null) };
 
             host.Reconcile(entries);
@@ -124,15 +120,15 @@ namespace PlanBDesktop.Tests
             return Task.CompletedTask;
         });
 
-        private static NavigationContext Context(IAppGrabber catalog, ICommandService commands, Settings settings, Action action) =>
-            new(catalog, commands, settings, null, () => 800, action, (_, _) => action());
+        private static NavigationContext Context(IAppGrabber catalog, ICommandService commands, Settings settings) =>
+            new(catalog, commands, settings, null, () => 800);
 
         [Fact]
         public Task FailedAttachmentRestoresHostBookkeepingAndLivePreviousRoots() => MenuSourcesTests.OnSta(() =>
         {
             var menu = new Menu(); using var host = new NavigationWidgetHost(menu, null, "secondary");
-            var old = new MenuItem { Header = "Programs" }; var next = new MenuItem { Header = "Places" }; int released = 0;
-            var prior = new[] { ("programs", "programs", (object)old, (Action)(() => released++)) };
+            var old = new MenuItem { Header = "Custom menu" }; var next = new MenuItem { Header = "Places" }; int released = 0;
+            var prior = new[] { ("menu", "menu", (object)old, (Action)(() => released++)) };
             host.Reconcile(prior); bool fail = true;
             ((System.Collections.Specialized.INotifyCollectionChanged)menu.Items).CollectionChanged += (_, args) =>
             {
@@ -150,40 +146,5 @@ namespace PlanBDesktop.Tests
             protected override object Invoke(MethodInfo method, object[] args) => throw new InvalidOperationException("Unexpected operation");
         }
 
-        [Fact]
-        public Task BothProgramsRootsUseTheSameDropPolicyAndRejectRevokedEvents() => MenuSourcesTests.OnSta(() =>
-        {
-            var catalog = DispatchProxy.Create<IAppGrabber, DropCatalog>(); var proxy = (DropCatalog)(object)catalog;
-            var commands = DispatchProxy.Create<ICommandService, NoCalls>(); var context = Context(catalog, commands, new Settings(), () => { });
-            var files = new DataObject(DataFormats.FileDrop, new[] { @"C:\Synthetic\Code.exe" });
-            var app = new DataObject(typeof(ApplicationInfo), new ApplicationInfo { Path = @"C:\Synthetic\Firefox.exe" });
-            Assert.Equal(DragDropEffects.Link, context.ProgramsDragEffects(files, DragDropEffects.None));
-            Assert.Equal(DragDropEffects.Move, context.ProgramsDragEffects(app, DragDropEffects.Move));
-            Assert.Equal(DragDropEffects.None, context.ProgramsDragEffects(new DataObject(), DragDropEffects.Copy));
-            context.DropPrograms(files); context.DropPrograms(app); Assert.Equal(2, proxy.Adds);
-            Assert.Equal(@"C:\Synthetic\Firefox.exe", proxy.Path); Assert.Equal(AppCategoryType.Uncategorized, proxy.Category);
-            context.Revoke(); Assert.Equal(DragDropEffects.None, context.ProgramsDragEffects(app, DragDropEffects.Move));
-            context.DropPrograms(files); context.DropPrograms(app); Assert.Equal(2, proxy.Adds);
-            return Task.CompletedTask;
-        });
-        public class DropCatalog : DispatchProxy
-        {
-            internal int Adds; internal string Path; internal AppCategoryType Category;
-            protected override object Invoke(MethodInfo method, object[] args)
-            {
-                if (method.Name != "AddByPath") throw new InvalidOperationException();
-                Adds++; Path = args[0] as string; Category = (AppCategoryType)args[1]; return null;
-            }
-        }
-        [Fact]
-        public Task StandaloneProgramsSelectionUsesExplicitImportedAndLocalizedPreferences() => MenuSourcesTests.OnSta(() =>
-        {
-            var categories = new CategoryList(); var imported = new Category("Imported"); var localized = new Category("制作");
-            categories.Add(imported); categories.Add(localized);
-            Assert.Same(imported, ProgramsMenu.PreferredCategory(categories, new Settings { DefaultProgramsCategory = "Imported" }));
-            Assert.Same(localized, ProgramsMenu.PreferredCategory(categories, new Settings { DefaultProgramsCategory = "制作" }));
-            Assert.Same(categories.First(category => category.ShowInMenu), ProgramsMenu.PreferredCategory(categories, null));
-            return Task.CompletedTask;
-        });
     }
 }

@@ -30,8 +30,8 @@ namespace PlanBDesktop.Tests
             var names = new AppNameResolver(aliases);
             Assert.Equal("Editor", names.Resolve(new(ExecutableLeaf: "Code.exe")).Label);
             Assert.Equal("Editor", names.Resolve(new(ExecutableLeaf: "OtherEditor.exe")).Label);
-            var result = document.Resolve(new(executable), "Saved", "Safe", true);
-            Assert.Equal(matches ? "Editors" : "Saved", result.Group.Value);
+            var result = document.Resolve(new(executable), "Safe", true);
+            Assert.Equal(matches ? "Editors" : "Safe", result.Group.Value);
             Assert.Equal(!matches && executable != null, result.Previews.Value);
             Assert.Equal(matches ? 1 : (int?)null, result.Group.RuleIndex);
             // Missing identity is conservatively denied by the privacy rule.
@@ -39,16 +39,16 @@ namespace PlanBDesktop.Tests
         }
 
         [Fact]
-        public void EachPropertyTakesItsFirstMatchingAssignmentThenCatalogThenDefault()
+        public void EachSupportedPropertyTakesItsFirstMatchingAssignmentThenDefault()
         {
             var document = Parse(Example + "\n[[rules]]\nmatch.executable=['Code.exe']\ncategory='Work'\ngroup='Later'\ntaskbar=false\npreviews=true");
-            var value = document.Resolve(new("Code.exe"), "Saved", "Safe", true);
-            Assert.Equal(new RuleValue<string>("Work", 2), value.Category);
+            var value = document.Resolve(new("Code.exe"), "Safe", true);
+
             Assert.Equal(new RuleValue<string>("Editors", 1), value.Group);
             Assert.Equal(new RuleValue<bool>(false, 2), value.Taskbar);
             Assert.Equal(new RuleValue<bool>(false, 1), value.Previews);
-            var unrelated = document.Resolve(new("other.exe"), null, "Safe", true);
-            Assert.Null(unrelated.Category.Value); Assert.Equal("Safe", unrelated.Group.Value);
+            var unrelated = document.Resolve(new("other.exe"), "Safe", true);
+            Assert.Equal("Safe", unrelated.Group.Value);
             Assert.True(unrelated.Taskbar.Value); Assert.True(unrelated.Previews.Value);
         }
 
@@ -62,7 +62,7 @@ namespace PlanBDesktop.Tests
         public void MatchFieldsAreAndListsAreOrWithOpaqueAumids(string executable, string aumid, bool matches)
         {
             var document = Parse("[[rules]]\nmatch={executable=['Code.exe','devenv.exe'],aumid=['Vendor!One','Vendor!Two']}\ntaskbar=false");
-            Assert.Equal(!matches, document.Resolve(new(executable, aumid), null, "Safe", true).Taskbar.Value);
+            Assert.Equal(!matches, document.Resolve(new(executable, aumid), "Safe", true).Taskbar.Value);
         }
 
         [Theory]
@@ -70,8 +70,8 @@ namespace PlanBDesktop.Tests
         public void HostedAppsNeverInheritHostRules(string host)
         {
             var document = Parse($"[[rules]]\nmatch.executable=['{host}']\ngroup='Host'\n[[rules]]\nmatch.aumid=['Vendor!One']\ngroup='Child'");
-            Assert.Equal("Child", document.Resolve(new(host, "Vendor!One"), null, "Safe", true).Group.Value);
-            Assert.Equal("Safe", document.Resolve(new(host, "Vendor!Two"), null, "Safe", true).Group.Value);
+            Assert.Equal("Child", document.Resolve(new(host, "Vendor!One"), "Safe", true).Group.Value);
+            Assert.Equal("Safe", document.Resolve(new(host, "Vendor!Two"), "Safe", true).Group.Value);
         }
 
         [Theory]
@@ -79,10 +79,10 @@ namespace PlanBDesktop.Tests
         public void GlobalOffAndPendingIdentityDominatePreviewAssignments(bool global, bool pending)
         {
             var document = Parse("[[rules]]\nmatch.executable=['Code.exe']\npreviews=true\n[[rules]]\nmatch.executable=['Secret.exe']\npreviews=false");
-            Assert.Equal(global && !pending, document.Resolve(new("Code.exe"), null, "Safe", global, pending).Previews.Value);
-            Assert.False(document.Resolve(null, null, "Safe", global).Previews.Value);
-            Assert.False(document.Resolve(new("ApplicationFrameHost.exe"), null, "Safe", global).Previews.Value);
-            Assert.Equal(global, RuleDocument.Default.Resolve(null, null, "Safe", global).Previews.Value);
+            Assert.Equal(global && !pending, document.Resolve(new("Code.exe"), "Safe", global, pending).Previews.Value);
+            Assert.False(document.Resolve(null, "Safe", global).Previews.Value);
+            Assert.False(document.Resolve(new("ApplicationFrameHost.exe"), "Safe", global).Previews.Value);
+            Assert.Equal(global, RuleDocument.Default.Resolve(null, "Safe", global).Previews.Value);
         }
 
         [Theory]
@@ -118,26 +118,25 @@ namespace PlanBDesktop.Tests
             const string deny = "[[rules]]\nmatch.executable=['Editor.exe']\npreviews=false\ngroup='Hidden'\n";
             const string allow = "[[rules]]\nmatch.aumid=['Vendor!One']\npreviews=true\n";
             var partial = new RuleIdentity(null, "Vendor!One");
-            Assert.False(Parse(deny).Resolve(partial, null, null, true).Previews.Value);
-            Assert.False(Parse(deny + allow).Resolve(partial, null, null, true).Previews.Value);
-            Assert.Null(Parse(deny).Resolve(partial, null, null, true).Group.Value);
-            Assert.Equal(new RuleValue<bool>(true, 1), Parse(allow + deny).Resolve(partial, null, null, true).Previews);
+            Assert.False(Parse(deny).Resolve(partial, null, true).Previews.Value);
+            Assert.False(Parse(deny + allow).Resolve(partial, null, true).Previews.Value);
+            Assert.Null(Parse(deny).Resolve(partial, null, true).Group.Value);
+            Assert.Equal(new RuleValue<bool>(true, 1), Parse(allow + deny).Resolve(partial, null, true).Previews);
             var both = Parse("[[rules]]\nmatch.executable=['Editor.exe']\nmatch.aumid=['Vendor!Two']\npreviews=false");
-            Assert.True(both.Resolve(partial, null, null, true).Previews.Value);
-            Assert.True(Parse(deny).Resolve(new("ApplicationFrameHost.exe", "Vendor!One"), null, null, true).Previews.Value);
+            Assert.True(both.Resolve(partial, null, true).Previews.Value);
+            Assert.True(Parse(deny).Resolve(new("ApplicationFrameHost.exe", "Vendor!One"), null, true).Previews.Value);
         }
 
         [Fact]
-        public void CategoriesRequireAnExactExplicitCatalogReference()
+        public void LegacyCategoryDoesNotOverrideExplicitGroupOrPreviewProtection()
         {
-            var document = Parse("[[rules]]\nmatch.executable=['Code.exe']\ncategory='Work'");
-            Assert.Null(document.ValidateCategories(new[] { "Work" }));
-            var error = document.ValidateCategories(new[] { "work" });
-            Assert.Equal("unknown-category", error.Code); Assert.Equal("rules.category", error.Key); Assert.Equal(2, error.Line);
-            Assert.Equal("unknown-category", document.ValidateCategories(null).Code);
-            var explicitChoice = Parse("[[rules]]\nmatch.executable=['Code.exe']\ncategory='Office'\ngroup='Windows'");
-            Assert.Null(explicitChoice.ValidateCategories(new[] { "Office" }));
-            Assert.Equal("Windows", explicitChoice.Resolve(new("Code.exe"), null, "Safe", true).Group.Value);
+            var document = Parse("[[rules]]\nmatch.executable=['Code.exe']\ncategory='Work'\npreviews=false");
+            var match = document.Resolve(new("Code.exe"), "Application group", true);
+
+            Assert.Equal("Application group", match.Group.Value);
+            Assert.False(match.Previews.Value);
+            var withGroup = Parse("[[rules]]\nmatch.executable=['Code.exe']\ncategory='Office'\ngroup='Editors'");
+            Assert.Equal("Editors", withGroup.Resolve(new("Code.exe"), "Application group", true).Group.Value);
         }
 
         [Fact]
@@ -165,7 +164,7 @@ namespace PlanBDesktop.Tests
             Assert.True(candidate.Success); Assert.Single(candidate.Rules.Rules); Assert.True(candidate.NeedsRuleConsumer);
             Assert.Equal("rules-consumer-unavailable", candidate.BindingDiagnostic.Code);
             Assert.False(candidate.Apply(owner).Applied); Assert.True(owner.Effective.ShowTaskbarLabels);
-            using var consumer = RuleConfigurationState.Bind(document => document.ValidateCategories(Array.Empty<string>()));
+            using var consumer = RuleConfigurationState.Bind(_ => null);
             Assert.True(candidate.Apply(owner).Applied); Assert.Same(candidate.Rules, RuleConfigurationState.Current);
             files["rules.toml"] = DesktopTomlReader.Parse("rules.toml", Encoding.UTF8.GetBytes("schema=1\n[[rules]]\ngroup='Editors'"));
             Assert.Equal("empty-match", DesktopConfigurationCompiler.Compile(files, owner).Diagnostic.Code);
@@ -174,18 +173,25 @@ namespace PlanBDesktop.Tests
         }
 
         [Fact]
-        public void UnknownCategoryCannotPublishAnyPartOfTheCandidate()
+        public void LegacyCategoryDoesNotBlockSupportedSettingsOrRules()
         {
             using var owner = new SettingsConfiguration(new Settings(), null, _ => throw new Exception("Unexpected save"));
-            using var consumer = RuleConfigurationState.Bind(document => document.ValidateCategories(new[] { "Work" }));
+            using var consumer = RuleConfigurationState.Bind(_ => null);
             var files = new Dictionary<string, TomlReadResult> {
                 ["desktop.toml"] = DesktopTomlReader.Parse("desktop.toml", Encoding.UTF8.GetBytes("schema=1\ntaskbar.labels=false")),
-                ["rules.toml"] = DesktopTomlReader.Parse("rules.toml", Encoding.UTF8.GetBytes("schema=1\n[[rules]]\nmatch.executable=['Code.exe']\ncategory='Unknown'")) };
+                ["rules.toml"] = DesktopTomlReader.Parse("rules.toml", Encoding.UTF8.GetBytes("schema=1\n[[rules]]\nmatch.executable=['Code.exe']\ncategory='Unknown'\npreviews=false")) };
             var candidate = DesktopConfigurationCompiler.Compile(files, owner);
-            Assert.True(candidate.Success); Assert.Equal("unknown-category", candidate.BindingDiagnostic.Code);
+            Assert.True(candidate.Success); Assert.Null(candidate.BindingDiagnostic);
             var prior = RuleConfigurationState.Current;
-            Assert.False(candidate.Apply(owner).Applied); Assert.True(owner.Effective.ShowTaskbarLabels);
-            Assert.Same(prior, RuleConfigurationState.Current);
+            try
+            {
+                Assert.True(candidate.Apply(owner).Applied);
+                Assert.False(owner.Effective.ShowTaskbarLabels);
+                var result = RuleConfigurationState.Current.Resolve(new("Code.exe"), "Application group", true);
+                Assert.Equal("Application group", result.Group.Value);
+                Assert.False(result.Previews.Value);
+            }
+            finally { RuleConfigurationState.Stage(prior); }
         }
 
         [Fact]

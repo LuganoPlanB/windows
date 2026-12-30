@@ -5,10 +5,10 @@
 
 The menu grammar is compiled in two phases. The shared TOML reader and Common
 compiler produce an immutable document before command startup; late binding checks
-the admitted configurable action descriptors and explicit catalog, category and
+the admitted configurable action descriptors and explicit catalog and
 local folder IDs before producing a renderable tree. Compilation never launches
 or probes availability. A temporarily unavailable action remains structurally valid.
-`menus.toml` is optional and active. Without it, the shipped Plan-B, Programs and
+`menus.toml` is optional and active. Without it, the shipped Plan B and
 Places controls keep their existing behavior. Startup holds the entire settings,
 aliases and menu candidate until the command registry is admitted. Failure keeps
 the complete lower-layer generation and reports a located configuration error.
@@ -16,10 +16,9 @@ the complete lower-layer generation and reports a located configuration error.
 The version-one menu document uses ordered `[[menu]]` tables. Each requires a
 case-sensitive token `id` and exactly one of `source` or `items`. Optional `label`
 is explicit authored menu text, limited to 128 characters without control codes.
-Alternatively `label_key` selects a localized built-in heading (`sProgramsMenu` or
-`sPlacesMenu`). References to another definition make that definition a submenu;
+Alternatively `label_key = "sPlacesMenu"` selects the localized Places heading. References to another definition make that definition a submenu;
 unreferenced definitions form the top-level order. The default tree preserves the
-Plan-B command order, Programs and Places, with a structural extension slot after
+Plan B command order and Places, with a structural extension slot after
 Windows Settings. Skipping a missing command cannot move that slot.
 
 ```toml
@@ -33,19 +32,17 @@ id = "settings"
 label = "Settings"
 items = ["command:shell.open-settings"]
 [[menu]]
-id = "applications"
-label_key = "sProgramsMenu"
-source = "programs"
+id = "places"
+label_key = "sPlacesMenu"
+source = "places"
 ```
 
-Item kinds are `command:`, `app:`, `category:`, `folder:` and `submenu:`, plus
+Item kinds are `command:`, `folder:` and `submenu:`, plus
 the exact tokens `separator` and `extensions`. Command references use the existing
 configurable action allowlist and only schemas admitting omitted arguments. They
 cannot expose internal commands or bypass destructive-action confirmation. The
-default compatibility tree alone may invoke trusted legacy command IDs. App IDs
-are explicit `catalog.<digest>` references; category and local folder IDs come
-from trusted source bindings. Paths and executable strings are never accepted as
-references. Sources are `programs`, `places`, `categories`, `collections`,
+default compatibility tree alone may invoke trusted legacy command IDs. Folder
+references use trusted source IDs. Sources are `places`, `collections`,
 `bookmarks`, `running`, `recent` and `folder:<bound-id>`. Recent-source availability
 requires separate opt-in history controls; naming the source cannot enable history.
 
@@ -56,16 +53,13 @@ adjacent separators collapse after availability filtering. An empty extension se
 has no effect. Every error contains an opaque located diagnostic, with no supplied
 label, path or reference in its message. Nothing is written during compilation.
 
-Dynamic menu sources read the live catalog and its original application objects.
-They never request App Grabber's discovery getters, clone its storage or edit a
-category. Programs/category rows preserve imported shortcut actions; their captions
-use the existing safe application naming policy. Equal live captions receive
-neutral ordinals. Running applications use current opaque window action contexts,
+Collections and recent apps resolve their references against the live catalog,
+using safe captions and neutral ordinals for duplicates. Running applications
+use current opaque window action contexts,
 bounded asynchronous metadata and the same exact dispatch revalidation as other
 configurable actions. A title never enters the naming inputs.
 
-Collections and bookmarks are explicit selections in the same document, rather
-than automatic copies of categories or lists of recently opened files:
+Collections and bookmarks are explicit selections in the same document, with each entry declared directly:
 
 ```toml
 [[folder]]
@@ -111,9 +105,8 @@ application dispatches are retained for seven days within the current process;
 nothing is written to disk and restarting clears both history and consent.
 Only app IDs enter history. Documents, window captions, paths, arguments,
 ambiguous targets, elevation preferences and unreplayable shortcuts are excluded.
-Programs uses its compatible success-aware launch boundary; a legacy void-only
-catalog implementation cannot report successful history. Every later recent
-activation resolves the current admitted application again.
+Only successful launches through the admitted application actions enter the history.
+Every later activation resolves the current admitted application again.
 
 Each opened source result owns its cancellation and captured actions. Closing a
 popup rejects late reads. WPF may dismiss it before delivering the selected row's
@@ -129,8 +122,8 @@ waits until open submenus close, then replaces changed root branches and retains
 unchanged controls and focus. A failed view update compensates settings, aliases
 and menu controls together. Each repeated command occurrence is independent, with
 one shared live availability subscription; closing or replacing the bar releases
-it. Hotkeys resolve the current composed roots; omitting Programs also removes its
-hotkey target. Programs retains search, drag/drop and original imported actions.
+it. The Plan B hotkey resolves the current composed root. App search preserves
+individual saved shortcut actions.
 Places retains the complete existing shell-folder list and extension order.
 
 Open Applications in Settings and choose Discover applications to review current
@@ -198,7 +191,7 @@ their child applications. The shipped defaults have one source in the naming pol
 
 Startup validates aliases with the other configuration files. Reload replaces one
 immutable alias snapshot only after the complete candidate applies successfully.
-Running tasks, Programs, Quick Launch, tray and Settings rows re-resolve cached
+Running tasks, App search, Quick Launch, tray and Settings rows re-resolve cached
 metadata in-process without changing catalog bytes or starting metadata reads.
 Removing a key or the file restores the next eligible naming source. Invalid files
 keep the last good aliases and are never repaired automatically. Discovery and an
@@ -251,16 +244,23 @@ position = "bottom"
 autohide = false
 labels = true
 icon_size = 24
-grouping = "category"
+grouping = "application"
 thumbnails = true
 ```
 
 Positions accept exactly `top` or `bottom`. Auto-hide, labels and thumbnails
 require booleans. Task icon sizes accept integer WPF units 16, 24 or 32, matching
-ManagedShell's Small, Medium and Large sizes. Grouping accepts `category`
-(Programs categories), `application` (separate windows grouped by application)
-or `collapsed-application` (one button per application). Strings and floating
+ManagedShell's Small, Medium and Large sizes. Grouping accepts `application` (separate windows grouped by application) or
+`collapsed-application` (one button per application). Strings and floating
 point numbers never convert implicitly into booleans or icon sizes.
+
+Retired Programs widget slots, menu sources, direct `app:` and `category:` menu
+items, and TOML category grouping report a configuration error. Remove those
+entries to apply the file. The legacy JSON grouping value 0 uses application
+grouping. A legacy `rules.toml` category assignment is ignored with a diagnostic.
+Its supported group, taskbar and preview assignments still apply. Configuration
+export omits retired rule assignments. Quick Launch pins and the saved catalog
+remain in the existing XML and backup files.
 
 Tables, equivalent dotted keys and inline tables share the same validation.
 Unknown keys, typos, duplicate definitions and unsupported sections fail the

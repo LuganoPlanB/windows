@@ -56,9 +56,8 @@ separate concepts. A display label must never become an identity/grouping key.
 | Thumbnail heading | `PlanBDesktop.Taskbar/TaskThumbnail.xaml`: `Title` | Use safe heading text. Apply preview suppression before capture and verify it separately, because images may contain private content. |
 | Packaged and shortcut application records | `PlanBDesktop.AppGrabber/ApplicationInfo.cs`: `Name`, `FromStoreApp`, diagnostics | Separate display presentation from persisted launch target and explicitly selected shortcut action. Validate exact packaged metadata rather than exposing raw display strings. |
 | Quick Launch tooltip | `PlanBDesktop.Taskbar/QuickLaunchButton.xaml`: `Name` | Consume resolved application presentation while preserving the explicit launch action. |
-| Programs and search results | `PlanBDesktop.MenuBar/ProgramsMenu.xaml`: application `Name` bindings, `ProgramsMenu.xaml.cs`: search/sort | Use safe app presentation for app labels and search suggestions. Preserve user-authored non-app menu and category labels. |
-| App Grabber rows and prompts | `PlanBDesktop.AppGrabber/AppGrabberUIResources.xaml`: application `Name` rows, `AppGrabberService.cs`: app prompts | Use safe application presentation for app rows/prompts, keeping category `DisplayName` and explicit editing actions distinct. |
-| Title-based matching | `PlanBDesktop.AppGrabber/QuickLaunchManager.cs`, `AppGrabberTaskCategoryProvider.cs` | Review identity matching independently. A resolved label, or a substring of a live title, must not become authorization, grouping or deduplication identity. |
+| App search results | `PlanBDesktop.MenuBarExtensions/Search.xaml` and `Search.xaml.cs`: App search result captions | Use safe app presentation for app labels and search suggestions. Preserve user-authored non-app menu and category labels. |
+| Title-based matching | `PlanBDesktop.AppGrabber/QuickLaunchManager.cs`, `PlanBDesktop.Taskbar/SupportingClasses/ApplicationTaskCategoryProvider.cs` | Review identity matching independently. A resolved label, or a substring of a live title, must not become authorization, grouping or deduplication identity. |
 
 ## Evidence still needed at the surface boundary
 

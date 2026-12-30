@@ -20,7 +20,7 @@ meaning. Sizes are thicknesses in device independent pixels, from 23 through
 128 inclusive. Original bar positions are `top` or `bottom`. Named bars also accept `left`
 or `right` for the compatible launcher profile below. No implicit coercion or ignored fields are allowed.
 
-The default menu order is Plan-B, Programs, Places; flexible Stacks; then tray,
+The default menu order is Plan B and Places, with flexible Stacks, then tray,
 volume, [quick console](quick-console.md), clock, search and the legacy extension compatibility slot.
 The default task order is Quick Launch; windows; then task-list.
 Existing feature enablement still determines which controls are available.
@@ -51,7 +51,7 @@ replaces = ["menubar", "taskbar"]
 position = "top"
 size = 40
 monitor = "all"
-left = ["plan-b", "programs", "quicklaunch"]
+left = ["plan-b", "places", "quicklaunch"]
 center = ["windows", "stacks"]
 right = ["tray", "clock", "task-list"]
 
@@ -68,7 +68,7 @@ unique exact `monitor`; `all` and `primary` are not screen override IDs. Missing
 override fields inherit, missing screens keep the override dormant. Resulting
 placements are validated before registration.
 
-Built-in widget IDs are `plan-b`, `programs`, `places`, `menu`, `stacks`, `tray`,
+Built-in widget IDs are `plan-b`, `places`, `menu`, `stacks`, `tray`,
 `volume`, `console`, `clock`, `search`, `compatibility`, `quicklaunch`,
 `windows`, `task-list`. `compatibility` preserves legacy menu
 extras. The original taskbar admits task widgets; the original menu admits menu

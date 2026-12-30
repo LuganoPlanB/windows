@@ -34,14 +34,14 @@ namespace PlanBDesktop.Tests
         [Fact]
         public void DormantOriginalsReappearAndReprojectOnlyInheritedPreferences()
         {
-            var document = CompileLayout("[menubar]\nleft=['programs']\nsize=40", new Settings { EnableTaskbar = false });
+            var document = CompileLayout("[menubar]\nleft=['places']\nsize=40", new Settings { EnableTaskbar = false });
             Assert.DoesNotContain(document.Bars, b => b.Id == "taskbar"); Assert.Equal(2, document.Originals.Count);
             var preferences = new Settings { EnableTaskbar = true, TaskbarButtonHeight = 34, TaskbarIconSize = IconSize.Large,
                 EnableTaskbarMultiMon = false, MenuBarEdge = AppBarEdge.Bottom, TaskbarEdge = AppBarEdge.Top, TaskbarMode = 2 };
             var projected = BarLayoutPolicy.Project(document, FeatureSettings.Capture(preferences));
             var task = projected.Bars.Single(b => b.Id == "taskbar"); var menu = projected.Bars.Single(b => b.Id == "menubar");
             Assert.Equal(50, task.Size); Assert.True(task.AutoHide); Assert.Equal("primary", task.Monitor); Assert.Equal(AppBarEdge.Top, task.Position);
-            Assert.Equal(40, menu.Size); Assert.Equal(AppBarEdge.Bottom, menu.Position); Assert.Equal(new[] { "programs" }, menu.Left);
+            Assert.Equal(40, menu.Size); Assert.Equal(AppBarEdge.Bottom, menu.Position); Assert.Equal(new[] { "places" }, menu.Left);
             preferences.EnableMenuBar = false;
             Assert.Single(BarLayoutPolicy.Project(document, FeatureSettings.Capture(preferences)).Bars);
             preferences.EnableTaskbar = false;
@@ -67,7 +67,7 @@ namespace PlanBDesktop.Tests
         [Fact]
         public void ExplorerFallbackRequiresAnExplicitPlatformCapability()
         {
-            var document = CompileLayout("menubar.left=['programs']", new Settings { EnableTaskbar = false });
+            var document = CompileLayout("menubar.left=['places']", new Settings { EnableTaskbar = false });
             var screens = new[] { new BarScreen("screen", true, 1366, 768) };
             Assert.Equal("no-task-access", BarLayoutPolicy.Plan(document, screens).Diagnostic.Code);
             Assert.True(BarLayoutPolicy.Plan(document, screens, explorerTaskAccess: true).Success);
@@ -176,7 +176,7 @@ namespace PlanBDesktop.Tests
             }, () => boundary);
             try
             {
-                const string text = "schema=1\ntaskbar.labels=false\n[[bar]]\nid='unified'\nreplaces=['menubar','taskbar']\nleft=['programs']\ncenter=['windows']";
+                const string text = "schema=1\ntaskbar.labels=false\n[[bar]]\nid='unified'\nreplaces=['menubar','taskbar']\nleft=['places']\ncenter=['windows']";
                 var candidate = DesktopConfigurationCompiler.Compile(new Dictionary<string, TomlReadResult> { ["desktop.toml"] = DesktopTomlReader.Parse("desktop.toml", Encoding.UTF8.GetBytes(text)) }, owner);
                 Assert.True(candidate.Success); Assert.Null(candidate.BindingDiagnostic);
                 Assert.Equal(!fail, candidate.Apply(owner).Applied);

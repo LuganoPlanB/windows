@@ -166,8 +166,8 @@ namespace PlanBDesktop.Tests
             });
             var service = host.Services.GetRequiredService<ICommandService>();
             service.Start();
-            Assert.Equal(33, CommandRegistry.Compatibility.Count);
-            Assert.Equal(33, service.Commands.Count);
+            Assert.Equal(30, CommandRegistry.Compatibility.Count);
+            Assert.Equal(30, service.Commands.Count);
             foreach (var pair in CommandRegistry.Compatibility)
             {
                 var published = Assert.Single(service.Commands.Where(info => info.Identifier == pair.Value));
@@ -183,6 +183,9 @@ namespace PlanBDesktop.Tests
             Assert.False(service.InvokeCommand("ToggleDesktopOverlay"));
             Assert.False(service.InvokeCommand("shell.toggle-desktop-overlay"));
             Assert.DoesNotContain(service.Commands, command => command.Identifier == "ToggleDesktopOverlay");
+            foreach (string retired in new[] { "OpenAppGrabber", "AddToPrograms", "ToggleProgramsMenu",
+                "shell.open-app-grabber", "shell.add-to-programs", "shell.toggle-programs-menu" })
+                Assert.False(service.InvokeCommand(retired));
             Assert.All(commands, command => Assert.Equal(2, command.Executions));
         }
 
@@ -192,7 +195,7 @@ namespace PlanBDesktop.Tests
             var assemblies = new[]
             {
                 typeof(PlanBDesktop.Commands.AboutPlanBCommandInfo).Assembly,
-                typeof(PlanBDesktop.AppGrabber.Commands.AddToProgramsCommandInfo).Assembly,
+                typeof(PlanBDesktop.AppGrabber.Commands.AddToQuickLaunchCommandInfo).Assembly,
                 typeof(PlanBDesktop.MenuBar.Commands.TogglePlanBMenuCommandInfo).Assembly,
                 typeof(PlanBDesktop.MenuBarExtensions.Commands.ToggleSearchCommandInfo).Assembly
             };
@@ -204,7 +207,6 @@ namespace PlanBDesktop.Tests
                 // without querying native state, availability or target methods.
                 .Concat(new IPlanBCommandInfo[]
                 {
-                    new PlanBDesktop.AppGrabber.Commands.AddToProgramsCommandInfo(null),
                     new PlanBDesktop.AppGrabber.Commands.AddToQuickLaunchCommandInfo(null)
                 })
                 .Select(info => info.Identifier)

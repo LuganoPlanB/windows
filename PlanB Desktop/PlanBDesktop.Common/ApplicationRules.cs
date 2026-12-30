@@ -13,7 +13,7 @@ namespace PlanBDesktop.Common
         public override string ToString() => nameof(RuleIdentity);
     }
     internal sealed record RuleValue<T>(T Value, int? RuleIndex);
-    internal sealed record RuleResolution(RuleValue<string> Category, RuleValue<string> Group,
+    internal sealed record RuleResolution(RuleValue<string> Group,
         RuleValue<bool> Taskbar, RuleValue<bool> Previews);
 
     internal sealed class ApplicationRule
@@ -21,17 +21,16 @@ namespace PlanBDesktop.Common
         internal int Index { get; }
         internal IReadOnlyList<string> Executables { get; }
         internal IReadOnlyList<string> Aumids { get; }
-        internal string Category { get; }
+        internal bool HasRetiredCategory { get; }
         internal string Group { get; }
         internal bool? Taskbar { get; }
         internal bool? Previews { get; }
-        internal int Line { get; }
         internal ApplicationRule(int index, IEnumerable<string> executables, IEnumerable<string> aumids,
-            string category, string group, bool? taskbar, bool? previews, int line)
+            bool hasRetiredCategory, string group, bool? taskbar, bool? previews)
         {
             Index = index; Executables = Array.AsReadOnly(executables.ToArray());
-            Aumids = Array.AsReadOnly(aumids.ToArray()); Category = category; Group = group;
-            Taskbar = taskbar; Previews = previews; Line = line;
+            Aumids = Array.AsReadOnly(aumids.ToArray()); HasRetiredCategory = hasRetiredCategory; Group = group;
+            Taskbar = taskbar; Previews = previews;
         }
         // A missing image may reflect denied access. An absent AUMID, in
         // contrast, is normal for classic apps unless lookup itself failed.
@@ -55,16 +54,10 @@ namespace PlanBDesktop.Common
         internal static readonly RuleDocument Default = new(Array.Empty<ApplicationRule>());
         internal IReadOnlyList<ApplicationRule> Rules { get; }
         internal RuleDocument(IEnumerable<ApplicationRule> rules) => Rules = Array.AsReadOnly(rules.ToArray());
-        internal ConfigurationDiagnostic ValidateCategories(IEnumerable<string> categories)
-        {
-            var known = new HashSet<string>(categories ?? Array.Empty<string>(), StringComparer.Ordinal);
-            var bad = Rules.FirstOrDefault(rule => rule.Category != null && !known.Contains(rule.Category));
-            return bad == null ? null : new("rules.toml", bad.Line, 1, "rules.category", "unknown-category");
-        }
-        internal RuleResolution Resolve(RuleIdentity identity, string catalogCategory, string safeDefaultGroup,
+        internal RuleResolution Resolve(RuleIdentity identity, string safeDefaultGroup,
             bool globalPreviews, bool identityPending = false, bool aumidUnavailable = false)
         {
-            RuleValue<string> category = null, group = null;
+            RuleValue<string> group = null;
             RuleValue<bool> taskbar = null, previews = null;
             if (!identityPending)
                 foreach (var rule in Rules)
@@ -80,12 +73,10 @@ namespace PlanBDesktop.Common
                             previews = new(false, null);
                     }
                     if (!match) continue;
-                    if (rule.Category != null) category ??= new(rule.Category, rule.Index);
                     if (rule.Group != null) group ??= new(rule.Group, rule.Index);
                     if (rule.Taskbar.HasValue) taskbar ??= new(rule.Taskbar.Value, rule.Index);
                 }
-            category ??= new(catalogCategory, null);
-            group ??= new(category.Value ?? safeDefaultGroup, null);
+            group ??= new(safeDefaultGroup, null);
             taskbar ??= new(true, null);
             previews ??= new(true, null);
             // With configured privacy rules, unresolved identity cannot authorize pixels.
@@ -94,7 +85,7 @@ namespace PlanBDesktop.Common
                 (!AppNameText.TryKey(identity.ExecutableLeaf, true, out var leaf) || AppNameResolver.IsSharedHost(leaf));
             if (!globalPreviews || unresolved && Rules.Any(rule => rule.Previews == false))
                 previews = new(false, previews.RuleIndex);
-            return new(category, group, taskbar, previews);
+            return new(group, taskbar, previews);
         }
     }
 
@@ -116,7 +107,8 @@ namespace PlanBDesktop.Common
                 if (table is not TableArraySyntax || !DesktopTomlReader.KeyParts(table.Name).SequenceEqual(new[] { "rules" }))
                 { Fail(table.Span, "$", "unknown-section"); break; }
                 var executables = new List<string>(); var aumids = new List<string>();
-                string category = null, group = null; bool? taskbar = null, previews = null;
+                string group = null; bool? taskbar = null, previews = null;
+                bool hasRetiredCategory = false;
                 var seen = new HashSet<string>(StringComparer.Ordinal);
                 void Bind(string[] prefix, KeyValueSyntax item)
                 {
@@ -154,7 +146,7 @@ namespace PlanBDesktop.Common
                         if (item.Value is not StringValueSyntax text || string.IsNullOrWhiteSpace(text.Value) ||
                             text.Value.Length > 128 || text.Value != text.Value.Trim() || AppNameText.HasUnsafeUnicode(text.Value))
                         { Fail(item.Span, "rules." + key, "invalid-rule-label"); return; }
-                        if (key == "category") category = text.Value; else group = text.Value;
+                        if (key == "category") hasRetiredCategory = true; else group = text.Value;
                     }
                     else if (item.Value is BooleanValueSyntax flag)
                     { if (key == "taskbar") taskbar = flag.Value; else previews = flag.Value; }
@@ -162,8 +154,8 @@ namespace PlanBDesktop.Common
                 }
                 foreach (var item in table.Items) Bind(Array.Empty<string>(), item);
                 if (executables.Count + aumids.Count == 0) Fail(table.Span, "rules.match", "empty-match");
-                if (category == null && group == null && taskbar == null && previews == null) Fail(table.Span, "rules", "empty-assignment");
-                result.Add(new(result.Count + 1, executables, aumids, category, group, taskbar, previews, table.Span.Start.Line + 1));
+                if (!hasRetiredCategory && group == null && taskbar == null && previews == null) Fail(table.Span, "rules", "empty-assignment");
+                result.Add(new(result.Count + 1, executables, aumids, hasRetiredCategory, group, taskbar, previews));
             }
             diagnostic = failure;
             return failure == null ? new(result) : null;

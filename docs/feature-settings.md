@@ -76,7 +76,7 @@ unsavable runtime values. JSON output writes `MenuBarEdge` before
 `EnableMenuBarAutoHide` so that valid pair survives a real reload. Legacy JSON
 input still follows its original property order and conflict behavior.
 
-Programs categories, shortcuts, pins and stacks keep their existing roaming
+Saved catalog entries, shortcuts, pins and stacks keep their existing roaming
 files. No catalog data, native window state or caches enter the snapshot or
 the override layer; logs, extensions and disposable caches remain local.
 Creating or applying an override does not create, migrate or rewrite profiles.
@@ -89,7 +89,7 @@ the locked Windows AMD64 .NET 10/TRX/coverage procedure in [TESTING.md](TESTING.
 The profile cases use synthetic temporary files and the production Settings
 serializer, including legacy versions, partial data, unknown modes, ordered
 conflicts and protected backup recovery. Layer tests compare canonical synthetic
-profile trees byte for byte, preserve Programs/stacks/pins/import
+profile trees byte for byte, preserve catalog, stacks, pins and import
 backups through overrides, refuse related base conflicts, recover interrupted
 saves, and reload the valid Bottom-menu/Top-taskbar pair. Full Verify remains
 the L8 gate.

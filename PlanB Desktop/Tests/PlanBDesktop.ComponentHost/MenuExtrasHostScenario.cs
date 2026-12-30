@@ -145,7 +145,7 @@ namespace PlanBDesktop.Testing
                         // Deliberately unsafe projection must first be visible to the real UIA client.
                         var unsafeText = new TextBlock { Text = "Budget-private-2026.xlsx tab-CANARY" }; body.Children.Add(unsafeText);
                         await ComponentScenario.Present(window);
-                        Require(AppNamePrivacyFixtures.FindLeaks((await ProgramsRecoveryScenario.Uia(window)).Select(row => row.Name + " " + row.Help)).Count > 0, "uia-canary-positive-control");
+                        Require(AppNamePrivacyFixtures.FindLeaks((await OwnedSurfaceCapture.Uia(window)).Select(row => row.Name + " " + row.Help)).Count > 0, "uia-canary-positive-control");
                         body.Children.Remove(unsafeText);
                         var clockMenu = (MenuItem)clock.FindName("ClockMenuItem");
                         clockMenu.Focus(); Require(clockMenu.IsKeyboardFocused, "real-clock-keyboard-focus");
@@ -191,10 +191,10 @@ namespace PlanBDesktop.Testing
                     BindSynthetic(); IsolateBalloonInput();
                     await ComponentScenario.Present(window);
                     var deadline = DateTime.UtcNow.AddSeconds(15);
-                    List<ProgramsRecoveryScenario.UiaValue> uia;
+                    List<OwnedSurfaceCapture.UiaValue> uia;
                     do
                     {
-                        uia = await ProgramsRecoveryScenario.Uia(window);
+                        uia = await OwnedSurfaceCapture.Uia(window);
                         if (uia.Any(row => row.Name == "Code" && !row.Offscreen)) break;
                         if (DateTime.UtcNow >= deadline) throw new TimeoutException("Synthetic tray name readiness");
                         await Task.Delay(50);
@@ -204,7 +204,7 @@ namespace PlanBDesktop.Testing
                     Require(AppNamePrivacyFixtures.FindLeaks(uia.Select(row => row.Name + " " + row.Help)).Count == 0, "safe-uia" + suffix);
                     foreach (string scope in new[] { "synthetic-extra-primary", "synthetic-extra-secondary" })
                     {
-                        var scoped = await ProgramsRecoveryScenario.Uia(window, scope);
+                        var scoped = await OwnedSurfaceCapture.Uia(window, scope);
                         var entries = scoped.Where(row => row.Type == "ControlType.MenuItem").ToArray();
                         Require(entries.Length == 1 && entries[0].Name == Extra.Label && !entries[0].Enabled && !entries[0].Offscreen,
                             "localized-disabled-entry-" + scope + suffix);
@@ -220,14 +220,14 @@ namespace PlanBDesktop.Testing
                         bool taskbarClear = HostedDesktopNative.TaskbarUnoccluded();
                         if (windowClear && taskbarClear) break;
                         if (clear.Elapsed >= TimeSpan.FromSeconds(20))
-                            throw new ProgramsRecoveryScenario.CaptureFailure("unobstructed-synthetic-window-readiness", new Dictionary<string, object> {
+                            throw new OwnedSurfaceCapture.CaptureFailure("unobstructed-synthetic-window-readiness", new Dictionary<string, object> {
                                 ["windowUnoccluded"] = windowClear, ["taskbarUnoccluded"] = taskbarClear,
                                 ["observations"] = observations, ["elapsedMilliseconds"] = clear.ElapsedMilliseconds, ["nativeTopology"] = NativeTopology() });
                         await Task.Delay(100); // Poll the measured visibility/occlusion condition, bounded by the deadline.
                     }
                     report["captureReadiness" + suffix] = new { observations, elapsedMilliseconds = clear.ElapsedMilliseconds, topology = NativeTopology() };
                     stage = "physical-capture" + suffix;
-                    report[prefix] = ProgramsRecoveryScenario.Capture(window, surface, output, prefix + ".png", options);
+                    report[prefix] = OwnedSurfaceCapture.Capture(window, surface, output, prefix + ".png", options);
                 }
                 async Task Until(Func<bool> ready, string check)
                 {
@@ -265,7 +265,7 @@ namespace PlanBDesktop.Testing
             }
             void DescribeFailure(Exception error)
             {
-                var capture = error as ProgramsRecoveryScenario.CaptureFailure;
+                var capture = error as OwnedSurfaceCapture.CaptureFailure;
                 report["failure"] = new { stage, check = capture?.CheckId ?? checks.LastOrDefault(),
                     type = error.GetType().FullName, hresult = error.HResult, captureMetrics = capture?.Metrics, topology = NativeTopology() };
             }

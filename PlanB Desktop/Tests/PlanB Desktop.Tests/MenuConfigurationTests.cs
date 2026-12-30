@@ -21,7 +21,6 @@ namespace PlanBDesktop.Tests
     public class MenuConfigurationTests
     {
         private const string App = "catalog.0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
-        private static readonly IReadOnlySet<string> Categories = new HashSet<string>(StringComparer.Ordinal) { "editors" };
         private static readonly IReadOnlySet<string> Folders = new HashSet<string>(StringComparer.Ordinal) { "home" };
         private static MenuDocument Parse(string body, out ConfigurationDiagnostic error) =>
             MenuConfigurationCompiler.Compile(DesktopTomlReader.Parse("menus.toml", Encoding.UTF8.GetBytes("schema=1\n" + body)), out error);
@@ -32,7 +31,7 @@ namespace PlanBDesktop.Tests
             return Assert.IsType<MenuDocument>(result);
         }
         private static MenuTree Bind(MenuDocument document, out ConfigurationDiagnostic error, Actions actions = null) =>
-            MenuConfigurationBinding.Bind(document, actions ?? new(), new Targets(), Categories, Folders, out error);
+            MenuConfigurationBinding.Bind(document, actions ?? new(), new Targets(), Folders, out error);
 
         [Fact]
         public void DefaultIsOneExactCompatibilityTreeWithLocalizedSources()
@@ -41,16 +40,14 @@ namespace PlanBDesktop.Tests
             Assert.Null(error);
             Assert.Same(MenuDocument.Default, tree);
             Assert.Same(tree, MenuConfigurationCompiler.Compile(null, out _));
-            Assert.Equal(new[] { "plan-b", "programs", "places" }, tree.Roots.Select(m => m.Id));
-            Assert.Equal(new[] { "AboutPlanB", "CheckForUpdates", "separator", "OpenAppGrabber", "OpenPlanBSettings", "OpenControlPanel",
+            Assert.Equal(new[] { "plan-b", "places" }, tree.Roots.Select(m => m.Id));
+            Assert.Equal(new[] { "AboutPlanB", "CheckForUpdates", "separator", "OpenPlanBSettings", "OpenControlPanel",
                 "OpenWindowsSettings", "extensions", "separator", "ShowRunDialog", "StartTaskManager", "separator", "ExitPlanB", "separator",
                 "Sleep", "Hibernate", "Restart", "ShutDown", "separator", "Lock", "LogOff" },
                 tree.Menus[0].Items.Select(i => i.Kind switch { MenuReferenceKind.Separator => "separator", MenuReferenceKind.Extensions => "extensions", _ => i.Target }));
             Assert.Equal("Plan B Windows", tree.Menus[0].Caption.Resolve(_ => throw new Exception()));
-            Assert.Equal("Programme", tree.Menus[1].Caption.Resolve(key => key == "sProgramsMenu" ? "Programme" : throw new Exception()));
-            Assert.Equal("Orte", tree.Menus[2].Caption.Resolve(key => key == "sPlacesMenu" ? "Orte" : throw new Exception()));
-            Assert.Equal("programs", tree.Menus[1].Source);
-            Assert.Equal("places", tree.Menus[2].Source);
+            Assert.Equal("Orte", tree.Menus[1].Caption.Resolve(key => key == "sPlacesMenu" ? "Orte" : throw new Exception()));
+            Assert.Equal("places", tree.Menus[1].Source);
             Assert.Same(tree, Bind(tree, out error).Document);
             Assert.Null(error);
             Assert.Same(tree, MainMenuLayout.Default);
@@ -83,8 +80,8 @@ namespace PlanBDesktop.Tests
                 items=["command:shell.about", "submenu:tools", "command:shell.about"]
                 [[menu]]
                 id="tools"
-                label_key="sProgramsMenu"
-                items=["category:editors", "folder:home"]
+                label_key="sPlacesMenu"
+                items=["folder:home"]
                 """);
             var tree = Bind(document, out var error);
             Assert.Null(error);
@@ -99,9 +96,7 @@ namespace PlanBDesktop.Tests
         }
 
         [Theory]
-        [InlineData("programs")]
         [InlineData("places")]
-        [InlineData("categories")]
         [InlineData("collections")]
         [InlineData("bookmarks")]
         [InlineData("running")]
@@ -125,6 +120,10 @@ namespace PlanBDesktop.Tests
         [InlineData("[[menu]]\nid=''\nitems=[]", "invalid-or-duplicate-menu-id")]
         [InlineData("[[menu]]\nid='x'", "source-or-items-required")]
         [InlineData("[[menu]]\nid='x'\nsource='programs'\nitems=[]", "source-or-items-required")]
+        [InlineData("[[menu]]\nid='x'\nsource='programs'", "unknown-source")]
+        [InlineData("[[menu]]\nid='x'\nsource='categories'", "unknown-source")]
+        [InlineData("[[menu]]\nid='x'\nitems=['category:editors']", "unknown-reference")]
+        [InlineData("[[menu]]\nid='x'\nitems=['app:catalog.synthetic']", "unknown-reference")]
         [InlineData("[[menu]]\nid='x'\nsource='https://invalid'", "unknown-source")]
         [InlineData("[[menu]]\nid='x'\nsource='folder:C:\\Private\\Docs'", "unknown-source")]
         [InlineData("[[menu]]\nid='x'\nsource=1", "wrong-type")]
@@ -165,9 +164,6 @@ namespace PlanBDesktop.Tests
         [InlineData("command:ExitPlanB")]
         [InlineData("command:missing")]
         [InlineData("command:Shell.About")]
-        [InlineData("app:catalog.ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff")]
-        [InlineData("app:catalog.bad")]
-        [InlineData("category:absent")]
         [InlineData("folder:absent")]
         public void UnknownOrInternalReferencesNeverBecomeRenderable(string reference)
         {
@@ -182,14 +178,6 @@ namespace PlanBDesktop.Tests
         {
             Assert.Null(Bind(Parse("[[menu]]\nid='main'\nsource='folder:absent'"), out var error));
             Assert.Equal("unbound-menu-reference", error.Code);
-        }
-
-        [Fact]
-        public void KnownCatalogReferenceBindsWithoutLaunchingOrUsingAvailability()
-        {
-            var document = Parse($"[[menu]]\nid='main'\nitems=['app:{App}']");
-            Assert.Equal(MenuReferenceKind.Application, Bind(document, out var error).Menus[0].Items[0].Kind);
-            Assert.Null(error);
         }
 
         [Fact]
@@ -231,10 +219,10 @@ namespace PlanBDesktop.Tests
             Assert.Contains(commands.Commands, command => command.Identifier == "ExitPlanB");
             var actions = host.Services.GetRequiredService<IConfigurableActionService>();
             var document = Parse("[[menu]]\nid='main'\nitems=['command:shell.exit']");
-            Assert.Null(MenuConfigurationBinding.Bind(document, actions, new Targets(), Categories, Folders, out var error));
+            Assert.Null(MenuConfigurationBinding.Bind(document, actions, new Targets(), Folders, out var error));
             Assert.NotNull(error);
             var shutdown = Parse("[[menu]]\nid='main'\nitems=['command:shell.shut-down']");
-            Assert.NotNull(MenuConfigurationBinding.Bind(shutdown, actions, new Targets(), Categories, Folders, out error));
+            Assert.NotNull(MenuConfigurationBinding.Bind(shutdown, actions, new Targets(), Folders, out error));
             Assert.Null(error);
             Assert.Equal(0, confirmations);
             Assert.True(Assert.Single(actions.Descriptors, d => d.Id == "shell.shut-down").RequiresConfirmation);

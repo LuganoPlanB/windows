@@ -123,7 +123,7 @@ Check 'launcher scenario retains source pin and synthetic-only capture routing' 
     $hostSource = Get-Content -LiteralPath (Join-Path $repo 'PlanB Desktop/Tests/PlanBDesktop.ComponentHost/Program.cs') -Raw
     $wrapperSource = Get-Content -LiteralPath (Join-Path $repo 'scripts/HostedDesktop.ps1') -Raw
     if ($hostSource -notmatch '"LauncherNames"' -or $hostSource -notmatch 'if \(names\) VerifyTaskSource' -or
-        $wrapperSource -notmatch '-not \$LauncherNames' -or $wrapperSource -notmatch '\$TaskbarNames,\$ProgramsRecovery,\$LauncherNames') { throw 'Missing launcher guard routing' }
+        $wrapperSource -notmatch '-not \$LauncherNames' -or $wrapperSource -notmatch '\$TaskbarNames,\$LauncherNames') { throw 'Missing launcher guard routing' }
 }
 Check 'tray settings names cannot bypass explicit hosted review' {
     & (Join-Path $repo 'scripts/HostedDesktop.ps1') -Scale Low -Phase Create -TrustedRepository trusted/reviewed -ReviewedHeadSha $sha -ApprovedPullRequest 7 -ApprovedHeadRef ci/reviewed -ApprovedBaseRef base-reviewed -TraySettingsNames -OutputDirectory (Join-Path $workspace 'tray-must-not-exist')
@@ -188,7 +188,7 @@ Check 'alias editor routing retains source pin and exclusive selection' {
 Check 'synthetic settings bootstrap supports current and historical binaries' {
     $bootstrap = Get-Content -LiteralPath (Join-Path $repo 'PlanB Desktop/Tests/PlanBDesktop.ComponentHost/SyntheticSettings.cs') -Raw
     if ($bootstrap -notmatch '"_startup"' -or $bootstrap -notmatch '"published"' -or $bootstrap -notmatch '"_isInitializing"' -or $bootstrap -notmatch '"instance"') { throw 'Missing bootstrap compatibility' }
-    foreach ($name in 'ComponentScenario','LauncherNamesScenario','ProgramsRecoveryScenario','SettingsUpdateScenario','TaskInteractionsScenario','TaskbarNamesScenario','TraySettingsNamesScenario','MenuCompositionScenario') {
+    foreach ($name in 'ComponentScenario','LauncherNamesScenario','SettingsUpdateScenario','TaskInteractionsScenario','TaskbarNamesScenario','TraySettingsNamesScenario','MenuCompositionScenario') {
         $source = Get-Content -LiteralPath (Join-Path $repo "PlanB Desktop/Tests/PlanBDesktop.ComponentHost/$name.cs") -Raw
         if ($source -notmatch 'SyntheticSettings.Publish' -or $source -match 'GetField\("instance"|GetField\("_isInitializing"') { throw 'Stale synthetic bootstrap' }
     }

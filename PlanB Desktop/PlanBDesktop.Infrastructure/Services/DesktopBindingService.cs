@@ -70,13 +70,11 @@ namespace PlanBDesktop.Infrastructure.Services
         private void Changed(object sender, PropertyChangedEventArgs args)
         {
             if (args.PropertyName is nameof(Settings.PlanBMenuHotKey) or nameof(Settings.EnablePlanBMenuHotKey) or
-                nameof(Settings.EnableProgramsMenu) or
                 nameof(Settings.EnableMenuExtraSearch))
             {
                 var command = args.PropertyName switch
                 {
                     nameof(Settings.PlanBMenuHotKey) or nameof(Settings.EnablePlanBMenuHotKey) => "TogglePlanBMenu",
-                    nameof(Settings.EnableProgramsMenu) => "ToggleProgramsMenu",
                     nameof(Settings.EnableMenuExtraSearch) => "ToggleSearch",
                     _ => "ToggleSearch"
                 };
@@ -87,7 +85,6 @@ namespace PlanBDesktop.Infrastructure.Services
         {
             "shell.toggle-search" => settings.EnableMenuExtraSearch,
             "shell.toggle-menu" => settings.EnablePlanBMenuHotKey,
-            "shell.toggle-programs-menu" => settings.EnableProgramsMenu,
             _ => true
         };
         internal void ResetFailure() { LastFailure = null; LastNativeErrorCode = 0; LastNativeAttemptId = 0; }

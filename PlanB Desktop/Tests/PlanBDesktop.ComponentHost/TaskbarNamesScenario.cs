@@ -100,15 +100,14 @@ namespace PlanBDesktop.Testing
                 publications = new HoldingContext(app.Dispatcher);
                 names = new TaskDisplayNames(members, metadata, value => ((ApplicationWindow)value).Handle, publications,
                     new AppNameResolver(new AppNameAliases(aumids: aliases)));
-                var categories = new TaskCategoryNames(new[] { "Editors", "Documents", "制作" });
                 var source = new ListCollectionView(members);
                 source.GroupDescriptions.Add(new PropertyGroupDescription(nameof(ApplicationWindow.Category)));
                 var popupSource = new ListCollectionView(members);
                 popupSource.GroupDescriptions.Add(new PropertyGroupDescription(nameof(ApplicationWindow.Category)));
                 stage = "task-lists";
-                var bar = new TaskWindowList { Settings = settings, Names = names, Categories = categories, ItemsSource = source, ButtonWidth = 105, Height = 55, Margin = new Thickness(12, 0, 12, 0) };
+                var bar = new TaskWindowList { Settings = settings, Names = names, ItemsSource = source, ButtonWidth = 105, Height = 55, Margin = new Thickness(12, 0, 12, 0) };
                 AutomationProperties.SetAutomationId(bar, "taskbar-names-bar");
-                var menu = new TaskWindowList { Settings = settings, Names = names, Categories = categories, ItemsSource = popupSource, PopupMode = true, Width = 460 };
+                var menu = new TaskWindowList { Settings = settings, Names = names, ItemsSource = popupSource, PopupMode = true, Width = 460 };
                 AutomationProperties.SetAutomationId(menu, "taskbar-names-popup");
                 var popup = new Popup { PlacementTarget = root, Placement = PlacementMode.Relative, HorizontalOffset = 10, VerticalOffset = 80,
                     AllowsTransparency = true, StaysOpen = true, Child = new Border { Background = (Brush)app.Resources["MenuBackgroundGradient"], Child = menu, Padding = new Thickness(4) } };
@@ -814,7 +813,6 @@ namespace PlanBDesktop.Testing
             string GroupName(CollectionViewGroup group)
             {
                 Require(group.Items.Count > 0 && group.Items.All(value => value is ApplicationWindow), scope + "-nonempty-group-members");
-                if (list.Settings.TaskbarGroupingStyle == 0 && list.Categories != null && list.Categories.TryGetLabel(group.Name, out var heading)) return heading;
                 var labels = group.Items.Select(window => list.Names.GetName(window)?.Name.Label ?? fallback).Distinct(StringComparer.Ordinal).ToArray();
                 string label = labels.Length == 1 ? labels[0] : fallback;
                 long suffix = group.Items.Count > 1 ? group.Items.Count : list.Names.GetOrdinal(group.Items[0]);

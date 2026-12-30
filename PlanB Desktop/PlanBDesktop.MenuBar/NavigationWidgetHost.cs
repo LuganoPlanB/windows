@@ -24,7 +24,7 @@ namespace PlanBDesktop.MenuBar
         private readonly Dictionary<object, string> mounted = new(ReferenceEqualityComparer.Instance);
         private readonly Dictionary<string, string> widgetIds = new();
         private readonly Dictionary<string, (object View, Action Release)> pending = new();
-        internal static readonly string[] Ids = { "plan-b", "programs", "places", "menu", "stacks" };
+        internal static readonly string[] Ids = { "plan-b", "places", "menu", "stacks" };
         public string BarId { get; } = Guid.NewGuid().ToString("N");
         public string MonitorId { get; }
         public WidgetLocation Location => WidgetLocation.MenuBar;

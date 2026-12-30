@@ -57,7 +57,7 @@ namespace PlanBDesktop.Testing
         [DllImport("user32.dll")] private static extern short GetAsyncKeyState(int key);
         [DllImport("user32.dll")] private static extern IntPtr GetWindow(IntPtr window, uint command);
         [DllImport("user32.dll")] private static extern void keybd_event(byte key, byte scan, uint flags, UIntPtr extra);
-        private const string Layout = "schema=1\n[[bar]]\nid='integrated'\nreplaces=['menubar','taskbar']\nsize=48\nleft=['programs','quicklaunch']\ncenter=['windows']\nright=['clock','task-list']\n";
+        private const string Layout = "schema=1\n[[bar]]\nid='integrated'\nreplaces=['menubar','taskbar']\nsize=48\nleft=['places','quicklaunch']\ncenter=['windows']\nright=['clock','task-list']\n";
         internal static int Run(Dictionary<string, string> options)
         {
             if (!PhysicalDesktopAuthorization.IsPhysical) throw new InvalidOperationException("physical-integrated-authorization");
@@ -169,7 +169,7 @@ namespace PlanBDesktop.Testing
                     services.AddSingleton<AppBarEventService>(); services.AddSingleton<MenuBarWidgetService>(); services.AddSingleton<TaskWidgetRuntime>();
                     services.AddSingleton<WindowMetadataService>(_ => new(new WindowIdentityLookup(), null));
                     services.AddSingleton<DesktopConfigurationService>(s => new(settings, s.GetRequiredService<IWindowManager>(), config));
-                    services.AddSingleton<MenuConfigurationIntegration>(s => new(s.GetRequiredService<ICommandService>(), catalog, null, null, s.GetRequiredService<DesktopConfigurationService>()));
+                    services.AddSingleton<MenuConfigurationIntegration>(s => new(s.GetRequiredService<ICommandService>(), null, null, s.GetRequiredService<DesktopConfigurationService>()));
                     services.AddSingleton<PlanBDesktop.MenuBar.Services.MenuBarWindowService>();
                     services.AddSingleton<PlanBDesktop.Taskbar.Services.TaskbarWindowService>(s => new(facade, s.GetRequiredService<AppBarEventService>(), s.GetRequiredService<ShellManagerService>(), s.GetRequiredService<IWindowManager>(), catalog, s.GetRequiredService<ICommandService>(), settings, s.GetRequiredService<WindowMetadataService>(), initializeTaskInventory: false, widgets: s.GetRequiredService<TaskWidgetRuntime>()));
                     services.AddSingleton<HorizontalBarWindowService>();
@@ -272,9 +272,9 @@ namespace PlanBDesktop.Testing
                                 report[key] = await TaskSurfaceCapture.Capture(owner, surface, popup, output, name, options);
                                 capturedSurfaces.Add(key); Observe(phase + "-passed");
                             }
-                            catch (Exception error) when (error is ProgramsRecoveryScenario.CaptureFailure or TimeoutException)
+                            catch (Exception error) when (error is OwnedSurfaceCapture.CaptureFailure or TimeoutException)
                             {
-                                captureFailures.Add(new { stage, type = error.GetType().FullName, sourceState = SurfaceState(), evidence = ProgramsRecoveryScenario.CaptureFailure.PublicEvidence(error), detail = ComponentFailure.Describe(error) });
+                                captureFailures.Add(new { stage, type = error.GetType().FullName, sourceState = SurfaceState(), evidence = OwnedSurfaceCapture.CaptureFailure.PublicEvidence(error), detail = ComponentFailure.Describe(error) });
                                 Observe(phase + "-failed");
                                 // A failed guard never captures pixels. Capture's finally
                                 // destroys any owned backdrop before another surface runs.
@@ -341,10 +341,10 @@ namespace PlanBDesktop.Testing
                         report["coldMetadata"] = operationCounts.ToDictionary(p => p.Key, p => p.Value);
                         async Task Privacy(string name, bool save, string expectedLabel)
                         {
-                            var uia = await ProgramsRecoveryScenario.Uia(bar);
+                            var uia = await OwnedSurfaceCapture.Uia(bar);
                             var projections = uia.SelectMany(row => new[] { row.Name, row.Help }).Concat(Descendants<TextBlock>(bar.Surface).Select(t => t.Text)).Concat(Descendants<FrameworkElement>(bar.Surface).Select(e => e.ToolTip as string)).Where(t => t != null).ToArray();
                             Require(AppNamePrivacyFixtures.FindLeaks(projections).Count == 0 && !projections.Any(t => t.Contains("classic-one", StringComparison.OrdinalIgnoreCase) || t.Contains("classic-two", StringComparison.OrdinalIgnoreCase)), name + "-privacy");
-                            var expectedRows = members.Take(2).Select(m => TaskNameBinding.Describe(m, tasks.PresentationNames, false).Accessible).ToArray();
+                            var expectedRows = members.Take(2).Select(m => TaskNameBinding.Describe(m, tasks.PresentationNames).Accessible).ToArray();
                             string staleLabel = expectedLabel == "Draw" ? "Sketch" : "Draw";
                             Require(members.Take(2).All(m => tasks.PresentationNames.GetName(m).Name.Label == expectedLabel) &&
                                 expectedRows.All(label => uia.Any(row => row.Name == label && !row.Offscreen)), name + "-current-generation-visible-uia");
@@ -354,8 +354,8 @@ namespace PlanBDesktop.Testing
                         var positive = new TextBlock { Text = "Budget-private-2026.xlsx tab-CANARY classic-one classic-two" };
                         var positiveWindow = new Window { Content = positive, Width = 350, Height = 80, ShowInTaskbar = false, WindowStyle = WindowStyle.None };
                         positiveWindow.Show(); await ComponentScenario.Present(positiveWindow);
-                        Require(AppNamePrivacyFixtures.FindLeaks((await ProgramsRecoveryScenario.Uia(positiveWindow)).Select(r => r.Name)).Count > 0, "uia-positive-control");
-                        var positiveUia = await ProgramsRecoveryScenario.Uia(positiveWindow);
+                        Require(AppNamePrivacyFixtures.FindLeaks((await OwnedSurfaceCapture.Uia(positiveWindow)).Select(r => r.Name)).Count > 0, "uia-positive-control");
+                        var positiveUia = await OwnedSurfaceCapture.Uia(positiveWindow);
                         Require(new[] { "classic-one", "classic-two" }.All(title => positiveUia.Any(r => r.Name.Contains(title, StringComparison.Ordinal))), "classic-title-uia-positive-control");
                         positiveWindow.Close();
                         await Privacy("initial", true, "Draw");
@@ -470,7 +470,7 @@ namespace PlanBDesktop.Testing
                         await ComponentScenario.Present(bar);
                         var popupHandle = ((HwndSource)PresentationSource.FromVisual(taskView.Popup.Child)).Handle;
                         var popupUia = await Task.Run(() => {
-                            var root = AutomationElement.FromHandle(popupHandle); var result = new List<ProgramsRecoveryScenario.UiaValue>();
+                            var root = AutomationElement.FromHandle(popupHandle); var result = new List<OwnedSurfaceCapture.UiaValue>();
                             foreach (AutomationElement element in root.FindAll(TreeScope.Subtree, System.Windows.Automation.Condition.TrueCondition))
                             { var row = element.Current; if (row.ProcessId != Environment.ProcessId) throw new InvalidOperationException("foreign-popup-provider"); result.Add(new(row.Name, row.HelpText, row.AutomationId, row.ControlType.ProgrammaticName, row.IsEnabled, row.IsOffscreen, row.HasKeyboardFocus)); }
                             return result;
@@ -489,7 +489,7 @@ namespace PlanBDesktop.Testing
                         Require(grouped.DispatchInput(TaskGesture.KeyboardActivate), "group-keyboard-caption-dispatch");
                         await Until(() => grouped.ThumbWindow?.IsVisible == true, "group-caption-popup-visible");
                         Require(!grouped.ThumbWindow.ShowThumbnails && ReferenceEquals(grouped.ThumbWindow.Owner, bar), "group-caption-suppresses-pixels-with-actual-owner");
-                        var captionUia = await ProgramsRecoveryScenario.Uia(grouped.ThumbWindow);
+                        var captionUia = await OwnedSurfaceCapture.Uia(grouped.ThumbWindow);
                         Require(AppNamePrivacyFixtures.FindLeaks(captionUia.Select(r => r.Name + " " + r.Help)).Count == 0 && captionUia.Any(r => r.Name.Contains("Sketch")), "group-caption-uia-safe-positive-name");
                         Observe("group-caption-uia-verified");
                         File.WriteAllText(Path.Combine(output, "desktop-integrated-caption-" + scale + ".uia.json"), JsonSerializer.Serialize(captionUia));
@@ -505,7 +505,7 @@ namespace PlanBDesktop.Testing
                         Observe("bar-captured");
                         stage = "transition-show-synthetic-tray";
                         trayWindow.Show(); await PhysicalInputFixture.Acquire(trayWindow, checks, input); await ComponentScenario.Present(trayWindow);
-                        var trayUia = await ProgramsRecoveryScenario.Uia(trayWindow);
+                        var trayUia = await OwnedSurfaceCapture.Uia(trayWindow);
                         Require(AppNamePrivacyFixtures.FindLeaks(trayUia.Select(r => r.Name + " " + r.Help)).Count == 0 && TrayApplicationName.GetName(tray) == "Sketch", "tray-visual-tooltip-and-uia-safe");
                         File.WriteAllText(Path.Combine(output, "desktop-integrated-tray-" + scale + ".uia.json"), JsonSerializer.Serialize(trayUia));
                         await CaptureOwned("trayCapture", trayWindow, traySurface, false, "desktop-integrated-tray-" + scale + ".png");
@@ -528,7 +528,7 @@ namespace PlanBDesktop.Testing
                         typeof(NotifyIcon).GetField("_isPinned", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(settingsIcon, true);
                         Require(settingsArea.Handle == IntPtr.Zero && shell.ShellManager.NotificationArea.Handle == IntPtr.Zero, "isolated-synthetic-settings-tray-no-native-registration");
                         stage = "transition-construct-settings-ui-service";
-                        var ui = new SettingsUIService(null, catalog, new SettingsUpdateScenario.CountingUpdater(), shell, new SettingsUpdateScenario.Theme(), null, settings, metadata, coordinator);
+                        var ui = new SettingsUIService(null, new SettingsUpdateScenario.CountingUpdater(), shell, new SettingsUpdateScenario.Theme(), null, settings, metadata, coordinator);
                         stage = "transition-show-settings-ui";
                         ui.Show(); settingsWindow = app.Windows.Cast<Window>().Single(w => w is PlanBDesktop.SettingsUI);
                         stage = "transition-select-enabled-tray-tab";
@@ -578,11 +578,11 @@ namespace PlanBDesktop.Testing
                         report["settingsViewport-before-capture"] = SettingsViewportState();
                         Require(InsideViewport(settingsRow, viewport) && InsideViewport(pinnedHeading, viewport) && InsideCapture(settingsRow) && InsideCapture(pinnedHeading), "settings-row-and-heading-inside-viewport-and-crop");
                         Require(focus.IsKeyboardFocused && InsideViewport(focus, viewport) && InsideCapture(focus), "settings-retained-focus-inside-visible-viewport");
-                        var pinnedUia = await ProgramsRecoveryScenario.Uia(settingsWindow, "integrated-settings-pinned", true);
+                        var pinnedUia = await OwnedSurfaceCapture.Uia(settingsWindow, "integrated-settings-pinned", true);
                         Require(pinnedUia.Count(row => row.Type == "ControlType.Custom" && row.Name == "Sketch" && !row.Offscreen) == 1 &&
                             AppNamePrivacyFixtures.FindLeaks(pinnedUia.Select(row => row.Name + " " + row.Help)).Count == 0, "settings-visible-scoped-pinned-uia-row");
                         File.WriteAllText(Path.Combine(output, "desktop-integrated-settings-pinned-" + scale + ".uia.json"), JsonSerializer.Serialize(pinnedUia));
-                        var settingsUia = await ProgramsRecoveryScenario.Uia(settingsWindow);
+                        var settingsUia = await OwnedSurfaceCapture.Uia(settingsWindow);
                         Require(AppNamePrivacyFixtures.FindLeaks(settingsUia.Select(r => r.Name + " " + r.Help)).Count == 0 && settingsUia.Any(r => r.Name.Contains("Sketch")), "settings-current-generation-uia-safe");
                         File.WriteAllText(Path.Combine(output, "desktop-integrated-settings-" + scale + ".uia.json"), JsonSerializer.Serialize(settingsUia));
                         report["settingsCaptureScope"] = "Actual WPF Settings content inside its native window; native nonclient chrome outside crop. Shared metadata/coordinator with isolated synthetic tray owner; no notification ingestion.";
@@ -598,7 +598,7 @@ namespace PlanBDesktop.Testing
                         Require(errors.Count == 0, "no-hidden-dispatcher-faults");
                         report["status"] = captureFailures.Count == 0 && capturedSurfaces.Count == 4 ? "passed" : "failed";
                     }
-                    catch (Exception error) { Observe("scenario-exception-before-cleanup"); report["captureFailure"] = ProgramsRecoveryScenario.CaptureFailure.PublicEvidence(error); report["failure"] = Failure(error); }
+                    catch (Exception error) { Observe("scenario-exception-before-cleanup"); report["captureFailure"] = OwnedSurfaceCapture.CaptureFailure.PublicEvidence(error); report["failure"] = Failure(error); }
                     finally
                     {
                         try
@@ -634,7 +634,7 @@ namespace PlanBDesktop.Testing
                 });
                 app.Run();
             }
-            catch (Exception error) { report["captureFailure"] = ProgramsRecoveryScenario.CaptureFailure.PublicEvidence(error); report["failure"] = Failure(error); }
+            catch (Exception error) { report["captureFailure"] = OwnedSurfaceCapture.CaptureFailure.PublicEvidence(error); report["failure"] = Failure(error); }
             finally
             {
                 foreach (string input in new[] { "import-local", "import-roaming" })

@@ -7,8 +7,7 @@ using System.Linq;
 
 namespace PlanBDesktop.AppGrabber
 {
-    // A dialog uses an editor without a commit callback over its private draft.
-    // Live entry points share these rules and commit once per logical operation.
+    // Quick Launch operations commit once and preserve the legacy profile on failure.
     public sealed class CatalogEditor
     {
         private readonly CategoryList categories;
@@ -30,18 +29,14 @@ namespace PlanBDesktop.AppGrabber
         private bool Edit(Func<bool> mutation)
         {
             Outcome = new CatalogSaveResult(CatalogSaveStatus.Unchanged);
-            var before = CreateDraft(categories);
+            var before = CreateSnapshot(categories);
             bool changed = false;
             bool publish = false;
             categories.BeginEdit();
             try
             {
                 changed = mutation();
-                if (!changed)
-                {
-                    publish = Outcome.Status == CatalogSaveStatus.Conflict;
-                    return false;
-                }
+                if (!changed) return false;
                 if (service != null) Outcome = service.CommitCatalog();
                 else
                 {
@@ -67,9 +62,9 @@ namespace PlanBDesktop.AppGrabber
             }
         }
 
-        private bool Owns(Category category) => category != null && categories.Contains(category);
-        private bool Editable(Category category) => Owns(category) && category.Type == AppCategoryType.Standard;
-        private bool Owns(ApplicationInfo app) => app != null && Owns(app.Category) && IndexOfEntry(app.Category, app) >= 0;
+        private bool OwnsPin(ApplicationInfo app) =>
+            app != null && app.Category?.Type == AppCategoryType.QuickLaunch &&
+            categories.Contains(app.Category) && IndexOfEntry(app.Category, app) >= 0;
 
         public static int IndexOfEntry(Category category, ApplicationInfo app)
         {
@@ -78,84 +73,22 @@ namespace PlanBDesktop.AppGrabber
             return -1;
         }
 
-        public Category AddCategory(string name, ApplicationInfo app = null)
-        {
-            Category created = null;
-            bool saved = Edit(() => {
-                if (name == null || (app != null && (!Owns(app) || app.Category.Type == AppCategoryType.QuickLaunch))) return false;
-                created = new Category(name);
-                categories.Add(created);
-                if (app != null) MoveCore(app, created);
-                return true;
-            });
-            return saved ? created : null;
-        }
-
-        public bool Rename(Category category, string name) => Edit(() =>
-        {
-            if (!Editable(category) || name == null || category.Name == name) return false;
-            category.Name = name;
-            return true;
-        });
-
         public bool Rename(ApplicationInfo app, string name) => Edit(() =>
         {
-            if (!Owns(app) || name == null || app.Name == name) return false;
+            if (!OwnsPin(app) || name == null || app.Name == name) return false;
             app.Name = name;
             return true;
         });
 
-        public bool Delete(Category category) => Edit(() =>
+        public bool PinRange(IEnumerable<ApplicationInfo> apps, int index = -1) => Edit(() =>
         {
-            if (!Editable(category)) return false;
-            categories.Remove(category); // legacy rule: retain its apps in Uncategorized
-            return true;
-        });
-
-        public bool Reorder(Category category, int index) => Edit(() =>
-        {
-            int current = categories.IndexOf(category);
-            if (!Editable(category) || index < CategoryList.MIN_CATEGORIES || index >= categories.Count || current == index) return false;
-            categories.Move(current, index);
-            return true;
-        });
-
-        public bool Move(ApplicationInfo app, Category target) => Edit(() =>
-        {
-            if (!Owns(app) || !Owns(target) || target.Type == AppCategoryType.All || app.Category == target) return false;
-            if (target.Type == AppCategoryType.QuickLaunch)
-            {
-                if (target.Contains(app)) return false;
-                target.Add(Copy(app));
-                return true;
-            }
-            if (app.Category.Type == AppCategoryType.QuickLaunch) return app.Category.Remove(app);
-            MoveCore(app, target);
-            return true;
-        });
-
-        private static void MoveCore(ApplicationInfo app, Category target)
-        {
-            app.Category.Remove(app);
-            target.Add(app);
-        }
-
-        public bool Delete(ApplicationInfo app) => Edit(() =>
-        {
-            if (!Owns(app) || app.Category.Type == AppCategoryType.All) return false;
-            app.Category.Remove(app);
-            return true;
-        });
-
-        public bool Add(IEnumerable<ApplicationInfo> apps, AppCategoryType type, int index = -1) => Edit(() =>
-        {
-            if (apps == null || type == AppCategoryType.All || index < -1) return false;
-            var target = categories.GetSpecialCategory(type == AppCategoryType.Standard ? AppCategoryType.Uncategorized : type);
+            if (apps == null || index < -1) return false;
+            var target = categories.GetSpecialCategory(AppCategoryType.QuickLaunch);
             if (target == null || index > target.Count) return false;
             bool changed = false;
             foreach (var app in apps.ToArray())
             {
-                if (app == null || (type == AppCategoryType.QuickLaunch ? target.Contains(app) : categories.FlatList.Contains(app))) continue;
+                if (app == null || target.Contains(app)) continue;
                 var copy = Copy(app);
                 if (index < 0) target.Add(copy);
                 else target.Insert(index++, copy);
@@ -164,39 +97,13 @@ namespace PlanBDesktop.AppGrabber
             return changed;
         });
 
-        public bool Pin(ApplicationInfo app, int index = -1) => Add(new[] { app }, AppCategoryType.QuickLaunch, index);
-
-        public bool AddToCategory(ApplicationInfo app, Category category) => Edit(() =>
-        {
-            if (app == null || !Owns(category) || category.Type == AppCategoryType.All || category.Type == AppCategoryType.QuickLaunch || categories.FlatList.Contains(app)) return false;
-            category.Add(app.Category == null ? app : Copy(app));
-            return true;
-        });
-
-        public bool AddCategorized(IEnumerable<(ApplicationInfo App, string Category)> discovered) => Edit(() =>
-        {
-            var entries = discovered.ToArray();
-            bool changed = false;
-            foreach (var entry in entries)
-            {
-                if (entry.App == null || entry.App.Category != null || categories.FlatList.Contains(entry.App)) continue;
-                var target = string.IsNullOrEmpty(entry.Category) ? categories.GetSpecialCategory(AppCategoryType.Uncategorized) : categories.GetCategory(entry.Category);
-                if (target == null)
-                {
-                    target = new Category(entry.Category);
-                    categories.Add(target);
-                }
-                target.Add(entry.App);
-                changed = true;
-            }
-            return changed;
-        });
+        public bool Pin(ApplicationInfo app, int index = -1) => PinRange(new[] { app }, index);
 
         internal static bool? Confirm(bool? confirmed, Func<bool> edit) => confirmed == true ? edit() : confirmed;
 
         public bool Unpin(ApplicationInfo app) => Edit(() =>
         {
-            if (!Owns(app) || app.Category.Type != AppCategoryType.QuickLaunch) return false;
+            if (!OwnsPin(app)) return false;
             return app.Category.Remove(app);
         });
 
@@ -218,10 +125,9 @@ namespace PlanBDesktop.AppGrabber
             };
         }
 
-        public static CategoryList CreateDraft(CategoryList source)
+        internal static CategoryList CreateSnapshot(CategoryList source)
         {
             var result = new CategoryList();
-            result.DraftBaseline = source.ToXml();
             foreach (var category in source.Where(c => c.Type != AppCategoryType.All))
             {
                 var copy = new Category(category.Name, category.ShowInMenu, category.Type);
@@ -231,21 +137,10 @@ namespace PlanBDesktop.AppGrabber
             return result;
         }
 
-        public bool Replace(CategoryList draft) => Edit(() =>
-        {
-            if (draft.DraftBaseline != null && draft.DraftBaseline != categories.ToXml())
-            {
-                Outcome = new CatalogSaveResult(CatalogSaveStatus.Conflict);
-                return false;
-            }
-            Restore(draft);
-            return true;
-        });
-
         internal void Restore(CategoryList draft)
         {
-            // Materialize first: discovery and cancel never mutate the live catalog.
-            var copy = CreateDraft(draft);
+            // Materialize the last saved contents before replacing live entries.
+            var copy = CreateSnapshot(draft);
             categories.BeginEdit();
             try
             {

@@ -11,9 +11,8 @@ Stored menus and pin identifiers keep their original format and values.
 | Surface | Presentation source | Preserved identity or unrelated content |
 | --- | --- | --- |
 | Taskbar buttons, grouped lists, captions and tooltips | L2 window sessions through TaskDisplayNames and TaskNameBinding | Original window membership, HWND selection, category names and icons |
-| Programs and Programs search | ApplicationInfo.DisplayName/AccessibleName; verified target metadata | Original shortcut path, arguments, stored Name and categories; search deduplicates action paths |
+| App search | ApplicationInfo.DisplayName/AccessibleName; verified target metadata | Original shortcut path, arguments and stored name; search deduplicates action paths |
 | Quick Launch | Same application projection; live pin-category collision ordinals | Original shortcut actions, order, custom icons and stored names |
-| App Grabber | Same projection; neutral duplicate-action secondary text | Draft and saved menu data; authored folders, commands and category labels |
 | ApplicationInfo implicit text | DisplayName | Persistence explicitly writes stored Name/Path/Target |
 | Running task previews | Safe captions, separate acquisition suppression | Live image content can remain private; naming does not redact pixels |
 | Tray pinned, unpinned and promoted icons | TrayApplicationName/TrayOwnerName, from current NotifyIcon.HWnd through L2 | Original NotifyIcon object, native callback, GUID, pin order and icon image |

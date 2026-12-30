@@ -83,8 +83,8 @@ namespace PlanBDesktop.Common.Localization
         public static string sSettings_ShortcutUnavailable => getString();
         public static string sSettings_ShortcutRollbackFailed => getString();
         public static string sSettings_ConfigurationReload => getString();
-        public static string sProgramsMenu_SaveFailed => getString();
-        public static string sProgramsMenu_SaveConflict => getString();
+        public static string sQuickLaunch_SaveFailed => getString();
+        public static string sQuickLaunch_SaveConflict => getString();
 
         private static string getString([CallerMemberName]string stringName = null)
         {
@@ -185,8 +185,6 @@ namespace PlanBDesktop.Common.Localization
             return stringName;
         }
 
-        public static string sProgramsMenu => getString();
-
         public static string sPlacesMenu => getString();
 
         public static string sPlanBMenu_AboutPlanB => getString();
@@ -269,42 +267,6 @@ namespace PlanBDesktop.Common.Localization
 
         public static string sAppGrabber => getString();
 
-        public static string sAppGrabber_PleaseWait => getString();
-
-        public static string sAppGrabber_Page1Title => getString();
-
-        public static string sAppGrabber_Page1Line1 => getString();
-
-        public static string sAppGrabber_Page1Line2 => getString();
-
-        public static string sAppGrabber_ProgramsMenuItems => getString();
-
-        public static string sAppGrabber_InstalledApplications => getString();
-
-        public static string sAppGrabber_Page2Title => getString();
-
-        public static string sAppGrabber_Page2Line1 => getString();
-
-        public static string sAppGrabber_Page2Line2 => getString();
-
-        public static string sAppGrabber_Page2Directions => getString();
-
-        public static string sAppGrabber_Page2Directions1 => getString();
-
-        public static string sAppGrabber_Page2Directions2 => getString();
-
-        public static string sAppGrabber_Page2Directions3 => getString();
-
-        public static string sAppGrabber_Page2Directions4 => getString();
-
-        public static string sAppGrabber_Page2Directions5 => getString();
-
-        public static string sAppGrabber_Page2Directions6 => getString();
-
-        public static string sAppGrabber_ProgramCategories => getString();
-
-        public static string sAppGrabber_Hide => getString();
-
         public static string sAppGrabber_QuickLaunch => getString();
 
         public static string sAppGrabber_Uncategorized => getString();
@@ -312,20 +274,6 @@ namespace PlanBDesktop.Common.Localization
         public static string sAppGrabber_All => getString();
 
         public static string sAppGrabber_Untitled => getString();
-
-        public static string sAppGrabber_Category_Accessories => getString();
-
-        public static string sAppGrabber_Category_Productivity => getString();
-
-        public static string sAppGrabber_Category_Development => getString();
-
-        public static string sAppGrabber_Category_Graphics => getString();
-
-        public static string sAppGrabber_Category_Media => getString();
-
-        public static string sAppGrabber_Category_Internet => getString();
-
-        public static string sAppGrabber_Category_Games => getString();
 
         public static string sRun_Title => getString();
 
@@ -355,17 +303,7 @@ namespace PlanBDesktop.Common.Localization
 
         public static string sShutDown_ShutDown => getString();
 
-        public static string sProgramsMenu_Empty => getString();
-
         public static string sProgramsMenu_UninstallAProgram => getString();
-
-        public static string sProgramsMenu_SearchPlaceholder => getString();
-
-        public static string sProgramsMenu_SearchNoResults => getString();
-
-        public static string sProgramsMenu_AddToMenu => getString();
-
-        public static string sProgramsMenu_RemoveFromMenu => getString();
 
         public static string sProgramsMenu_RemoveTitle => getString();
 
@@ -381,23 +319,9 @@ namespace PlanBDesktop.Common.Localization
 
         public static string sProgramsMenu_AddToQuickLaunch => getString();
 
-        public static string sProgramsMenu_ChangeCategory => getString();
-
-        public static string sProgramsMenu_AddToNewCategory => getString();
-
-        public static string sProgramsMenu_AddCategoryTitle => getString();
-
-        public static string sProgramsMenu_AddCategoryInfo => getString();
-
-        public static string sProgramsMenu_DeleteCategoryTitle => getString();
-
-        public static string sProgramsMenu_DeleteCategoryInfo => getString();
-
         public static string sProgramsMenu_RenameTitle => getString();
 
         public static string sProgramsMenu_RenameAppInfo => getString();
-
-        public static string sProgramsMenu_RenameCategoryInfo => getString();
 
         public static string sStacks_Tooltip => getString();
 
@@ -560,7 +484,6 @@ namespace PlanBDesktop.Common.Localization
         public static string sSettings_General_FileManager => getString();
 
 
-        public static string sSettings_MenuBar_DefaultProgramsCategory => getString();
 
         public static string sSettings_MenuBar_EnableMenuBarAutoHide => getString();
 
@@ -595,11 +518,8 @@ namespace PlanBDesktop.Common.Localization
 
         public static string sSettings_MenuBar_ShowStacksRemovableDrives => getString();
 
-        public static string sSettings_MenuBar_ProgramsMenuLayout => getString();
 
-        public static string sSettings_MenuBar_ProgramsMenuLayoutRight => getString();
 
-        public static string sSettings_MenuBar_ProgramsMenuLayoutLeft => getString();
 
         public static string sSettings_MenuBar_MenuExtras => getString();
 
@@ -676,7 +596,6 @@ namespace PlanBDesktop.Common.Localization
 
         public static string sSettings_Taskbar_GroupBy => getString();
 
-        public static string sSettings_Taskbar_GroupByProgramsMenuCategory => getString();
 
         public static string sSettings_Taskbar_GroupByApplication => getString();
 
@@ -734,9 +653,7 @@ namespace PlanBDesktop.Common.Localization
 
         public static string sWelcome_MenuBarSec1Text => getString();
 
-        public static string sWelcome_MenuBarSec2Heading => getString();
 
-        public static string sWelcome_MenuBarSec2Text => getString();
 
         public static string sWelcome_MenuBarSec3Heading => getString();
 
@@ -779,13 +696,11 @@ namespace PlanBDesktop.Common.Localization
 
 
 
-        public static string sCommand_AddToPrograms => getString();
 
         public static string sCommand_AddToQuickLaunch => getString();
 
         public static string sCommand_TogglePlanBMenu => getString();
 
-        public static string sCommand_ToggleProgramsMenu => getString();
 
 
         public static string sCommand_ToggleSearch => getString();
@@ -804,7 +719,6 @@ namespace PlanBDesktop.Common.Localization
         public static string sMenus_Loading => getString();
         public static string sMenus_Empty => getString();
         public static string sMenus_Unavailable => getString();
-        public static string sMenus_Categories => getString();
         public static string sMenus_Running => getString();
         public static string sMenus_Recent => getString();
         public static string sMenus_Collections => getString();

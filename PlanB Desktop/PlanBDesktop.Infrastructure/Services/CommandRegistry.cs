@@ -27,7 +27,6 @@ namespace PlanBDesktop.Infrastructure.Services
                 ["shell.hibernate"] = "Hibernate",
                 ["shell.lock"] = "Lock",
                 ["shell.log-off"] = "LogOff",
-                ["shell.open-app-grabber"] = "OpenAppGrabber",
                 ["shell.open-settings"] = "OpenPlanBSettings",
                 ["shell.open-control-panel"] = "OpenControlPanel",
                 ["shell.open-windows-settings"] = "OpenWindowsSettings",
@@ -49,10 +48,8 @@ namespace PlanBDesktop.Infrastructure.Services
                 ["shell.open-personalize-control-panel"] = "OpenPersonalizeControlPanel",
                 ["shell.open-programs-control-panel"] = "OpenProgramsControlPanel",
                 ["shell.task-view"] = "TaskView",
-                ["shell.add-to-programs"] = "AddToPrograms",
                 ["shell.add-to-quick-launch"] = "AddToQuickLaunch",
                 ["shell.toggle-menu"] = "TogglePlanBMenu",
-                ["shell.toggle-programs-menu"] = "ToggleProgramsMenu",
                 ["shell.toggle-search"] = "ToggleSearch"
             });
 

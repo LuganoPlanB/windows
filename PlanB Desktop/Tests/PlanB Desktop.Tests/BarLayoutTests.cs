@@ -21,13 +21,13 @@ namespace PlanBDesktop.Tests
             return DesktopConfigurationCompiler.Compile(new Dictionary<string, TomlReadResult>
             { ["desktop.toml"] = DesktopTomlReader.Parse("desktop.toml", Encoding.UTF8.GetBytes("schema=1\n" + text)) }, owner);
         }
-        private const string Unified = "[[bar]]\nid='unified'\nreplaces=['menubar','taskbar']\nleft=['plan-b','programs','quicklaunch']\ncenter=['windows','stacks']\nright=['tray','clock','task-list']\n";
+        private const string Unified = "[[bar]]\nid='unified'\nreplaces=['menubar','taskbar']\nleft=['plan-b','places','quicklaunch']\ncenter=['windows','stacks']\nright=['tray','clock','task-list']\n";
         private static readonly BarScreen[] Primary = { new("display-a", true, 1366, 768) };
 
         [Fact]
         public void RetainedFaultFixtureReachesNativePreparationInsteadOfDuplicateWidgetRejection()
         {
-            var candidate = Compile("[[bar]]\nid='integrated'\nreplaces=['menubar','taskbar']\nsize=48\nleft=['programs','quicklaunch']\ncenter=['windows']\nright=['clock','task-list']\n[[bar]]\nid='failing'\nleft=['places']\n");
+            var candidate = Compile("[[bar]]\nid='integrated'\nreplaces=['menubar','taskbar']\nsize=48\nleft=['plan-b','quicklaunch']\ncenter=['windows']\nright=['clock','task-list']\n[[bar]]\nid='failing'\nleft=['places']\n");
             Assert.True(candidate.Success, candidate.Diagnostic?.ToString());
             var plan = BarLayoutPolicy.Plan(candidate.Bars, Primary);
             Assert.True(plan.Success, plan.Diagnostic?.ToString());
@@ -56,7 +56,7 @@ namespace PlanBDesktop.Tests
             var tasks = Assert.Single(candidate.Bars.Bars, b => b.Id == "taskbar");
             Assert.Equal(AppBarEdge.Top, menu.Position);
             Assert.Equal(23, menu.Size);
-            Assert.Equal(new[] { "plan-b", "programs", "places" }, menu.Left);
+            Assert.Equal(new[] { "plan-b", "places" }, menu.Left);
             Assert.Equal(new[] { "stacks" }, menu.Center);
             Assert.Equal(new[] { "tray", "volume", "console", "clock", "search", "compatibility" }, menu.Right);
             Assert.Equal(AppBarEdge.Bottom, tasks.Position);
@@ -78,15 +78,15 @@ namespace PlanBDesktop.Tests
         }
 
         [Theory]
-        [InlineData("menubar.left=['programs','plan-b']\nmenubar.center=[]\nmenubar.right=['clock']")]
-        [InlineData("[menubar]\nleft=['programs','plan-b']\ncenter=[]\nright=['clock']")]
-        [InlineData("menubar={left=['programs','plan-b'],center=[],right=['clock']}")]
+        [InlineData("menubar.left=['places','plan-b']\nmenubar.center=[]\nmenubar.right=['clock']")]
+        [InlineData("[menubar]\nleft=['places','plan-b']\ncenter=[]\nright=['clock']")]
+        [InlineData("menubar={left=['places','plan-b'],center=[],right=['clock']}")]
         public void AllSupportedTomlFormsProduceTheSameFrozenRegions(string text)
         {
             var result = Compile(text);
             Assert.True(result.Success, result.Diagnostic?.ToString());
             var menu = result.Bars.Bars[0];
-            Assert.Equal(new[] { "programs", "plan-b" }, menu.Left);
+            Assert.Equal(new[] { "places", "plan-b" }, menu.Left);
             Assert.Empty(menu.Center);
             Assert.Equal(new[] { "clock" }, menu.Right);
             Assert.Throws<NotSupportedException>(() => ((IList<string>)menu.Left)[0] = "places");
@@ -104,7 +104,7 @@ namespace PlanBDesktop.Tests
             var bar = Assert.Single(plan.Bars);
             Assert.Equal(new[] { "task-list", "clock", "tray" }, bar.Start);
             Assert.Equal(new[] { "stacks", "windows" }, bar.Center);
-            Assert.Equal(new[] { "quicklaunch", "programs", "plan-b" }, bar.End);
+            Assert.Equal(new[] { "quicklaunch", "places", "plan-b" }, bar.End);
             Assert.True(bar.Overflow);
             Assert.True(bar.FlexibleStacks);
             Assert.True(bar.Reserve);
@@ -151,6 +151,7 @@ namespace PlanBDesktop.Tests
         [InlineData("menubar.left=['tray']\nmenubar.right=['tray']")]
         [InlineData("menubar.left=['windows']")]
         [InlineData("taskbar.left=['programs']")]
+        [InlineData("menubar.left=['plan-b','programs']")]
         [InlineData("taskbar.center=[]\ntaskbar.right=[]")]
         [InlineData("[bar]\nid='extra'")]
         [InlineData("[[bar]]\nid='taskbar'")]
@@ -279,7 +280,7 @@ namespace PlanBDesktop.Tests
             var bar = plan.Bars.Single(p => p.Id == "menubar");
             Assert.Equal(40, bar.Size);
             Assert.Equal(new[] { "clock" }, bar.End);
-            Assert.Equal(new[] { "plan-b", "programs", "places" }, bar.Start);
+            Assert.Equal(new[] { "plan-b", "places" }, bar.Start);
             Assert.False(BarLayoutPolicy.Plan(candidate.Bars, Enumerable.Range(0, 33).Select(i => new BarScreen("s" + i, i == 0, 100, 100)).ToArray()).Success);
             string many = string.Join("\n", Enumerable.Range(0, 17).Select(i => "[[bar]]\nid='extra-" + i + "'\nmonitor='display-" + i + "'\nleft=['clock']"));
             Assert.Equal("bar-count-limit", Compile(many).Diagnostic.Code);

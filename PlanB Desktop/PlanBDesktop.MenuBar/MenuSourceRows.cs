@@ -8,8 +8,7 @@ using System.Threading.Tasks;
 
 namespace PlanBDesktop.MenuBar
 {
-    internal sealed record MenuSourceRequest(string Source, string Id = null, MenuFolderToken Folder = null, int Depth = 0, CancellationToken ParentLifetime = default,
-        IReadOnlyList<string> Applications = null);
+    internal sealed record MenuSourceRequest(string Source, string Id = null, MenuFolderToken Folder = null, int Depth = 0, CancellationToken ParentLifetime = default);
     internal sealed class MenuSourceRow
     {
         internal string Label { get; }

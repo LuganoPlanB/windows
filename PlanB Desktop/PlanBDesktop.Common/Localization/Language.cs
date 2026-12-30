@@ -29,7 +29,6 @@ namespace PlanBDesktop.Common.Localization
             { "sMenus_Limited", "More items are available" },
             { "sMenus_Empty", "No items" },
             { "sMenus_Unavailable", "This menu is unavailable. Close it and retry." },
-            { "sMenus_Categories", "Categories" },
             { "sMenus_Running", "Running applications" },
             { "sMenus_Recent", "Recent applications" },
             { "sMenus_Collections", "Collections" },
@@ -77,9 +76,9 @@ namespace PlanBDesktop.Common.Localization
             { "sSettings_Aliases_SourceProduct", "Product name" },
             { "sSettings_Aliases_SourceMetadata", "Application metadata" },
             { "sSettings_Aliases_SourceExecutable", "Executable name" },
-            { "sProgramsMenu_SaveFailed", "The menu was not saved. Your previous menu is unchanged. Check disk space and profile access, then retry. Restore a valid backup if needed." },
-            { "sProgramsMenu_SaveConflict", "The menu changed while you were editing. Nothing was saved. Close the editor, restart Plan B Windows, then reopen the editor and try again." },
-            { "sProgramsMenu", "Programs" },
+            { "sQuickLaunch_SaveFailed", "Quick Launch changes were not saved. Check disk space and profile access, then try again. Restore a valid backup if needed." },
+            { "sQuickLaunch_SaveConflict", "Quick Launch changed while you were editing. Nothing was saved. Restart Plan B Windows and try again." },
+
 
 
             { "sPlacesMenu", "Places" },
@@ -131,35 +130,35 @@ namespace PlanBDesktop.Common.Localization
             { "sInterface_MoveUp", "Move up" },
             { "sInterface_Dismiss", "Dismiss" },
             { "sAppGrabber", "App Grabber" },
-            { "sAppGrabber_PleaseWait", "Looking for apps..." },
-            { "sAppGrabber_Page1Title", "Choose apps for your Programs menu." },
-            { "sAppGrabber_Page1Line1", "Drag apps to the left to add them to Programs. Drag them to the right to leave them out." },
-            { "sAppGrabber_Page1Line2", "Some apps are already selected. You can change this list later in App Grabber or drag apps straight into Programs." },
-            { "sAppGrabber_ProgramsMenuItems", "Programs Menu Items" },
-            { "sAppGrabber_InstalledApplications", "Installed Applications" },
-            { "sAppGrabber_Page2Title", "Categories" },
-            { "sAppGrabber_Page2Line1", "Group apps into categories to make them easier to find. You can edit categories later in Programs or App Grabber." },
-            { "sAppGrabber_Page2Line2", "Tip: Taskbar buttons will also be grouped by the categories you set here." },
-            { "sAppGrabber_Page2Directions", "Directions:" },
-            { "sAppGrabber_Page2Directions1", "Drag and drop applications into the categories you desire." },
-            { "sAppGrabber_Page2Directions2", "Click the plus button to add a new category." },
-            { "sAppGrabber_Page2Directions3", "Click the X button on a category to delete it. (Applications in a deleted category will become uncategorized.)" },
-            { "sAppGrabber_Page2Directions4", "Right-click a category to rename it." },
-            { "sAppGrabber_Page2Directions5", "Click the \"Collapse\" button to show only applications that need categorization." },
-            { "sAppGrabber_Page2Directions6", "Drag an app into Quick Launch to pin it to the taskbar. Drag it out to unpin it. The app stays in Programs either way." },
-            { "sAppGrabber_ProgramCategories", "Program Categories" },
-            { "sAppGrabber_Hide", "Collapse" },
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
             { "sAppGrabber_QuickLaunch", "Quick Launch" },
             { "sAppGrabber_Uncategorized", "Uncategorized" },
             { "sAppGrabber_All", "All" },
             { "sAppGrabber_Untitled", "Untitled" },
-            { "sAppGrabber_Category_Accessories", "Accessories" },
-            { "sAppGrabber_Category_Productivity", "Productivity" },
-            { "sAppGrabber_Category_Development", "Development" },
-            { "sAppGrabber_Category_Graphics", "Graphics" },
-            { "sAppGrabber_Category_Media", "Media" },
-            { "sAppGrabber_Category_Internet", "Internet" },
-            { "sAppGrabber_Category_Games", "Games" },
+
+
+
+
+
+
+
             { "sRun_Title", "Run" },
             { "sRun_Info", "Enter a program, folder, document or web address to open." },
             { "sExitPlanB_Title", "Exit Plan B Windows?" },
@@ -174,12 +173,12 @@ namespace PlanBDesktop.Common.Localization
             { "sShutDown_Title", "Are you sure you want to shut down now?" },
             { "sShutDown_Info", "You will lose all unsaved documents and your computer will turn off." },
             { "sShutDown_ShutDown", "Shut Down" },
-            { "sProgramsMenu_Empty", "No programs have been selected yet. Open App Grabber to get started!" },
+
             { "sProgramsMenu_UninstallAProgram", "Uninstall a Program" },
-            { "sProgramsMenu_SearchPlaceholder", "Search programs..." },
-            { "sProgramsMenu_SearchNoResults", "No programs found." },
-            { "sProgramsMenu_AddToMenu", "Add to Programs Menu" },
-            { "sProgramsMenu_RemoveFromMenu", "Remove from list" },
+
+
+
+
             { "sProgramsMenu_RemoveTitle", "Remove this app from the list?" },
             { "sProgramsMenu_RemoveInfo", "\"{0}\" will be removed from the {1} list. This will not uninstall the program." },
             { "sProgramsMenu_AlwaysAdminTitle", "Always run as administrator?" },
@@ -187,15 +186,15 @@ namespace PlanBDesktop.Common.Localization
             { "sProgramsMenu_Remove", "Remove" },
             { "sProgramsMenu_UWPInfo", "This is a Universal Windows Platform (UWP) application." },
             { "sProgramsMenu_AddToQuickLaunch", "Add to Quick Launch" },
-            { "sProgramsMenu_ChangeCategory", "Change category" },
-            { "sProgramsMenu_AddToNewCategory", "Add to new category..." },
-            { "sProgramsMenu_AddCategoryTitle", "Add new category" },
-            { "sProgramsMenu_AddCategoryInfo", "Enter a name for the category:" },
-            { "sProgramsMenu_DeleteCategoryTitle", "Delete \"{0}\"?" },
-            { "sProgramsMenu_DeleteCategoryInfo", "Are you sure you want to delete the \"{0}\" category? Apps in this category will still be accessible from the \"{1}\" category in the Programs menu." },
+
+
+
+
+
+
             { "sProgramsMenu_RenameTitle", "Rename \"{0}\"" },
             { "sProgramsMenu_RenameAppInfo", "Enter a new name for this app:" },
-            { "sProgramsMenu_RenameCategoryInfo", "Enter a new name for this category:" },
+
             { "sStacks_Tooltip", "Drag directories here for easy access." },
             { "sStacks_OpenInNewWindow", "Open in new window" },
             { "sStacks_Remove", "Remove" },
@@ -286,7 +285,6 @@ namespace PlanBDesktop.Common.Localization
             { "sSettings_General_ShowFileExtensions", "Show file extensions" },
             { "sSettings_General_ForceSoftwareRendering", "Force software rendering" },
             { "sSettings_General_FileManager", "File manager:" },
-            { "sSettings_MenuBar_DefaultProgramsCategory", "Default programs category:" },
             { "sSettings_MenuBar_EnableMenuBarAutoHide", "Automatically hide the menu bar" },
             { "sSettings_MenuBar_EnableMenuBarShadow", "Enable menu bar shadow" },
             { "sSettings_MenuBar_MenuBarEdge", "Menu bar position:" },
@@ -303,9 +301,6 @@ namespace PlanBDesktop.Common.Localization
             { "sSettings_MenuBar_EnableMenuBarMultiMon", "Show menu bar on multiple monitors" },
             { "sSettings_MenuBar_ShowHibernate", "Show Hibernate option in the Plan B Windows menu" },
             { "sSettings_MenuBar_ShowStacksRemovableDrives", "Show removable drives" },
-            { "sSettings_MenuBar_ProgramsMenuLayout", "Programs menu layout:" },
-            { "sSettings_MenuBar_ProgramsMenuLayoutRight", "Tabs on right" },
-            { "sSettings_MenuBar_ProgramsMenuLayoutLeft", "Tabs on left" },
             { "sSettings_MenuBar_MenuExtras", "Menu bar items" },
             { "sSettings_MenuBar_EnableMenuExtraVolume", "Volume" },
             { "sSettings_MenuBar_EnableMenuExtraClock", "Clock" },
@@ -335,7 +330,6 @@ namespace PlanBDesktop.Common.Localization
             { "sSettings_Taskbar_MiddleClickNewWindow", "Open new window" },
             { "sSettings_Taskbar_MiddleClickCloseWindow", "Close window" },
             { "sSettings_Taskbar_GroupBy", "Group windows by:" },
-            { "sSettings_Taskbar_GroupByProgramsMenuCategory", "Programs menu category" },
             { "sSettings_Taskbar_GroupByApplication", "Application" },
             { "sSettings_Taskbar_GroupByApplicationCombined", "Application (combined)" },
             { "sSettings_Taskbar_ShowBadges", "Show badges" },
@@ -359,8 +353,6 @@ namespace PlanBDesktop.Common.Localization
             { "sWelcome_MenuBarText", "Use the menu bar to open apps, browse folders and change settings." },
             { "sWelcome_MenuBarSec1Heading", "Plan B Windows Menu" },
             { "sWelcome_MenuBarSec1Text", "Change settings, sign out, restart or shut down your computer, and other system tasks." },
-            { "sWelcome_MenuBarSec2Heading", "Programs" },
-            { "sWelcome_MenuBarSec2Text", "Launch and organize your applications. After this tour, the App Grabber will open, allowing you to choose apps to include and organize them into categories." },
             { "sWelcome_MenuBarSec3Heading", "Places" },
             { "sWelcome_MenuBarSec3Text", "Open important folders such as Documents, Downloads, Music, Pictures, This PC, and Recycle Bin." },
             { "sWelcome_MenuBarSec4Heading", "Stacks" },
@@ -371,17 +363,15 @@ namespace PlanBDesktop.Common.Localization
             { "sWelcome_MenuBarSec6Text", "Find files, folders, system settings, and more." },
             { "sWelcome_TaskbarText", "Switch between open windows or pin apps to the taskbar for quick access." },
             { "sWelcome_TaskbarSec1Heading", "Quick Launch Area" },
-            { "sWelcome_TaskbarSec1Text", "Quick Launch starts with the apps you pinned to the Windows taskbar. Drag more apps here or add them in App Grabber." },
+            { "sWelcome_TaskbarSec1Text", "Quick Launch starts with the apps you pinned to the Windows taskbar. Drag more apps here." },
             { "sWelcome_TaskbarSec2Heading", "Categorized Windows" },
             { "sWelcome_TaskbarSec2Text", "The taskbar groups open windows by their categories in Programs." },
             { "sWelcome_TaskbarSec3Heading", "Task List" },
             { "sWelcome_TaskbarSec3Text", "Open the task list to switch windows or start Task View." },
             { "sCommand_OpenFile", "Open File" },
             { "sCommand_OpenLocation", "Open Location" },
-            { "sCommand_AddToPrograms", "Add to programs menu" },
             { "sCommand_AddToQuickLaunch", "Add to quick launch" },
             { "sCommand_TogglePlanBMenu", "Toggle Plan B Windows Menu" },
-            { "sCommand_ToggleProgramsMenu", "Toggle Programs Menu" },
             { "sCommand_ToggleSearch", "Toggle Search" }
         };
 
@@ -391,9 +381,9 @@ namespace PlanBDesktop.Common.Localization
             { "sDesktop_DeleteTitle", "Tem certeza de que deseja excluir isso?" },
             { "sDesktop_DeleteInfo", "\" {0} \"será enviado para a Lixeira." },
 
-            { "sProgramsMenu_SaveFailed", "O menu não foi salvo. O menu anterior foi mantido. Verifique o espaço em disco e o acesso ao perfil e tente novamente. Restaure um backup válido se necessário." },
-            { "sProgramsMenu_SaveConflict", "O menu mudou durante a edição. Nada foi salvo. Feche o editor, reinicie o Plan B Windows e abra o editor para tentar novamente." },
-            { "sProgramsMenu", "Programas"},
+            { "sQuickLaunch_SaveFailed", "As alterações do Início rápido não foram salvas. Verifique o espaço em disco e o acesso ao perfil e tente novamente. Restaure um backup válido se necessário." },
+            { "sQuickLaunch_SaveConflict", "O Início rápido mudou durante a edição. Nada foi salvo. Reinicie o Plan B Windows e tente novamente." },
+
             { "sPlacesMenu", "Lugares"},
             { "sPlanBMenu_AboutPlanB", "Sobre o Plan B Windows"},
             { "sPlanBMenu_CheckForUpdates", "Verificar atualizações"},
@@ -430,35 +420,35 @@ namespace PlanBDesktop.Common.Localization
             { "sInterface_Properties", "Propriedades"},
             { "sInterface_Browse", "Explorar ..."},
             { "sAppGrabber", "Seletor de aplicativos"},
-            { "sAppGrabber_PleaseWait", "Por favor, aguarde enquanto o Plan B Windows encontra seus aplicativos..."},
-            { "sAppGrabber_Page1Title", "O Plan B Windows encontrou os seguintes aplicativos instalados no seu computador." },
-            { "sAppGrabber_Page1Line1", "Por favor, arraste os aplicativos que você deseja que o Plan B Windows armazene em seu menu de Programas à esquerda. Se você quiser manter os aplicativos fora deste menu, arraste-os para a direita." },
-            { "sAppGrabber_Page1Line2", "O Plan B Windows tem aplicativos pré-selecionados que podem ser úteis para o seu menu de Programas. Para adicionar ou remover aplicativos deste menu a qualquer momento, execute o Seletor de Aplicativos no menu Plan B Windows ou simplesmente arraste itens para o menu." },
-            { "sAppGrabber_ProgramsMenuItems", "Itens do menu de programas"},
-            { "sAppGrabber_InstalledApplications", "Aplicativos instalados"},
-            { "sAppGrabber_Page2Title", "Categorias"},
-            { "sAppGrabber_Page2Line1", "Categorias permitem agrupar aplicativos por tipo para facilitar a localização. Depois de concluir, você pode adicionar, remover ou editar categorias e aplicativos através do próprio menu de Programas. Por conveniência, você também pode executar o Seletor de Aplicativos do menu do Plan B Windows. " },
-            { "sAppGrabber_Page2Line2", "Dica: Os botões na barra de tarefas também serão agrupados pelas categorias que você definir aqui." },
-            { "sAppGrabber_Page2Directions", "Direções:"},
-            { "sAppGrabber_Page2Directions1", "Arraste e solte os aplicativos nas categorias que você deseja." },
-            { "sAppGrabber_Page2Directions2", "Clique no botão de adição para adicionar uma nova categoria." },
-            { "sAppGrabber_Page2Directions3", "Clique no botão X em uma categoria para excluí-la. (Os aplicativos em uma categoria excluída ficarão sem categoria.)"},
-            { "sAppGrabber_Page2Directions4", "Clique com o botão direito em uma categoria para renomeá-la." },
-            { "sAppGrabber_Page2Directions5", "Clique no botão \" Ocultar \"para mostrar somente os aplicativos que precisam de categorização." },
-            { "sAppGrabber_Page2Directions6", "Itens colocados na categoria Lançamento Rápido aparecerão na área de início rápido da barra de tarefas do Plan B Windows. Os itens colocados aqui não serão removidos do menu Programas. Para remover um item, arraste-o para fora da categoria Início Rápido. " },
-            { "sAppGrabber_ProgramCategories", "Categorias de programas"},
-            { "sAppGrabber_Hide", "Esconder"},
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
             { "sAppGrabber_QuickLaunch", "Início rápido"},
             { "sAppGrabber_Uncategorized", "Sem categoria"},
             { "sAppGrabber_All", "Tudo"},
             { "sAppGrabber_Untitled", "Sem título"},
-            { "sAppGrabber_Category_Accessories", "Acessórios"},
-            { "sAppGrabber_Category_Productivity", "Produtividade"},
-            { "sAppGrabber_Category_Development", "Desenvolvimento"},
-            { "sAppGrabber_Category_Graphics", "Graficos"},
-            { "sAppGrabber_Category_Media", "Midia"},
-            { "sAppGrabber_Category_Internet", "Internet"},
-            { "sAppGrabber_Category_Games", "Jogos"},
+
+
+
+
+
+
+
             { "sRun_Title", "Executar"},
             { "sRun_Info", "Digite o nome de um programa, pasta, documento ou recurso da Internet, e o Plan B Windows o abrirá para você." },
             { "sExitPlanB_Title", "Você tem certeza que quer sair do Plan B Windows?" },
@@ -473,9 +463,9 @@ namespace PlanBDesktop.Common.Localization
             { "sShutDown_Title", "Tem certeza de que deseja encerrar agora?" },
             { "sShutDown_Info", "Você perderá todos os documentos não salvos e seu computador será desligado." },
             { "sShutDown_ShutDown", "Desligar"},
-            { "sProgramsMenu_Empty", "Nenhum programa foi selecionado ainda. Abra o Seletor de aplicativos para começar!" },
+
             { "sProgramsMenu_UninstallAProgram", "Desinstalar um Programa"},
-            { "sProgramsMenu_RemoveFromMenu", "Remover da lista"},
+
             { "sProgramsMenu_RemoveTitle", "Remover este aplicativo da lista?" },
             { "sProgramsMenu_RemoveInfo", "\" {0} \"será removido da lista {1}. Isso não desinstalará o programa." },
             { "sProgramsMenu_AlwaysAdminTitle", "Sempre executar como administrador?" },
@@ -529,7 +519,6 @@ namespace PlanBDesktop.Common.Localization
             { "sSettings_General_ShowFileExtensions", "Mostrar extensões de arquivo"},
             { "sSettings_General_ForceSoftwareRendering", "Forçar renderização de software"},
             { "sSettings_General_FileManager", "Gerenciador de arquivos:"},
-            { "sSettings_MenuBar_DefaultProgramsCategory", "Categoria de programas padrão:"},
             { "sSettings_MenuBar_EnableMenuBarAutoHide", "Esconder a barra de menu automaticamente" },
             { "sSettings_MenuBar_EnableMenuBarShadow", "Ativar sombra da barra de menus"},
             { "sSettings_MenuBar_MenuBarEdge", "Posição da barra de menu:" },
@@ -543,9 +532,6 @@ namespace PlanBDesktop.Common.Localization
             { "sSettings_MenuBar_EnableMenuBarMultiMon", "Mostrar barra de menus em vários monitores"},
             { "sSettings_MenuBar_ShowHibernate", "Mostrar a opção de hibernar no menu do Plan B Windows" },
             { "sSettings_MenuBar_ShowStacksRemovableDrives", "Mostrar dispositivos removíveis" },
-            { "sSettings_MenuBar_ProgramsMenuLayout", "Layout do menu de programas:" },
-            { "sSettings_MenuBar_ProgramsMenuLayoutRight", "Abas na direita" },
-            { "sSettings_MenuBar_ProgramsMenuLayoutLeft", "Abas na esquerda" },
             { "sSettings_MenuBar_MenuExtras", "Itens da barra de menu" },
             { "sSettings_MenuBar_EnableMenuExtraVolume", "Volume" },
             { "sSettings_MenuBar_EnableMenuExtraClock", "Relógio" },
@@ -568,7 +554,6 @@ namespace PlanBDesktop.Common.Localization
             { "sSettings_Taskbar_MiddleClickNewWindow", "Abrir nova janela" },
             { "sSettings_Taskbar_MiddleClickCloseWindow", "Fechar janela" },
             { "sSettings_Taskbar_GroupBy", "Agrupar janelas por:" },
-            { "sSettings_Taskbar_GroupByProgramsMenuCategory", "Categoria do menu de programas" },
             { "sSettings_Taskbar_GroupByApplication", "Aplicação" },
             { "sSettings_Taskbar_GroupByApplicationCombined", "Aplicação (combinado)" },
             { "sSettings_Taskbar_ShowBadges", "Mostrar emblemas" },
@@ -592,8 +577,6 @@ namespace PlanBDesktop.Common.Localization
             { "sWelcome_MenuBarText", "A barra de menus do Plan B Windows contém tudo o que você precisa para assumir o comando do seu computador." },
             { "sWelcome_MenuBarSec1Heading", "Menu do Plan B Windows"},
             { "sWelcome_MenuBarSec1Text", "Altere as configurações, saia, reinicie ou desligue o computador e outras tarefas do sistema." },
-            { "sWelcome_MenuBarSec2Heading", "Programas"},
-            { "sWelcome_MenuBarSec2Text", "Lançar e organizar seus aplicativos. Após esse passeio, o Seletor de Aplicativos será aberto, permitindo que você escolha aplicativos para incluí-los e organizá-los em categorias." },
             { "sWelcome_MenuBarSec3Heading", "Lugares"},
             { "sWelcome_MenuBarSec3Text", "Abra pastas importantes, como Documentos, Downloads, Músicas, Imagens, computador e Lixeira." },
             { "sWelcome_MenuBarSec4Heading", "Pilhas"},
@@ -604,7 +587,7 @@ namespace PlanBDesktop.Common.Localization
             { "sWelcome_MenuBarSec6Text", "Localizar arquivos, pastas, configurações do sistema e muito mais." },
             { "sWelcome_TaskbarText", "Plan B Windows substituiu sua barra de tarefas por uma mais inteligente que maximiza sua produtividade." },
             { "sWelcome_TaskbarSec1Heading", "Área de inicialização rápida"},
-            { "sWelcome_TaskbarSec1Text", "Os itens fixados na barra de tarefas do Windows foram adicionados ao seu lançamento rápido do Plan B Windows. Arraste os programas ou use o Seletor de Aplicativos para adicionar mais aplicativos ao lançamento rápido." },
+            { "sWelcome_TaskbarSec1Text", "Os itens fixados na barra de tarefas do Windows foram adicionados ao seu lançamento rápido do Plan B Windows." },
             { "sWelcome_TaskbarSec2Heading", "Janelas categorizadas"},
             { "sWelcome_TaskbarSec2Text", "As janelas abertas na barra de tarefas estão agora organizadas da mesma forma que você escolhe para categorizar o menu Programas. Agora, todas as suas tarefas relacionadas são agrupadas para uso rápido e fácil." },
             { "sWelcome_TaskbarSec3Heading", "Lista de tarefas"},
@@ -617,9 +600,9 @@ namespace PlanBDesktop.Common.Localization
             { "sDesktop_DeleteTitle", "Vill du verkligen ta bort detta?" },
             { "sDesktop_DeleteInfo", "\"{0}\" kommer flyttas till Papperskorgen." },
 
-            { "sProgramsMenu_SaveFailed", "Menyn sparades inte. Den tidigare menyn finns kvar. Kontrollera diskutrymme och profilåtkomst och försök igen. Återställ en giltig säkerhetskopia vid behov." },
-            { "sProgramsMenu_SaveConflict", "Menyn ändrades under redigeringen. Inget sparades. Stäng redigeraren, starta om Plan B Windows och öppna redigeraren för att försöka igen." },
-            { "sProgramsMenu", "Program" },
+            { "sQuickLaunch_SaveFailed", "Ändringarna i Snabbstart sparades inte. Kontrollera diskutrymme och profilåtkomst och försök igen. Återställ en giltig säkerhetskopia vid behov." },
+            { "sQuickLaunch_SaveConflict", "Snabbstart ändrades under redigeringen. Inget sparades. Starta om Plan B Windows och försök igen." },
+
             { "sPlacesMenu", "Platser" },
             { "sPlanBMenu_AboutPlanB", "Om Plan B Windows" },
             { "sPlanBMenu_CheckForUpdates", "Sök efter uppdateringar" },
@@ -654,34 +637,34 @@ namespace PlanBDesktop.Common.Localization
             { "sInterface_Properties", "Egenskaper" },
             { "sInterface_Browse", "Bläddra..." },
             { "sAppGrabber", "Programväljaren" },
-            { "sAppGrabber_PleaseWait", "Vänligen vänta medan Plan B Windows söker efter dina program..." },
-            { "sAppGrabber_Page1Title", "Följande program hittades på din dator." },
-            { "sAppGrabber_Page1Line1", "Dra program som du vill att Plan B Windows ska spara i Programmenyn till vänster. Program till höger kommer inte synas i Programmenyn." },
-            { "sAppGrabber_Page1Line2", "Plan B Windows har förvalt några program som kan vara användbara. För att lägga till eller ta bort program för denna meny, kör Programväljaren från Programmenyn. Du kan också dra program direkt till denna meny." },
-            { "sAppGrabber_ProgramsMenuItems", "Programmenyn" },
-            { "sAppGrabber_InstalledApplications", "Installerade Program" },
-            { "sAppGrabber_Page2Title", "Kategorier" },
-            { "sAppGrabber_Page2Line1", "Med kategorier kan du gruppera program så de är lättare att hitta. När du är klar, kan du lägga till, ta bort eller ändra kategorier och program direkt från Programmenyn. Du kan också köra Programväljaren igen." },
-            { "sAppGrabber_Page2Directions", "Anvisningar:" },
-            { "sAppGrabber_Page2Directions1", "Dra och släpp program till de kategorier du önskar." },
-            { "sAppGrabber_Page2Directions2", "Klicka på plusknappen för att lägga till en kategori." },
-            { "sAppGrabber_Page2Directions3", "Klicka på X knappen på en kategori för att ta bort den. (Programmen i den borttagna kategorin kommer flyttas till okategoriserade.)" },
-            { "sAppGrabber_Page2Directions4", "Högerklicka på en kategori för att döpa om den." },
-            { "sAppGrabber_Page2Directions5", "Klicka på \"Göm\" knappen för att endast visa program som behöver kategoriseras." },
-            { "sAppGrabber_Page2Directions6", "Program som placeras under Snabbstart kommer även visas i snabbstartsfältet på Plan B Windows aktivitetsfält. Program placerade här kommer inte tas bort från Programmenyn. För att ta bort ett program härifrån, dra ut det från Snabbstartskategorin." },
-            { "sAppGrabber_ProgramCategories", "Programkategorier" },
-            { "sAppGrabber_Hide", "Göm" },
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
             { "sAppGrabber_QuickLaunch", "Snabbstart" },
             { "sAppGrabber_Uncategorized", "Okategoriserade" },
             { "sAppGrabber_All", "Alla" },
             { "sAppGrabber_Untitled", "Namnlös" },
-            { "sAppGrabber_Category_Accessories", "Tillbehör" },
-            { "sAppGrabber_Category_Productivity", "Produktivitet" },
-            { "sAppGrabber_Category_Development", "Utveckling" },
-            { "sAppGrabber_Category_Graphics", "Grafik" },
-            { "sAppGrabber_Category_Media", "Media" },
-            { "sAppGrabber_Category_Internet", "Internet" },
-            { "sAppGrabber_Category_Games", "Spel" },
+
+
+
+
+
+
+
             { "sRun_Title", "Kör" },
             { "sRun_Info", "Skriv namnet på ett program, mapp, dokument eller en Internetresurs, så kommer Plan B Windows öppna det åt dig." },
             { "sExitPlanB_Title", "Vill du verkligen avsluta Plan B Windows?" },
@@ -696,9 +679,9 @@ namespace PlanBDesktop.Common.Localization
             { "sShutDown_Title", "Är du säker på att du vill stänga av?" },
             { "sShutDown_Info", "Du kommer förlora alla osparade dokument och datorn stängs av." },
             { "sShutDown_ShutDown", "Stäng av" },
-            { "sProgramsMenu_Empty", "Inga program har valts ännu. Kör Programväljaren för att komma igång!" },
+
             { "sProgramsMenu_UninstallAProgram", "Avinstallera ett program" },
-            { "sProgramsMenu_RemoveFromMenu", "Ta bort från menyn" },
+
             { "sProgramsMenu_RemoveTitle", "Ta bort denna app?" },
             { "sProgramsMenu_RemoveInfo", "\"{0}\" kommer tas bort från {1} listan. Detta kommer inte avinstallera programmet." },
             { "sProgramsMenu_AlwaysAdminTitle", "Kör alltid som administratör?" },
@@ -750,7 +733,6 @@ namespace PlanBDesktop.Common.Localization
             { "sSettings_General_ShowFileExtensions", "Visa filändelser" },
             { "sSettings_General_ForceSoftwareRendering", "Tvinga mjukvarurendering" },
             { "sSettings_General_FileManager", "Filhanterare:" },
-            { "sSettings_MenuBar_DefaultProgramsCategory", "Standard programkategori:" },
             { "sSettings_MenuBar_EnableMenuBarShadow", "Aktivera skugga för menyfältet" },
             { "sSettings_MenuBar_NotificationArea", "Meddelandefält" },
             { "sSettings_MenuBar_EnableNotificationArea", "Aktivera meddelandefält" },
@@ -785,8 +767,6 @@ namespace PlanBDesktop.Common.Localization
             { "sWelcome_MenuBarText", "Plan B Windows menyfält innehåller allt du behöver för att styra din dator." },
             { "sWelcome_MenuBarSec1Heading", "Plan B Windows-meny" },
             { "sWelcome_MenuBarSec1Text", "Ändra inställningar, logga ut, starta om eller stäng av datorn, samt andra systemaktiviteter." },
-            { "sWelcome_MenuBarSec2Heading", "Program" },
-            { "sWelcome_MenuBarSec2Text", "Starta och organisera dina program. Efter denna guide, kommer Programväljaren att starta. Där kommer du kunna välja vilka program du vill visa, samt organisera dom i kategorier." },
             { "sWelcome_MenuBarSec3Heading", "Platser" },
             { "sWelcome_MenuBarSec3Text", "Öppna viktiga mappar som Dokument, Nedladdningar, Musik, Bilder, Den här datorn och Papperskorgen." },
             { "sWelcome_MenuBarSec4Heading", "Stackar" },
@@ -797,7 +777,7 @@ namespace PlanBDesktop.Common.Localization
             { "sWelcome_MenuBarSec6Text", "Hitta filer, mappar, systeminställningar med mera." },
             { "sWelcome_TaskbarText", "Plan B Windows har ersatt ditt aktivitetsfält med ett smartare, som ökar din produktivitet." },
             { "sWelcome_TaskbarSec1Heading", "Snabbstartsfältet" },
-            { "sWelcome_TaskbarSec1Text", "De genvägar du hade tidigare i Windows aktivitetsfält har lagts till av Plan B Windows. Dra program hit, eller använd Programväljaren för att lägga till fler genvägar i Snabbstartsfältet." },
+            { "sWelcome_TaskbarSec1Text", "De genvägar du hade tidigare i Windows aktivitetsfält har lagts till av Plan B Windows." },
             { "sWelcome_TaskbarSec2Heading", "Kategoriserade fönster" },
             { "sWelcome_TaskbarSec2Text", "Öppna fönster i aktivitetsfältet är nu organiserade i samma kategorier som återfinns i Programmenyn." },
             { "sWelcome_TaskbarSec3Heading", "Aktivitetslista" },
@@ -815,9 +795,9 @@ namespace PlanBDesktop.Common.Localization
             { "sSettings_PreferenceRejected", "La préférence n’a pas été modifiée. Essayez une autre sélection." },
             { "sSettings_ConfigurationApplyFailed", "La configuration n’a pas pu être appliquée. Résolvez le conflit puis rechargez." },
             { "sSettings_ConfigurationReload", "Recharger la configuration" },
-            { "sProgramsMenu_SaveFailed", "Le menu n’a pas été enregistré. Le menu précédent est conservé. Vérifiez l’espace disque et l’accès au profil, puis réessayez. Restaurez une sauvegarde valide si nécessaire." },
-            { "sProgramsMenu_SaveConflict", "Le menu a changé pendant la modification. Rien n’a été enregistré. Fermez l’éditeur, redémarrez Plan B Windows, puis rouvrez l’éditeur et réessayez." },
-            { "sProgramsMenu", "Applications" },
+            { "sQuickLaunch_SaveFailed", "Les modifications du lancement rapide n’ont pas été enregistrées. Vérifiez l’espace disque et l’accès au profil, puis réessayez. Restaurez une sauvegarde valide si nécessaire." },
+            { "sQuickLaunch_SaveConflict", "Le lancement rapide a changé pendant la modification. Rien n’a été enregistré. Redémarrez Plan B Windows et réessayez." },
+
             { "sPlacesMenu", "Dossiers" },
             { "sPlanBMenu_AboutPlanB", "À propos de Plan B Windows" },
             { "sPlanBMenu_CheckForUpdates", "Rechercher des mises à jour" },
@@ -852,34 +832,34 @@ namespace PlanBDesktop.Common.Localization
             { "sInterface_Properties", "Propriétés" },
             { "sInterface_Browse", "Rechercher..." },
             { "sAppGrabber", "Sélecteur d'applications" },
-            { "sAppGrabber_PleaseWait", "Veuillez patienter pendant que Plan B Windows trouve vos applications..." },
-            { "sAppGrabber_Page1Title", "Plan B Windows a trouvé les applications suivantes installées sur votre ordinateur." },
-            { "sAppGrabber_Page1Line1", "Veuillez glisser les applications que vous souhaitez que Plan B Windows range dans le menu Applications à gauche.  Si vous souhaitez conserver les applications en dehors de ce menu, veuillez les glisser à droite." },
-            { "sAppGrabber_Page1Line2", "Plan B Windows a pré-sélectionné des applications qui pourraient être utiles pour votre menu Applications.  Pour ajouter ou supprimer des applications de ce menu à tout moment, lancez le sélecteur d'applications depuis le menu Plan B Windows ou glissez simplement des éléments dans le menu." },
-            { "sAppGrabber_ProgramsMenuItems", "Éléments du menu Applications" },
-            { "sAppGrabber_InstalledApplications", "Applications installées" },
-            { "sAppGrabber_Page2Title", "Catégories" },
-            { "sAppGrabber_Page2Line1", "Les catégories vous permettent de grouper les applications par type afin qu'elles soient plus faciles à trouver. Une fois que vous avez terminé, vous pouvez ajouter, supprimer ou modifier les catégories et applications à travers le menu Applications lui-même. Pour plus de commodité, vous pouvez aussi lancer le sélecteur d'applications depuis le menu Plan B Windows." },
-            { "sAppGrabber_Page2Directions", "Instructions:" },
-            { "sAppGrabber_Page2Directions1", "Glissez-déposez des applications dans les catégories que vous desirez." },
-            { "sAppGrabber_Page2Directions2", "Cliquez sur le bouton plus pour ajouter une nouvelle catégorie." },
-            { "sAppGrabber_Page2Directions3", "Cliquez le bouton X sur une catégorie pour la supprimer. (Les applications dans une catégorie supprimée deviendront non classées.)" },
-            { "sAppGrabber_Page2Directions4", "Clic droit sur une catégorie pour la renommer." },
-            { "sAppGrabber_Page2Directions5", "Cliquez sur le bouton \"Replier\" pour afficher uniquement les applications qui nécessitent d'être classées." },
-            { "sAppGrabber_Page2Directions6", "Les éléments placés dans la catégorie Lancement rapide vont apparaître dans la zone de lancement rapide de la barre de tâches de Plan B Windows. Les éléments placés ici ne seront pas supprimés du menu Applications.  Pour supprimer un élément, glissez-le en dehors de la catégorie Lancement rapide." },
-            { "sAppGrabber_ProgramCategories", "Catégories d'applications" },
-            { "sAppGrabber_Hide", "Replier" },
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
             { "sAppGrabber_QuickLaunch", "Lancement rapide" },
             { "sAppGrabber_Uncategorized", "Non classé" },
             { "sAppGrabber_All", "Tous" },
             { "sAppGrabber_Untitled", "Sans titre" },
-            { "sAppGrabber_Category_Accessories", "Accessoires" },
-            { "sAppGrabber_Category_Productivity", "Productivité" },
-            { "sAppGrabber_Category_Development", "Développement" },
-            { "sAppGrabber_Category_Graphics", "Graphisme" },
-            { "sAppGrabber_Category_Media", "Média" },
-            { "sAppGrabber_Category_Internet", "Internet" },
-            { "sAppGrabber_Category_Games", "Jeux" },
+
+
+
+
+
+
+
             { "sRun_Title", "Exécuter" },
             { "sRun_Info", "Tapez le nom d'une application, d'un dossier, d'un document ou d'une ressource Internet, et Plan B Windows l'ouvrira pour vous." },
             { "sExitPlanB_Title", "Êtes-vous sûr de vouloir quitter Plan B Windows ?" },
@@ -894,9 +874,9 @@ namespace PlanBDesktop.Common.Localization
             { "sShutDown_Title", "Êtes-vous sûr de vouloir arrêter l'ordinateur maintenant ?" },
             { "sShutDown_Info", "Vous allez perdre tous les documents non sauvegardés et votre ordinateur va s'arrêter." },
             { "sShutDown_ShutDown", "Arrêter" },
-            { "sProgramsMenu_Empty", "Aucune application n'a encore été sélectionnée. Ouvrez le sélecteur d'applications pour commencer !" },
+
             { "sProgramsMenu_UninstallAProgram", "Désinstaller une application" },
-            { "sProgramsMenu_RemoveFromMenu", "Supprimer de la liste" },
+
             { "sProgramsMenu_RemoveTitle", "Supprimer cette application de la liste ?" },
             { "sProgramsMenu_RemoveInfo", "\"{0}\" va être supprimé de la liste {1}. Cela ne désinstallera pas l'application." },
             { "sProgramsMenu_AlwaysAdminTitle", "Toujours exécuter cette application en tant qu'administrateur ?" },
@@ -948,7 +928,6 @@ namespace PlanBDesktop.Common.Localization
             { "sSettings_General_ShowFileExtensions", "Afficher les extensions des fichiers" },
             { "sSettings_General_ForceSoftwareRendering", "Forcer le rendu logiciel" },
             { "sSettings_General_FileManager", "Gestionnaire de fichiers :" },
-            { "sSettings_MenuBar_DefaultProgramsCategory", "Catégorie de programmes par défaut :" },
             { "sSettings_MenuBar_EnableMenuBarShadow", "Activer l'ombre de la barre de menu" },
             { "sSettings_MenuBar_NotificationArea", "Zone de notification" },
             { "sSettings_MenuBar_EnableNotificationArea", "Activer la zone de notification" },
@@ -983,8 +962,6 @@ namespace PlanBDesktop.Common.Localization
             { "sWelcome_MenuBarText", "La barre de menu Plan B Windows contient tout ce dont vous avez besoin pour prendre en main votre ordinateur." },
             { "sWelcome_MenuBarSec1Heading", "Menu Plan B Windows" },
             { "sWelcome_MenuBarSec1Text", "Changer des paramètres, se déconnecter, redémarrer ou arrêter votre ordinateur, et autres tâches système." },
-            { "sWelcome_MenuBarSec2Heading", "Applications" },
-            { "sWelcome_MenuBarSec2Text", "Lancer et organiser vos applications. Après cette visite, le sélecteur d'applications s'ouvrira pour vous permettre de choisir les applications à inclure et les organiser en catégories." },
             { "sWelcome_MenuBarSec3Heading", "Dossiers" },
             { "sWelcome_MenuBarSec3Text", "Ouvrir des dossiers importants tels que Documents, Téléchargements, Musique, Images, Ce PC et la Corbeille." },
             { "sWelcome_MenuBarSec4Heading", "Piles" },
@@ -995,7 +972,7 @@ namespace PlanBDesktop.Common.Localization
             { "sWelcome_MenuBarSec6Text", "Trouver des fichiers, dossiers, paramètres système, et plus encore." },
             { "sWelcome_TaskbarText", "Plan B Windows a remplacé votre barre des tâches par une autre plus intelligente qui maximise votre productivité." },
             { "sWelcome_TaskbarSec1Heading", "Zone de lancement rapide" },
-            { "sWelcome_TaskbarSec1Text", "Les éléments épinglés à votre barre des tâches Windows ont été ajoutés au lancement rapide de votre Plan B Windows. Glissez-y des applications, ou utilisez le sélecteur d'applications pour ajouter d'avantage d'applications au lancement rapide." },
+            { "sWelcome_TaskbarSec1Text", "Les éléments épinglés à votre barre des tâches Windows ont été ajoutés au lancement rapide de votre Plan B Windows." },
             { "sWelcome_TaskbarSec2Heading", "Fenêtres classées" },
             { "sWelcome_TaskbarSec2Text", "Les fenêtres ouvertes dans votre barre des tâches sont maintenant organisées de la même façon que celle que vous avez choisie pour classer votre menu Applications. Maintenant, toutes vos tâches connexes sont regroupées ensemble pour une utilisation rapide et facile." },
             { "sWelcome_TaskbarSec3Heading", "Liste des tâches" },
@@ -1009,9 +986,9 @@ namespace PlanBDesktop.Common.Localization
             { "sDesktop_DeleteTitle", "Si è sicuri di voler eliminarlo?" },
             { "sDesktop_DeleteInfo", "\"{0}\" verrà spostato nel cestino." },
 
-            { "sProgramsMenu_SaveFailed", "Il menu non è stato salvato. Il menu precedente è intatto. Controlla lo spazio su disco e l’accesso al profilo, poi riprova. Se necessario, ripristina un backup valido." },
-            { "sProgramsMenu_SaveConflict", "Il menu è cambiato durante la modifica. Nulla è stato salvato. Chiudi l’editor, riavvia Plan B Windows, poi riapri l’editor e riprova." },
-            { "sProgramsMenu", "Programmi" },
+            { "sQuickLaunch_SaveFailed", "Le modifiche al Lancio rapido non sono state salvate. Controlla lo spazio su disco e l’accesso al profilo, poi riprova. Se necessario, ripristina un backup valido." },
+            { "sQuickLaunch_SaveConflict", "Il Lancio rapido è cambiato durante la modifica. Nulla è stato salvato. Riavvia Plan B Windows e riprova." },
+
             { "sPlacesMenu", "Cartelle" },
             { "sPlanBMenu_AboutPlanB", "Informazioni su Plan B Windows" },
             { "sPlanBMenu_CheckForUpdates", "Ricerca aggiornamenti" },
@@ -1053,35 +1030,35 @@ namespace PlanBDesktop.Common.Localization
             { "sInterface_MoveUp", "Sposta in alto" },
             { "sInterface_Dismiss", "Ignora" },
             { "sAppGrabber", "Ricerca App" },
-            { "sAppGrabber_PleaseWait", "Attendi mentre Plan B Windows ricerca le tue applicazioni..." },
-            { "sAppGrabber_Page1Title", "Plan B Windows ha trovato le seguenti applicazioni installate sul computer." },
-            { "sAppGrabber_Page1Line1", "Trascina a sinistra le applicazioni che desideri siano presenti nel Menù Programmi. Se vuoi tenere alcune applicazioni fuori da questo menù, trascinale a destra." },
-            { "sAppGrabber_Page1Line2", "Plan B Windows ha pre-selezionato delle applicazioni che potrebbero essere utili all'interno del Menù Programmi. Ogni volta che si vorrà aggiungere o rimuovere applicazioni da questo menù, basterà eseguire la ricerca app dal menù di Plan B Windows, o spostare gli elementi desiderati direttamente dal menù." },
-            { "sAppGrabber_ProgramsMenuItems", "Oggetti del Menù Programmi" },
-            { "sAppGrabber_InstalledApplications", "Applicazioni installate" },
-            { "sAppGrabber_Page2Title", "Categorie" },
-            { "sAppGrabber_Page2Line1", "Le categorie ti permettono di raggruppare le applicazioni per tipo, in modo da renderne facile la ricerca. A fine elaborazione, potrai aggiungere, rimuovere, o modificare le categorie e le applicazioni direttamente dal menù dei Programmi. Per comodità, si può ri-eseguire la ricerca delle app dal menù di Plan B Windows." },
-            { "sAppGrabber_Page2Line2", "Consiglio: I pulsanti della barra applicazioni saranno raggruppati dalle stesse categorie che verranno impostate quì." },
-            { "sAppGrabber_Page2Directions", "Direzioni:" },
-            { "sAppGrabber_Page2Directions1", "Trascinare le applicazioni nelle categorie desiderate." },
-            { "sAppGrabber_Page2Directions2", "Clicca sul tasto più per aggiungere una categoria." },
-            { "sAppGrabber_Page2Directions3", "Clicca sul tasto ad X all'interno di una categoria per eliminarla. (Le applicazioni all'interno rimarranno senza categoria)" },
-            { "sAppGrabber_Page2Directions4", "Premere Tasto Destro su di una categoria per Rinominarla" },
-            { "sAppGrabber_Page2Directions5", "Clicca il tasto \"Collassa\" per mostrare solo le applicazioni senza categoria." },
-            { "sAppGrabber_Page2Directions6", "Gli elementi posizionati nella categoria \"Lancio rapido\" appariranno in un'apposita area nella barra delle applicazioni di Plan B Windows. Gli elementi posizionati quì non saranno rimossi dal Menù Programmi. Per rimuovere un elemento, trascinalo fuori dalla categoria di Lancio Rapido." },
-            { "sAppGrabber_ProgramCategories", "Categorie Programmi" },
-            { "sAppGrabber_Hide", "Collassa" },
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
             { "sAppGrabber_QuickLaunch", "Lancio rapido" },
             { "sAppGrabber_Uncategorized", "Senza Categoria" },
             { "sAppGrabber_All", "Tutto" },
             { "sAppGrabber_Untitled", "Senza titolo" },
-            { "sAppGrabber_Category_Accessories", "Accessori" },
-            { "sAppGrabber_Category_Productivity", "Produttività" },
-            { "sAppGrabber_Category_Development", "Sviluppo" },
-            { "sAppGrabber_Category_Graphics", "Grafica" },
-            { "sAppGrabber_Category_Media", "Multimedia" },
-            { "sAppGrabber_Category_Internet", "Internet" },
-            { "sAppGrabber_Category_Games", "Giochi" },
+
+
+
+
+
+
+
             { "sRun_Title", "Esegui" },
             { "sRun_Info", "Digita il nome di un programma, una cartella, un documento, o una risorsa di rete, e Plan B Windows l'aprirà." },
             { "sExitPlanB_Title", "Si è sicuri di voler uscire da Plan B Windows?" },
@@ -1096,9 +1073,9 @@ namespace PlanBDesktop.Common.Localization
             { "sShutDown_Title", "Si è sicuri di voler arrestare il sistema?" },
             { "sShutDown_Info", "Perderai qualsiasi progresso non salvato e il sistema verrà arrestato.." },
             { "sShutDown_ShutDown", "Arresta il sistema" },
-            { "sProgramsMenu_Empty", "Non è stato selezionato alcun programma. Esegui la Ricerca App per iniziare!" },
+
             { "sProgramsMenu_UninstallAProgram", "Disinstalla un programma" },
-            { "sProgramsMenu_RemoveFromMenu", "Rimuovi dalla lista" },
+
             { "sProgramsMenu_RemoveTitle", "Si vuole rimuovere il programma dalla lista?" },
             { "sProgramsMenu_RemoveInfo", "\"{0}\" verrà rimosso dalla lista {1}. Ciò non disinstallerà il programma." },
             { "sProgramsMenu_AlwaysAdminTitle", "Si vuole eseguire sempre come amministratore?" },
@@ -1106,15 +1083,15 @@ namespace PlanBDesktop.Common.Localization
             { "sProgramsMenu_Remove", "Rimuovi" },
             { "sProgramsMenu_UWPInfo", "Questa è un'applicazione della Piattaforma Universale di Windows (UWP)." },
             { "sProgramsMenu_AddToQuickLaunch", "Aggiungi a Lancio Rapido" },
-            { "sProgramsMenu_ChangeCategory", "Cambia Categoria" },
-            { "sProgramsMenu_AddToNewCategory", "Aggiungi a una nuova categoria..." },
-            { "sProgramsMenu_AddCategoryTitle", "Aggiungi nuova categoria" },
-            { "sProgramsMenu_AddCategoryInfo", "Inserire nome categoria:" },
-            { "sProgramsMenu_DeleteCategoryTitle", "Si vuol eliminare \"{0}\"?" },
-            { "sProgramsMenu_DeleteCategoryInfo", "Si è sicuri di voler eliminare la categoria \"{0}\"? Le applicazioni al suo interno saranno ancora disponibili dalla categoria \"{1}\" nel Menù Programmi." },
+
+
+
+
+
+
             { "sProgramsMenu_RenameTitle", "Rinomina \"{0}\"" },
             { "sProgramsMenu_RenameAppInfo", "Inserisci un nuovo nome per quest'app:" },
-            { "sProgramsMenu_RenameCategoryInfo", "Inserisci un nuovo nome per la categoria:" },
+
             { "sStacks_Tooltip", "Trascina quì le cartelle per facilitarne l'accesso." },
             { "sStacks_OpenInNewWindow", "Apri in una nuova finestra" },
             { "sStacks_Remove", "Rimuovi" },
@@ -1175,7 +1152,6 @@ namespace PlanBDesktop.Common.Localization
             { "sSettings_General_ShowFileExtensions", "Mostra estensioni dei file" },
             { "sSettings_General_ForceSoftwareRendering", "Forza rendering software" },
             { "sSettings_General_FileManager", "Gestore file:" },
-            { "sSettings_MenuBar_DefaultProgramsCategory", "Categoria dei Programmi Predefiniti:" },
             { "sSettings_MenuBar_EnableMenuBarShadow", "Abilita ombreggiatura della Barra dei Menù" },
             { "sSettings_MenuBar_NotificationArea", "Area Notifiche" },
             { "sSettings_MenuBar_EnableNotificationArea", "Abilita Area Notifiche" },
@@ -1189,9 +1165,6 @@ namespace PlanBDesktop.Common.Localization
             { "sSettings_MenuBar_EnableMenuBarBlur", "Sfocatura dietro Barra dei Menù" },
             { "sSettings_MenuBar_EnableMenuBarMultiMon", "Mostra la Barra dei Menù su più monitor" },
             { "sSettings_MenuBar_ShowHibernate", "Abilita l'Ibernazione nel Menù Plan B Windows" },
-            { "sSettings_MenuBar_ProgramsMenuLayout", "Disposizione Menù Programmi:" },
-            { "sSettings_MenuBar_ProgramsMenuLayoutRight", "Schede a destra" },
-            { "sSettings_MenuBar_ProgramsMenuLayoutLeft", "Schede a sinistra" },
             { "sSettings_MenuBar_MenuExtras", "elementi della Barra dei Menù" },
             { "sSettings_MenuBar_EnableMenuExtraVolume", "Volume" },
             { "sSettings_MenuBar_EnableMenuExtraClock", "Orologio" },
@@ -1214,7 +1187,6 @@ namespace PlanBDesktop.Common.Localization
             { "sSettings_Taskbar_MiddleClickNewWindow", "Apri nuova finestra" },
             { "sSettings_Taskbar_MiddleClickCloseWindow", "Chiudi finestra" },
             { "sSettings_Taskbar_GroupBy", "Raggruppa le finestre per:" },
-            { "sSettings_Taskbar_GroupByProgramsMenuCategory", "Categoria Menù Programmi" },
             { "sSettings_Taskbar_GroupByApplication", "Applicazioni" },
             { "sSettings_Taskbar_GroupByApplicationCombined", "Applicazioni (combinate)" },
             { "sSettings_Taskbar_ShowBadges", "Mostra badge" },
@@ -1237,8 +1209,6 @@ namespace PlanBDesktop.Common.Localization
             { "sWelcome_MenuBarText", "La Barra dei Menù di Plan B Windows contiene tutto quello che ti serve per assumere controllo del tuo computer." },
             { "sWelcome_MenuBarSec1Heading", "Menù Plan B Windows" },
             { "sWelcome_MenuBarSec1Text", "Cambia impostazioni, disconnettiti, riavvia o spegni il computer, e molto altro." },
-            { "sWelcome_MenuBarSec2Heading", "Programmi" },
-            { "sWelcome_MenuBarSec2Text", "Avvia e organizza le tue applicazioni. Dopo questo tour, si avvierà la Ricerca App, che ti permetterà di scegliere le app da includere e categorizzare." },
             { "sWelcome_MenuBarSec3Heading", "Cartelle" },
             { "sWelcome_MenuBarSec3Text", "Gestisci cartelle importati come Documenti, Download, Musica, Immagini, Questo PC, e il Cestino" },
             { "sWelcome_MenuBarSec4Heading", "Pile" },
@@ -1249,7 +1219,7 @@ namespace PlanBDesktop.Common.Localization
             { "sWelcome_MenuBarSec6Text", "Trova file, cartelle, impostazioni di sistema, e molto altro." },
             { "sWelcome_TaskbarText", "Plan B Windows ha rimpiazzato la tua barra delle applicazioni con una capace di massimizzare la tua produttività." },
             { "sWelcome_TaskbarSec1Heading", "Area di Lancio Rapido" },
-            { "sWelcome_TaskbarSec1Text", "Gli elementi fissati sulla vecchia barra delle applicazioni sono stati aggiunti all'area del lancio rapido. Trascinaci dentro programmi, o usa la Ricerca App per aggiungerne altri." },
+            { "sWelcome_TaskbarSec1Text", "Gli elementi fissati sulla vecchia barra delle applicazioni sono stati aggiunti all'area del lancio rapido." },
             { "sWelcome_TaskbarSec2Heading", "Finestre categorizzate" },
             { "sWelcome_TaskbarSec2Text", "Le finestre aperte nella tua barra delle applicazioni ora sono organizzate esattamente come avete organizzato i programmi. Tutti i tuoi lavori simili sono raggruppati per un uso semplificato." },
             { "sWelcome_TaskbarSec3Heading", "Lista attività" },
@@ -1263,9 +1233,9 @@ namespace PlanBDesktop.Common.Localization
             { "sDesktop_DeleteTitle", "您确定要删除该项目吗？" },
             { "sDesktop_DeleteInfo", "\"{0}\" 将被移到回收站。" },
 
-            { "sProgramsMenu_SaveFailed", "菜单未保存，原菜单保持不变。请检查磁盘空间和配置文件访问权限后重试。必要时恢复有效的备份。" },
-            { "sProgramsMenu_SaveConflict", "编辑期间菜单已更改，未保存任何内容。请关闭编辑器，重启 Plan B Windows，然后重新打开编辑器重试。" },
-            { "sProgramsMenu", "程序" },
+            { "sQuickLaunch_SaveFailed", "快速启动的更改未保存。请检查磁盘空间和配置文件访问权限后重试。必要时恢复有效的备份。" },
+            { "sQuickLaunch_SaveConflict", "编辑期间快速启动已更改，未保存任何内容。请重启 Plan B Windows 后重试。" },
+
             { "sPlacesMenu", "位置" },
             { "sPlanBMenu_AboutPlanB", "关于 Plan B Windows" },
             { "sPlanBMenu_CheckForUpdates", "检查更新" },
@@ -1307,35 +1277,35 @@ namespace PlanBDesktop.Common.Localization
             { "sInterface_MoveUp", "上移" },
             { "sInterface_Dismiss", "解散" },
             { "sAppGrabber", "应用扫描器" },
-            { "sAppGrabber_PleaseWait", "请等待 Plan B Windows 查找您的应用程序……" },
-            { "sAppGrabber_Page1Title", "Plan B Windows 已发现您的计算机上安装了如下应用程序。" },
-            { "sAppGrabber_Page1Line1","请将 Plan B Windows 要放在 “程序” 菜单中的应用程序拖放到左侧，否则拖放到右侧。" },
-            { "sAppGrabber_Page1Line2", "Plan B Windows 已经预选了一些可能对您 “程序” 菜单有用的应用程序。您随时可以从 Plan B Windows 菜单中运行应用扫描器或简单地通过拖放来添加或删除此菜单中的应用程序项目。" },
-            { "sAppGrabber_ProgramsMenuItems", " “程序” 菜单项目" },
-            { "sAppGrabber_InstalledApplications", "已安装的应用程序" },
-            { "sAppGrabber_Page2Title", "分类" },
-            { "sAppGrabber_Page2Line1", "分类能让您按类别对应用程序分组，以便于寻找。完成后，您可以通过 “程序” 菜单本身来添加、删除、编辑分类和应用程序。为方便起见，您也可以从 Plan B Windows 菜单中运行应用扫描器来进行此操作。" },
-            { "sAppGrabber_Page2Line2", "提示：任务栏上的按钮也可以在这里定制。" },
-            { "sAppGrabber_Page2Directions", "指南：" },
-            { "sAppGrabber_Page2Directions1", "拖动应用程序到您希望放置的分类中；" },
-            { "sAppGrabber_Page2Directions2", "点击 “+” 按钮来添加新分类；" },
-            { "sAppGrabber_Page2Directions3", "点击 “X” 按钮来删除该分类（已删除分类中的应用程序会变为未分类）；" },
-            { "sAppGrabber_Page2Directions4", "右键点击分类来进行重命名；" },
-            { "sAppGrabber_Page2Directions5", "点击 “折叠” 按钮来隐藏所有已分类的应用程序；" },
-            { "sAppGrabber_Page2Directions6", "放在 “快速启动” 分类中的应用程序将会出现在 Plan B Windows 任务栏的快速启动区中，并不会在 “程序” 菜单中分类。要移除某项，请将其从 “快速启动” 分类中拖出。" },
-            { "sAppGrabber_ProgramCategories", "应用程序分类" },
-            { "sAppGrabber_Hide", "折叠" },
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
             { "sAppGrabber_QuickLaunch", "快速启动" },
             { "sAppGrabber_Uncategorized", "未分类" },
             { "sAppGrabber_All", "所有" },
             { "sAppGrabber_Untitled", "未命名" },
-            { "sAppGrabber_Category_Accessories", "附件" },
-            { "sAppGrabber_Category_Productivity", "效率" },
-            { "sAppGrabber_Category_Development", "开发" },
-            { "sAppGrabber_Category_Graphics", "图像" },
-            { "sAppGrabber_Category_Media", "媒体" },
-            { "sAppGrabber_Category_Internet", "网络" },
-            { "sAppGrabber_Category_Games", "游戏" },
+
+
+
+
+
+
+
             { "sRun_Title", "运行" },
             { "sRun_Info", "Plan B Windows 将根据您所输入的名称，为您打开相应的程序、文件夹、文档或 Internet 资源。" },
             { "sExitPlanB_Title", "您确定要退出 Plan B Windows 吗？" },
@@ -1350,9 +1320,9 @@ namespace PlanBDesktop.Common.Localization
             { "sShutDown_Title", "您确定现在要关机吗？" },
             { "sShutDown_Info", "您将丢失所有尚未保存的工作并关机。" },
             { "sShutDown_ShutDown", "关机" },
-            { "sProgramsMenu_Empty", "目前还没有选定的应用程序。\r\n打开应用扫描器来开始吧！" },
+
             { "sProgramsMenu_UninstallAProgram", "卸载应用程序" },
-            { "sProgramsMenu_RemoveFromMenu", "从列表中删除" },
+
             { "sProgramsMenu_RemoveTitle", "从列表中删除该应用程序？" },
             { "sProgramsMenu_RemoveInfo", "\"{0}\" 将会从列表 {1} 中删除。此操作并不会卸载该应用程序。" },
             { "sProgramsMenu_AlwaysAdminTitle", "始终以管理员身份运行？" },
@@ -1360,15 +1330,15 @@ namespace PlanBDesktop.Common.Localization
             { "sProgramsMenu_Remove", "删除" },
             { "sProgramsMenu_UWPInfo", "这是一个通用 Windows 平台（UWP）应用程序。" },
             { "sProgramsMenu_AddToQuickLaunch", "添加到快速启动" },
-            { "sProgramsMenu_ChangeCategory", "移到分类" },
-            { "sProgramsMenu_AddToNewCategory", "添加到新分类……" },
-            { "sProgramsMenu_AddCategoryTitle", "添加新分类" },
-            { "sProgramsMenu_AddCategoryInfo", "输入分类名称：" },
-            { "sProgramsMenu_DeleteCategoryTitle", "删除 \"{0}\" ？" },
-            { "sProgramsMenu_DeleteCategoryInfo", "您确定要删除 \"{0}\" 分类吗？分类中的应用程序依旧可以从 “程序” 菜单中的 \"{1}\" 中访问。" },
+
+
+
+
+
+
             { "sProgramsMenu_RenameTitle", "重命名 \"{0}\" " },
             { "sProgramsMenu_RenameAppInfo", "输入应用程序的新名称：" },
-            { "sProgramsMenu_RenameCategoryInfo", "输入分类的新名称：" },
+
             { "sStacks_Tooltip", "将目录拖到这里以便于访问。" },
             { "sStacks_OpenInNewWindow", "在新窗口中打开" },
             { "sStacks_Remove", "删除" },
@@ -1420,7 +1390,6 @@ namespace PlanBDesktop.Common.Localization
             { "sSettings_General_ShowFileExtensions", "显示文件扩展名" },
             { "sSettings_General_ForceSoftwareRendering", "强制软件渲染" },
             { "sSettings_General_FileManager", "文件管理器：" },
-            { "sSettings_MenuBar_DefaultProgramsCategory", "默认应用程序分类：" },
             { "sSettings_MenuBar_EnableMenuBarAutoHide", "自动隐藏菜单栏" },
             { "sSettings_MenuBar_EnableMenuBarShadow", "启用菜单栏阴影" },
             { "sSettings_MenuBar_MenuBarEdge", "菜单栏位置：" },
@@ -1436,9 +1405,6 @@ namespace PlanBDesktop.Common.Localization
             { "sSettings_MenuBar_EnableMenuBarBlur", "菜单栏背景模糊" },
             { "sSettings_MenuBar_EnableMenuBarMultiMon", "在所有显示器上显示菜单栏" },
             { "sSettings_MenuBar_ShowHibernate", "在 Plan B Windows 菜单中显示 “休眠” 选项" },
-            { "sSettings_MenuBar_ProgramsMenuLayout", " “程序” 菜单布局：" },
-            { "sSettings_MenuBar_ProgramsMenuLayoutRight", "选项卡在右" },
-            { "sSettings_MenuBar_ProgramsMenuLayoutLeft", "选项卡在左" },
             { "sSettings_MenuBar_MenuExtras", "菜单栏项目" },
             { "sSettings_MenuBar_EnableMenuExtraVolume", "音量" },
             { "sSettings_MenuBar_EnableMenuExtraClock", "时钟" },
@@ -1461,7 +1427,6 @@ namespace PlanBDesktop.Common.Localization
             { "sSettings_Taskbar_MiddleClickNewWindow", "打开新窗口" },
             { "sSettings_Taskbar_MiddleClickCloseWindow", "关闭窗口" },
             { "sSettings_Taskbar_GroupBy", "按以下方式分组窗口：" },
-            { "sSettings_Taskbar_GroupByProgramsMenuCategory", "程序菜单分类" },
             { "sSettings_Taskbar_GroupByApplication", "应用程序" },
             { "sSettings_Taskbar_GroupByApplicationCombined", "应用程序（合并）" },
             { "sSettings_Taskbar_ShowBadges", "显示徽章" },
@@ -1485,8 +1450,6 @@ namespace PlanBDesktop.Common.Localization
             { "sWelcome_MenuBarText", "Plan B Windows 的菜单栏包含掌控您计算机所需的一切。" },
             { "sWelcome_MenuBarSec1Heading", "Plan B Windows 菜单" },
             { "sWelcome_MenuBarSec1Text", "更改设置、注销、重新启动或关闭计算机，以及进行其他系统任务。" },
-            { "sWelcome_MenuBarSec2Heading", "程序" },
-            { "sWelcome_MenuBarSec2Text", "启动与管理您的应用程序。完成本次向导后，应用扫描器将开启，以让您选择所需的应用程序并将其分配到各个分类中。" },
             { "sWelcome_MenuBarSec3Heading", "位置" },
             { "sWelcome_MenuBarSec3Text", "打开重要文件夹，如文档、下载、音乐、图片、此电脑和回收站。" },
             { "sWelcome_MenuBarSec4Heading", "堆栈" },
@@ -1497,7 +1460,7 @@ namespace PlanBDesktop.Common.Localization
             { "sWelcome_MenuBarSec6Text", "查找文件、文件夹、系统设置等。" },
             { "sWelcome_TaskbarText", "Plan B Windows 已经将您的任务栏替换为一个更智能的任务栏以最大化您的效率。" },
             { "sWelcome_TaskbarSec1Heading", "快速启动区" },
-            { "sWelcome_TaskbarSec1Text", "您在 Windows 任务栏中固定的项目已被添加到 Plan B Windows 快速启动中。直接把应用程序拖入，或使用应用扫描器来往快速启动里添加更多应用程序。" },
+            { "sWelcome_TaskbarSec1Text", "您在 Windows 任务栏中固定的项目已被添加到 Plan B Windows 快速启动中。" },
             { "sWelcome_TaskbarSec2Heading", "分类窗口" },
             { "sWelcome_TaskbarSec2Text", "现在在任务栏中打开的窗口采用和您在程序菜单中相同的分类进行管理。所有相同分类的任务，现在都被分到同一组别里以便于您更快更方便地使用。" },
             { "sWelcome_TaskbarSec3Heading", "任务列表" },
@@ -1513,9 +1476,9 @@ namespace PlanBDesktop.Common.Localization
             { "sDesktop_DeleteTitle", "刪除項目" },
             { "sDesktop_DeleteInfo", "您確定要將 \"{0}\" 移到資源回收桶嗎?" },
 
-            { "sProgramsMenu_SaveFailed", "選單未儲存，原選單保持不變。請檢查磁碟空間和設定檔存取權限後重試。必要時還原有效的備份。" },
-            { "sProgramsMenu_SaveConflict", "編輯期間選單已變更，未儲存任何內容。請關閉編輯器，重新啟動 Plan B Windows，再開啟編輯器重試。" },
-            { "sProgramsMenu", "應用程式" },
+            { "sQuickLaunch_SaveFailed", "快速啟動的變更未儲存。請檢查磁碟空間和設定檔存取權限後重試。必要時還原有效的備份。" },
+            { "sQuickLaunch_SaveConflict", "編輯期間快速啟動已變更，未儲存任何內容。請重新啟動 Plan B Windows 後重試。" },
+
             { "sPlacesMenu", "釘選位置" },
             { "sPlanBMenu_AboutPlanB", "關於 Plan B Windows" },
             { "sPlanBMenu_CheckForUpdates", "檢查更新" },
@@ -1557,35 +1520,35 @@ namespace PlanBDesktop.Common.Localization
             { "sInterface_MoveUp", "上移" },
             { "sInterface_Dismiss", "解散" },
             { "sAppGrabber", "應用程式管理" },
-            { "sAppGrabber_PleaseWait", "請等待 Plan B Windows 掃描應用程式..." },
-            { "sAppGrabber_Page1Title", "Plan B Windows 已在電腦上發現了這些應用程式。" },
-            { "sAppGrabber_Page1Line1","請將要放在 \"應用程式\" 選單中的程式拖曳至左側，其餘程式則拖曳至右側。" },
-            { "sAppGrabber_Page1Line2", "Plan B Windows 已經預先將一些常見的程式放置在 \"應用程式\" 選單中。如有需要從此選單中新增或移除應用程式的話，可以直接將程式從選單中拖曳出去，或是從 Plan B Windows 的主選單中執行 \"應用程式管理\"來操作。" },
-            { "sAppGrabber_ProgramsMenuItems", "\"應用程式\"選單" },
-            { "sAppGrabber_InstalledApplications", "已安裝的程式" },
-            { "sAppGrabber_Page2Title", "分類" },
-            { "sAppGrabber_Page2Line1", "分類功能可對應用程式進行分組以便於查找。完成之後，您仍然可以通過 \"應用程式\" 選單來新增、移除 或是對分類及應用程式進行編輯。為方便起見，也可以從 Plan B Windows 的主選單中執行 \"應用程式管理\"來執行此操作。" },
-            { "sAppGrabber_Page2Line2", "提示: 這裡也可以自定義工作列上的按鈕。" },
-            { "sAppGrabber_Page2Directions", "說明: " },
-            { "sAppGrabber_Page2Directions1", "拖曳應用程式到對應的分類當中: " },
-            { "sAppGrabber_Page2Directions2", "點擊 \"+\" 按鈕來添加新分類" },
-            { "sAppGrabber_Page2Directions3", "點擊 \"X\" 按鈕來移除該分類 (已刪除分類中的應用程式會重新變為未分類)" },
-            { "sAppGrabber_Page2Directions4", "對分類點擊右鍵來重新命名" },
-            { "sAppGrabber_Page2Directions5", "點擊 \"摺疊\" 按鈕來隱藏所有已分類的應用程式" },
-            { "sAppGrabber_Page2Directions6", "放在 \"快速啟動\" 分類中的程式會出現在工作列的快速啟動區當中，而不是在 \"應用程式\" 選單內。如果要移除其中的應用程式，請將其從 \"快速啟動\" 分類中移出。" },
-            { "sAppGrabber_ProgramCategories", "應用程式分類" },
-            { "sAppGrabber_Hide", "摺疊" },
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
             { "sAppGrabber_QuickLaunch", "快速啟動" },
             { "sAppGrabber_Uncategorized", "未分類" },
             { "sAppGrabber_All", "全部" },
             { "sAppGrabber_Untitled", "未命名" },
-            { "sAppGrabber_Category_Accessories", "附屬應用程式" },
-            { "sAppGrabber_Category_Productivity", "工作" },
-            { "sAppGrabber_Category_Development", "開發" },
-            { "sAppGrabber_Category_Graphics", "影像" },
-            { "sAppGrabber_Category_Media", "媒體" },
-            { "sAppGrabber_Category_Internet", "網際網路" },
-            { "sAppGrabber_Category_Games", "遊戲" },
+
+
+
+
+
+
+
             { "sRun_Title", "執行" },
             { "sRun_Info", "輸入程式、資料夾、文件或是網際網路資源的名稱，Plan B Windows 會自動開啟。" },
             { "sExitPlanB_Title", "您確定要退出 Plan B Windows 嗎?" },
@@ -1600,9 +1563,9 @@ namespace PlanBDesktop.Common.Localization
             { "sShutDown_Title", "確定要關機嗎?" },
             { "sShutDown_Info", "您將遺失所有未儲存的工作並關機。" },
             { "sShutDown_ShutDown", "關機" },
-            { "sProgramsMenu_Empty", "目前這裡還沒有應用程式...\r\n開啟主選單當中的 \"應用程式管理\" 來選取應用程式！" },
+
             { "sProgramsMenu_UninstallAProgram", "解除安裝" },
-            { "sProgramsMenu_RemoveFromMenu", "從選單中移除" },
+
             { "sProgramsMenu_RemoveTitle", "是否要從選單中移除該程式?" },
             { "sProgramsMenu_RemoveInfo", "即將把 \"{0}\" 從 {1} 中移除。此操作不會移除應用程式本體。" },
             { "sProgramsMenu_AlwaysAdminTitle", "始終以系統管理員身分執行?" },
@@ -1610,15 +1573,15 @@ namespace PlanBDesktop.Common.Localization
             { "sProgramsMenu_Remove", "移除" },
             { "sProgramsMenu_UWPInfo", "這是一個通用 Windows 平台 (UWP) 應用程式。" },
             { "sProgramsMenu_AddToQuickLaunch", "添加至快速啟動" },
-            { "sProgramsMenu_ChangeCategory", "移至分類" },
-            { "sProgramsMenu_AddToNewCategory", "添加到新分類..." },
-            { "sProgramsMenu_AddCategoryTitle", "添加新分類" },
-            { "sProgramsMenu_AddCategoryInfo", "請輸入分類名稱: " },
-            { "sProgramsMenu_DeleteCategoryTitle", "移除 \"{0}\" ？" },
-            { "sProgramsMenu_DeleteCategoryInfo", "是否要移除 \"{0}\" 分類? 分類中的程式仍然可以從 \"應用程式\" 選單中的 \"{1}\" 內找到。" },
+
+
+
+
+
+
             { "sProgramsMenu_RenameTitle", "重新命名 \"{0}\" " },
             { "sProgramsMenu_RenameAppInfo", "請輸入應用程式的新名稱: " },
-            { "sProgramsMenu_RenameCategoryInfo", "請輸入分類的新名稱: " },
+
             { "sStacks_Tooltip", "將資料夾拖曳至這裡以便於存取" },
             { "sStacks_OpenInNewWindow", "在新視窗中開啟" },
             { "sStacks_Remove", "移除" },
@@ -1670,7 +1633,6 @@ namespace PlanBDesktop.Common.Localization
             { "sSettings_General_ShowFileExtensions", "顯示檔案副檔名" },
             { "sSettings_General_ForceSoftwareRendering", "強制使用軟體渲染" },
             { "sSettings_General_FileManager", "檔案總管: " },
-            { "sSettings_MenuBar_DefaultProgramsCategory", "預設應用程式分類: " },
             { "sSettings_MenuBar_EnableMenuBarAutoHide", "自動隱藏選單列" },
             { "sSettings_MenuBar_EnableMenuBarShadow", "啟用選單列的陰影效果" },
             { "sSettings_MenuBar_MenuBarEdge", "選單列位置: " },
@@ -1687,9 +1649,6 @@ namespace PlanBDesktop.Common.Localization
             { "sSettings_MenuBar_EnableMenuBarMultiMon", "在所有螢幕上顯示選單列" },
             { "sSettings_MenuBar_ShowHibernate", "在 Plan B Windows 主選單中顯示 \"休眠\" 選項" },
             { "sSettings_MenuBar_ShowStacksRemovableDrives", "在常用堆疊中顯示可卸除的裝置" },
-            { "sSettings_MenuBar_ProgramsMenuLayout", "\"應用程式\"選單配置: " },
-            { "sSettings_MenuBar_ProgramsMenuLayoutRight", "分類介面在右" },
-            { "sSettings_MenuBar_ProgramsMenuLayoutLeft", "分類介面在左" },
             { "sSettings_MenuBar_MenuExtras", "選單列項目" },
             { "sSettings_MenuBar_EnableMenuExtraVolume", "音量" },
             { "sSettings_MenuBar_EnableMenuExtraClock", "時鐘" },
@@ -1712,7 +1671,6 @@ namespace PlanBDesktop.Common.Localization
             { "sSettings_Taskbar_MiddleClickNewWindow", "打開新視窗" },
             { "sSettings_Taskbar_MiddleClickCloseWindow", "關閉視窗" },
             { "sSettings_Taskbar_GroupBy", "按下列方式為視窗分組: " },
-            { "sSettings_Taskbar_GroupByProgramsMenuCategory", "按\"應用程式\"選單內的分類來分組" },
             { "sSettings_Taskbar_GroupByApplication", "按應用程式本身分組 (不同處理程序之間不合併)" },
             { "sSettings_Taskbar_GroupByApplicationCombined", "按應用程式本身分組 (不同處理程序之間合併)" },
             { "sSettings_Taskbar_ShowBadges", "顯示應用程式的徽章" },
@@ -1736,8 +1694,6 @@ namespace PlanBDesktop.Common.Localization
             { "sWelcome_MenuBarText", "Plan B Windows 的工作列包含您使用電腦時所需要的一切。" },
             { "sWelcome_MenuBarSec1Heading", "Plan B Windows 主選單" },
             { "sWelcome_MenuBarSec1Text", "更改設定、登出、重新啟動或關閉電腦，以及執行其他系統操作。" },
-            { "sWelcome_MenuBarSec2Heading", "應用程式" },
-            { "sWelcome_MenuBarSec2Text", "啟動與管理您的應用程式，完成本次導覽後將啟動\"應用程式管理\"介面，以便讓您選擇所需的應用程式並將其分組至各個分類當中。" },
             { "sWelcome_MenuBarSec3Heading", "釘選位置" },
             { "sWelcome_MenuBarSec3Text", "開啟重要的資料夾，如文件、下載、音樂、圖片、本機和資源回收捅。" },
             { "sWelcome_MenuBarSec4Heading", "常用堆疊" },
@@ -1748,7 +1704,7 @@ namespace PlanBDesktop.Common.Localization
             { "sWelcome_MenuBarSec6Text", "查找檔案、資料夾、系統設定等。" },
             { "sWelcome_TaskbarText", "Plan B Windows 使用一個更智慧化的工作列取代原有的介面以最大化您的工作效率。" },
             { "sWelcome_TaskbarSec1Heading", "快速啟動" },
-            { "sWelcome_TaskbarSec1Text", "您在 Windows 工作列中固定的項目已被添加至 Plan B Windows 快速啟動當中。您也可以直接將其他應用程式拖入快速啟動列，或是使用 \"應用程式管理\" 往快速啟動列添加更多程式。" },
+            { "sWelcome_TaskbarSec1Text", "您在 Windows 工作列中固定的項目已被添加至 Plan B Windows 快速啟動當中。" },
             { "sWelcome_TaskbarSec2Heading", "視窗分類" },
             { "sWelcome_TaskbarSec2Text", "現在在工作列中打開的視窗將使用與 \"應用程式\" 選單中的分類方式進行分組。所有相同分類的視窗，現在都將被分至同一組別當中以便於您更快更方便地使用。" },
             { "sWelcome_TaskbarSec3Heading", "工作列表" },
@@ -1763,9 +1719,9 @@ namespace PlanBDesktop.Common.Localization
             { "sDesktop_DeleteTitle", "Opravdu to chcete smazat?" },
             { "sDesktop_DeleteInfo", "\"{0}\" budou odeslány do koše." },
 
-            { "sProgramsMenu_SaveFailed", "Nabídka nebyla uložena. Původní nabídka zůstala zachována. Zkontrolujte místo na disku a přístup k profilu a zkuste to znovu. Případně obnovte platnou zálohu." },
-            { "sProgramsMenu_SaveConflict", "Nabídka se během úprav změnila. Nic nebylo uloženo. Zavřete editor, restartujte Plan B Windows, znovu otevřete editor a opakujte úpravy." },
-            { "sProgramsMenu", "Programy" },
+            { "sQuickLaunch_SaveFailed", "Změny rychlého spuštění nebyly uloženy. Zkontrolujte místo na disku a přístup k profilu a zkuste to znovu. Případně obnovte platnou zálohu." },
+            { "sQuickLaunch_SaveConflict", "Rychlé spuštění se během úprav změnilo. Nic nebylo uloženo. Restartujte Plan B Windows a zkuste to znovu." },
+
             { "sPlacesMenu", "Místa" },
             { "sPlanBMenu_AboutPlanB", "O Plan B Windows" },
             { "sPlanBMenu_CheckForUpdates", "Kontrola aktualizací" },
@@ -1800,34 +1756,34 @@ namespace PlanBDesktop.Common.Localization
             { "sInterface_Properties", "Vlastnosti" },
             { "sInterface_Browse", "Procházet..." },
             { "sAppGrabber", "Přidat Program" },
-            { "sAppGrabber_PleaseWait", "Prosím počkejte než Plan B Windows najde vaše programy..." },
-            { "sAppGrabber_Page1Title", "Plan B Windows nalezla následující programy na vašem počítači." },
-            { "sAppGrabber_Page1Line1", "Přetáhněte programy které chcete uložit do nabídky Programy vlevo. Chcete-li, aby program zůstal mimo toto menu, přetáhněte jej doprava." },
-            { "sAppGrabber_Page1Line2", "Plan B Windows má předem vybrané programy, které mohou být užitečné pro vaše menu. Chcete-li kdykoli přidat nebo odebrat program z tohoto menu, spusťte Přidat Program z nabídky Plan B Windows nebo jednoduše přetáhněte položky do nabídky." },
-            { "sAppGrabber_ProgramsMenuItems", "Položky nabídky programů" },
-            { "sAppGrabber_InstalledApplications", "Instalované programy" },
-            { "sAppGrabber_Page2Title", "Kategorie" },
-            { "sAppGrabber_Page2Line1", "Kategorie umožňují seskupovat programy podle typu, takže je lze jednodušeji najít. Po dokončení můžete přidávat, odebírat nebo upravovat kategorie a aplikace prostřednictvím samotné nabídky Programy. Pro větší pohodlí můžete také spustit Přidat Program z nabídky Plan B Windows." },
-            { "sAppGrabber_Page2Directions", "Pokyny:" },
-            { "sAppGrabber_Page2Directions1", "Přetáhněte programy do požadovaných kategorií." },
-            { "sAppGrabber_Page2Directions2", "Kliknutím na tlačítko plus přidáte novou kategorii." },
-            { "sAppGrabber_Page2Directions3", "Kliknutím na tlačítko X v kategorii, ji odstraníte. (programy v odstraněné kategorii se stanou nezařazenými)" },
-            { "sAppGrabber_Page2Directions4", "Klikněte pravým tlačítkem myši na kategorii, kterou chcete přejmenovat." },
-            { "sAppGrabber_Page2Directions5", "Kliknutím na tlačítko \"Skrýt\" zobrazíte pouze programy, které potřebují zařadit." },
-            { "sAppGrabber_Page2Directions6", "Položky zařazené do kategorie Rychlé spuštění, se objeví v oblasti rychlého spuštění na hlavním panelu Plan B Windows. Zde umístěné položky, nebudou odstraněny z nabídky Programy. Chcete-li položku odstranit, přetáhněte ji z kategorie Rychlé spuštění." },
-            { "sAppGrabber_ProgramCategories", "Kategorie Programů" },
-            { "sAppGrabber_Hide", "Skrýt" },
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
             { "sAppGrabber_QuickLaunch", "Rychlé spuštění" },
             { "sAppGrabber_Uncategorized", "Nezařazeno" },
             { "sAppGrabber_All", "Vše" },
             { "sAppGrabber_Untitled", "Nepojmenovaný" },
-            { "sAppGrabber_Category_Accessories", "Příslušenství" },
-            { "sAppGrabber_Category_Productivity", "Produktivita" },
-            { "sAppGrabber_Category_Development", "Vývoj" },
-            { "sAppGrabber_Category_Graphics", "Grafika" },
-            { "sAppGrabber_Category_Media", "Media" },
-            { "sAppGrabber_Category_Internet", "Internet" },
-            { "sAppGrabber_Category_Games", "Hry" },
+
+
+
+
+
+
+
             { "sRun_Title", "Spusť" },
             { "sRun_Info", "Zadejte název programu, složky, dokumentu nebo internetového zdroje a Plan B Windows jej otevře." },
             { "sExitPlanB_Title", "Opravdu chcete ukončit Plan B Windows?" },
@@ -1842,9 +1798,9 @@ namespace PlanBDesktop.Common.Localization
             { "sShutDown_Title", "Jste si jisti, že chcete vypnout?" },
             { "sShutDown_Info", "Ztratíte všechny neuložené dokumenty a počítač se vypne." },
             { "sShutDown_ShutDown", "Vypnout" },
-            { "sProgramsMenu_Empty", "Dosud nebyly vybrány žádné programy. Otevřete Přidat Program, abyste mohli začít!" },
+
             { "sProgramsMenu_UninstallAProgram", "Odinstalovat Program" },
-            { "sProgramsMenu_RemoveFromMenu", "Odtranit ze seznamu" },
+
             { "sProgramsMenu_RemoveTitle", "Chcete tuto aplikaci odebrat ze seznamu?" },
             { "sProgramsMenu_RemoveInfo", "\"{0}\" bude odstraněn ze seznamu {1}. Program nebude odinstalován." },
             { "sProgramsMenu_AlwaysAdminTitle", "Vždy spustit jako správce?" },
@@ -1896,7 +1852,6 @@ namespace PlanBDesktop.Common.Localization
             { "sSettings_General_ShowFileExtensions", "Zobrazit přípony souborů" },
             { "sSettings_General_ForceSoftwareRendering", "Vynucení vykreslování softwarem" },
             { "sSettings_General_FileManager", "Správce souborů:" },
-            { "sSettings_MenuBar_DefaultProgramsCategory", "Výchozí kategorie programů:" },
             { "sSettings_MenuBar_EnableMenuBarShadow", "Aktivovat stín panelu" },
             { "sSettings_MenuBar_NotificationArea", "Oznamovací oblast" },
             { "sSettings_MenuBar_EnableNotificationArea", "Povolit oznamovací oblast" },
@@ -1931,8 +1886,6 @@ namespace PlanBDesktop.Common.Localization
             { "sWelcome_MenuBarText", "Nabídka Plan B Windows obsahuje vše, co potřebujete k ovládání počítače." },
             { "sWelcome_MenuBarSec1Heading", "Plan B Windows Menu" },
             { "sWelcome_MenuBarSec1Text", "Změnit nastavení, odhlásit, restartovat nebo vypnout počítač a další systémové úlohy." },
-            { "sWelcome_MenuBarSec2Heading", "Programy" },
-            { "sWelcome_MenuBarSec2Text", "Spusťte a organizujte své programy. Po této prohlídce se otevře Přidat Program, která vám umožní vybrat programy pro zařazení do kategorií." },
             { "sWelcome_MenuBarSec3Heading", "Místa" },
             { "sWelcome_MenuBarSec3Text", "Otevřít důležité složky, jako jsou dokumenty, stahování, hudba, obrázky, tento počítač a koš." },
             { "sWelcome_MenuBarSec4Heading", "Zásobník" },
@@ -1943,7 +1896,7 @@ namespace PlanBDesktop.Common.Localization
             { "sWelcome_MenuBarSec6Text", "Najít soubory, složky, systémová nastavení a další." },
             { "sWelcome_TaskbarText", "Plan B Windows nahradila váš panel úloh chytřejším, který maximalizuje vaši produktivitu." },
             { "sWelcome_TaskbarSec1Heading", "Oblast rychlého spuštění" },
-            { "sWelcome_TaskbarSec1Text", "Položky přichycené k hlavnímu panelu Windows byly přidány k rychlému spuštění. Přetáhněte programy nebo použijte Přidat Program pro přidání dalších programů do rychlého spuštění." },
+            { "sWelcome_TaskbarSec1Text", "Položky přichycené k hlavnímu panelu Windows byly přidány k rychlému spuštění." },
             { "sWelcome_TaskbarSec2Heading", "Categorized Windows" },
             { "sWelcome_TaskbarSec2Text", "Otevřené úlohy jsou nyní organizovány stejným způsobem, jako v nabídce programů. Nyní jsou všechny vaše související úkoly seskupeny pro rychlé a snadné použití.." },
             { "sWelcome_TaskbarSec3Heading", "Seznam úloh" },
@@ -1964,9 +1917,9 @@ namespace PlanBDesktop.Common.Localization
             { "sSettings_ShortcutUnavailable", "Tastenkombination nicht verfügbar. Geben Sie sie in der anderen Anwendung frei oder wählen Sie eine andere und laden Sie erneut." },
             { "sSettings_ShortcutRollbackFailed", "Vorherige Tastenkombinationen konnten nicht vollständig wiederhergestellt werden. Entfernen Sie die nicht verfügbare Belegung oder geben Sie die Tastenkombination frei und laden Sie erneut." },
             { "sSettings_ConfigurationReload", "Konfiguration neu laden" },
-            { "sProgramsMenu_SaveFailed", "Das Menü wurde nicht gespeichert. Das bisherige Menü bleibt erhalten. Prüfen Sie Speicherplatz und Profilzugriff und versuchen Sie es erneut. Stellen Sie bei Bedarf eine gültige Sicherung wieder her." },
-            { "sProgramsMenu_SaveConflict", "Das Menü wurde während der Bearbeitung geändert. Es wurde nichts gespeichert. Schließen Sie den Editor, starten Sie Plan B Windows neu und öffnen Sie den Editor erneut." },
-            { "sProgramsMenu", "Programme" },
+            { "sQuickLaunch_SaveFailed", "Die Änderungen am Schnellstart wurden nicht gespeichert. Prüfen Sie Speicherplatz und Profilzugriff und versuchen Sie es erneut. Stellen Sie bei Bedarf eine gültige Sicherung wieder her." },
+            { "sQuickLaunch_SaveConflict", "Der Schnellstart wurde während der Bearbeitung geändert. Es wurde nichts gespeichert. Starten Sie Plan B Windows neu und versuchen Sie es erneut." },
+
             { "sPlacesMenu", "Orte" },
             { "sPlanBMenu_AboutPlanB", "Über Plan B Windows" },
             { "sPlanBMenu_CheckForUpdates", "Auf Updates prüfen" },
@@ -2008,35 +1961,35 @@ namespace PlanBDesktop.Common.Localization
             { "sInterface_MoveUp", "Nach oben" },
             { "sInterface_Dismiss", "Verwerfen" },
             { "sAppGrabber", "App-Grabber" },
-            { "sAppGrabber_PleaseWait", "Bitte warten Sie, während Plan B Windows Ihre Apps sucht..." },
-            { "sAppGrabber_Page1Title", "Plan B Windows hat die folgenden Apps auf Ihrem Computer gefunden:" },
-            { "sAppGrabber_Page1Line1", "Bitte ziehen Sie Apps, die im Programmmenü abgelegt werden sollen nach links.  Wenn Apps nicht in diesem Menü erscheinen sollen, ziehen Sie diese nach rechts." },
-            { "sAppGrabber_Page1Line2", "Plan B Windows hat eine Vorauswahl an Apps getroffen, die für Sie interessant sein könnten.  Um später Apps hinzuzufügen oder zu entfernen, nutzen Sie den App-Grabber oder ziehen die Apps einfach in das Menü." },
-            { "sAppGrabber_ProgramsMenuItems", "Menüeinträge für Programme" },
-            { "sAppGrabber_InstalledApplications", "Installierte Anwendungen" },
-            { "sAppGrabber_Page2Title", "Kategorien" },
-            { "sAppGrabber_Page2Line1", "Kategorien ermöglichen es, Apps nach Funktion zu gruppieren, so das diese einfacher zu finden sind. Sie können Kategorien jederzeit über das Programmmenü hinzufügen, löschen oder bearbeiten. Außerdem können Sie den App-Grabber aus dem Plan B Windows-Menü starten." },
-            { "sAppGrabber_Page2Line2", "Tipp: Schaltflächen in der Taskleiste werden auch nach den hier festgelegten Kategorien gruppiert." },
-            { "sAppGrabber_Page2Directions", "Richtungen:" },
-            { "sAppGrabber_Page2Directions1", "Ziehen Sie Apps nach Belieben in Kategorien." },
-            { "sAppGrabber_Page2Directions2", "Drücken Sie + um eine neue Kategorie hinzuzufügen" },
-            { "sAppGrabber_Page2Directions3", "Drücken Sie das X an einer Kategorie um diese zu löschen. (Apps in einer gelöschten Kategorie werden als nicht kategorisiert	angesehen.)" },
-            { "sAppGrabber_Page2Directions4", "Per Rechtsklick können Sie Kategorien umbenennen" },
-            { "sAppGrabber_Page2Directions5", "Drücken Sie \"Ausblenden\" um bereits kategorisierte Apps auszublenden." },
-            { "sAppGrabber_Page2Directions6", "Einträge, die in Schnellstart platziert werden, erscheinen im Schnellstartbereich der Plan B Windows-Taskleiste. Diese Apps werden nicht aus dem Programmmenü entfernt. Um einen Eintrag zu entfernen, ziehen Sie diesen einfach aus dem Schnellstart heraus." },
-            { "sAppGrabber_ProgramCategories", "Programmkategorien" },
-            { "sAppGrabber_Hide", "Ausblenden" },
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
             { "sAppGrabber_QuickLaunch", "Schnellstart" },
             { "sAppGrabber_Uncategorized", "Nicht kategorisiert" },
             { "sAppGrabber_All", "Alle" },
             { "sAppGrabber_Untitled", "Ohne Titel" },
-            { "sAppGrabber_Category_Accessories", "Zubehör" },
-            { "sAppGrabber_Category_Productivity", "Produktivität" },
-            { "sAppGrabber_Category_Development", "Entwicklung" },
-            { "sAppGrabber_Category_Graphics", "Grafik" },
-            { "sAppGrabber_Category_Media", "Medien" },
-            { "sAppGrabber_Category_Internet", "Internet" },
-            { "sAppGrabber_Category_Games", "Spiele" },
+
+
+
+
+
+
+
             { "sRun_Title", "Ausführen" },
             { "sRun_Info", "Geben Sie den Namen eines Programms, Ordners, Dokuments oder einer Internetseite ein und Plan B Windows wird es für Sie öffnen." },
             { "sExitPlanB_Title", "Sind Sie sicher, dass Sie Plan B Windows beenden möchten?" },
@@ -2051,12 +2004,12 @@ namespace PlanBDesktop.Common.Localization
             { "sShutDown_Title", "Sind Sie sicher, dass Sie jetzt herunterfahren möchten?" },
             { "sShutDown_Info", "Alle nicht gespeicherten Änderungen gehen verloren und der Computer wird heruntergefahren." },
             { "sShutDown_ShutDown", "Herunterfahren" },
-            { "sProgramsMenu_Empty", "Es wurden noch keine Apps ausgewählt. Öffnen Sie den App-Grabber um zu beginnen!" },
+
             { "sProgramsMenu_UninstallAProgram", "Ein Programm deinstallieren" },
-			{ "sProgramsMenu_SearchPlaceholder", "Programme suchen..." },
-			{ "sProgramsMenu_SearchNoResults", "Keine Programme gefunden." },
-			{ "sProgramsMenu_AddToMenu", "Zum Programme-Menü hinzufügen" },
-            { "sProgramsMenu_RemoveFromMenu", "Von der Liste entfernen" },
+
+
+
+
             { "sProgramsMenu_RemoveTitle", "Diese App von der Liste entfernen?" },
             { "sProgramsMenu_RemoveInfo", "\"{0}\" wird aus der Liste {1} entfernt. Das Programm wird dadurch nicht deinstalliert." },
             { "sProgramsMenu_AlwaysAdminTitle", "Immer als Administartor starten?" },
@@ -2064,15 +2017,15 @@ namespace PlanBDesktop.Common.Localization
             { "sProgramsMenu_Remove", "Entfernen" },
             { "sProgramsMenu_UWPInfo", "Dies ist eine Universal Windows Platform (UWP) Anwendung." },
             { "sProgramsMenu_AddToQuickLaunch", "Zum Schnellstart hinzufügen" },
-            { "sProgramsMenu_ChangeCategory", "Kategorie ändern" },
-            { "sProgramsMenu_AddToNewCategory", "Zu neuer Kategorie hinzufügen..." },
-            { "sProgramsMenu_AddCategoryTitle", "Neue Kategorie hinzufügen" },
-            { "sProgramsMenu_AddCategoryInfo", "Geben Sie einen Namen für die Kategorie ein:" },
-            { "sProgramsMenu_DeleteCategoryTitle", "\"{0}\" löschen?" },
-            { "sProgramsMenu_DeleteCategoryInfo", "Möchten Sie die Kategorie \"{0}\" wirklich löschen? Auf Apps in dieser Kategorie kann weiterhin über \"{1}\" im Programmmenü zugegriffen werden." },
+
+
+
+
+
+
             { "sProgramsMenu_RenameTitle", "\"{0}\" umbenennen" },
             { "sProgramsMenu_RenameAppInfo", "Geben Sie einen neuen Namen für diese App ein:" },
-            { "sProgramsMenu_RenameCategoryInfo", "Geben Sie einen neuen Namen für diese Kategorie ein:" },
+
             { "sStacks_Tooltip", "Ziehen Sie Verzeichnisse für einfachen Zugriff hierher." },
             { "sStacks_OpenInNewWindow", "In neuem Fenster öffnen" },
             { "sStacks_Remove", "Entfernen" },
@@ -2124,7 +2077,6 @@ namespace PlanBDesktop.Common.Localization
             { "sSettings_General_ShowFileExtensions", "Dateierweiterungen anzeigen" },
             { "sSettings_General_ForceSoftwareRendering", "Software Rendering erzwingen" },
             { "sSettings_General_FileManager", "Dateiverwaltung:" },
-            { "sSettings_MenuBar_DefaultProgramsCategory", "Standardkategorie für Programme:" },
             { "sSettings_MenuBar_EnableMenuBarAutoHide", "Menüleiste automatisch ausblenden" },
             { "sSettings_MenuBar_EnableMenuBarShadow", "Schatten der Menüleiste aktivieren" },
             { "sSettings_MenuBar_MenuBarEdge", "Position der Menüleiste:" },
@@ -2141,9 +2093,6 @@ namespace PlanBDesktop.Common.Localization
             { "sSettings_MenuBar_EnableMenuBarMultiMon", "Menüleiste auf mehreren Monitoren anzeigen" },
             { "sSettings_MenuBar_ShowHibernate", "Ruhezustand im Plan B Windows-Menü anzeigen" },
             { "sSettings_MenuBar_ShowStacksRemovableDrives", "Wechseldatenträger anzeigen" },
-            { "sSettings_MenuBar_ProgramsMenuLayout", "Layout des Programmmenüs:" },
-            { "sSettings_MenuBar_ProgramsMenuLayoutRight", "Registerkarten rechts" },
-            { "sSettings_MenuBar_ProgramsMenuLayoutLeft", "Registerkarten links" },
             { "sSettings_MenuBar_MenuExtras", "Elemente der Menüleiste" },
             { "sSettings_MenuBar_EnableMenuExtraVolume", "Lautstärke" },
             { "sSettings_MenuBar_EnableMenuExtraClock", "Uhr" },
@@ -2166,7 +2115,6 @@ namespace PlanBDesktop.Common.Localization
             { "sSettings_Taskbar_MiddleClickNewWindow", "Neues Fenster öffnen" },
             { "sSettings_Taskbar_MiddleClickCloseWindow", "Fenster schließen" },
             { "sSettings_Taskbar_GroupBy", "Fenster gruppieren nach:" },
-            { "sSettings_Taskbar_GroupByProgramsMenuCategory", "Menükategorie Programme" },
             { "sSettings_Taskbar_GroupByApplication", "Anwendung" },
             { "sSettings_Taskbar_GroupByApplicationCombined", "Anwendung (kombiniert)" },
             { "sSettings_Taskbar_ShowBadges", "Abzeichen anzeigen" },
@@ -2190,8 +2138,6 @@ namespace PlanBDesktop.Common.Localization
             { "sWelcome_MenuBarText", "Die Menüleiste von Plan B Windows enthält alles was Sie brauchen, um die Kontrolle über Ihren Computer zu übernehmen." },
             { "sWelcome_MenuBarSec1Heading", "Plan B Windows-Menü" },
             { "sWelcome_MenuBarSec1Text", "Ändern Sie Einstellungen, melden Sie sich ab, starten Sie Ihren Computer neu oder fahren Sie ihn herunter und führen Sie andere Systemaufgaben durch." },
-            { "sWelcome_MenuBarSec2Heading", "Programme" },
-            { "sWelcome_MenuBarSec2Text", "Starten und organisieren Sie Ihre Anwendungen. Nach dieser Tour öffnet sich der App-Grabber, in dem Sie Apps auswählen können, die Sie aufnehmen möchten, und sie in Kategorien organisieren." },
             { "sWelcome_MenuBarSec3Heading", "Orte" },
             { "sWelcome_MenuBarSec3Text", "Öffnen Sie wichtige Ordner wie Dokumente, Downloads, Musik, Bilder, Dieser PC und Papierkorb." },
             { "sWelcome_MenuBarSec4Heading", "Stapel" },
@@ -2202,17 +2148,15 @@ namespace PlanBDesktop.Common.Localization
             { "sWelcome_MenuBarSec6Text", "Finden Sie Dateien, Ordner, Systemeinstellungen und mehr." },
             { "sWelcome_TaskbarText", "Plan B Windows hat Ihre Taskleiste durch eine intelligentere ersetzt, die Ihre Produktivität maximiert." },
             { "sWelcome_TaskbarSec1Heading", "Schnellstartbereich" },
-            { "sWelcome_TaskbarSec1Text", "Elemente, die an Ihre Windows-Taskleiste angeheftet sind, wurden Ihrem Plan B Windows-Schnellstart hinzugefügt. Ziehen Sie Programme hinein oder verwenden Sie den App-Grabber, um weitere Apps zum Schnellstart hinzuzufügen." },
+            { "sWelcome_TaskbarSec1Text", "Elemente, die an Ihre Windows-Taskleiste angeheftet sind, wurden Ihrem Plan B Windows-Schnellstart hinzugefügt." },
             { "sWelcome_TaskbarSec2Heading", "Kategorisierte Fenster" },
             { "sWelcome_TaskbarSec2Text", "Geöffnete Fenster in Ihrer Taskleiste sind jetzt genauso organisiert, wie Sie Ihr Programmmenü kategorisiert haben. Jetzt sind alle Ihre verwandten Tasks für eine schnelle und einfache Verwendung gruppiert." },
             { "sWelcome_TaskbarSec3Heading", "Taskliste" },
             { "sWelcome_TaskbarSec3Text", "Viele offene Fenster? Die Taskliste zeigt Ihre Fenster in einem Menü, so dass Sie einfach zu dem wechseln können, nach dem Sie suchen. Sie können auch die Windows 10-Taskansicht über dieses Menü öffnen." },
             { "sCommand_OpenFile", "Datei öffnen" },
             { "sCommand_OpenLocation", "Verzeichnis öffnen" },
-            { "sCommand_AddToPrograms", "Zum Programmmenü hinzufügen" },
             { "sCommand_AddToQuickLaunch", "Zum Schnellstart hinzufügen" },
 			{ "sCommand_TogglePlanBMenu", "Plan B Windows-Menü ein-/ausschalten" },
-			{ "sCommand_ToggleProgramsMenu", "Programme-Menü ein-/ausschalten" },
 			{ "sCommand_ToggleSearch", "Suche ein-/ausschalten" }
         };
 
@@ -2223,9 +2167,9 @@ namespace PlanBDesktop.Common.Localization
             { "sDesktop_DeleteTitle", "¿Realmente quiere eliminar esto?" },
             { "sDesktop_DeleteInfo", "\"{0}\" se irá a la papelera de reciclaje." },
 
-            { "sProgramsMenu_SaveFailed", "El menú no se guardó. El menú anterior sigue intacto. Compruebe el espacio en disco y el acceso al perfil y reinténtelo. Si hace falta, restaure una copia válida." },
-            { "sProgramsMenu_SaveConflict", "El menú cambió durante la edición. No se guardó nada. Cierre el editor, reinicie Plan B Windows y vuelva a abrir el editor para reintentarlo." },
-            { "sProgramsMenu", "Programas" },
+            { "sQuickLaunch_SaveFailed", "Los cambios de Inicio rápido no se guardaron. Compruebe el espacio en disco y el acceso al perfil y reinténtelo. Si hace falta, restaure una copia válida." },
+            { "sQuickLaunch_SaveConflict", "Inicio rápido cambió durante la edición. No se guardó nada. Reinicie Plan B Windows e inténtelo de nuevo." },
+
             { "sPlacesMenu", "Lugares" },
             { "sPlanBMenu_AboutPlanB", "Acerca de Plan B Windows" },
             { "sPlanBMenu_CheckForUpdates", "Comprobar actualizaciones" },
@@ -2267,35 +2211,35 @@ namespace PlanBDesktop.Common.Localization
             { "sInterface_MoveUp", "Subir" },
             { "sInterface_Dismiss", "Ignorar" },
             { "sAppGrabber", "Selector de aplicaciones" },
-            { "sAppGrabber_PleaseWait", "Por favor espere mientras Plan B Windows encuentra sus aplicaciones..." },
-            { "sAppGrabber_Page1Title", "Plan B Windows ha encontrado estas aplicaciones instaladas en su equipo" },
-            { "sAppGrabber_Page1Line1", "Arrastre a la izquierda las aplicaciones que quiere que Plan B Windows muestre en el menú de Programas. Si las quiere mantener fuera de este menú, arrástrelas a la derecha." },
-            { "sAppGrabber_Page1Line2", "Plan B Windows ha preseleccionado aplicaciones que le pueden ser útiles en el menú de Programas. Para añadir o eliminar aplicaciones más adelante, ejecute el Selector de aplicaciones del menú de Plan B Windows o simplemente arrastre elementos al menú" },
-            { "sAppGrabber_ProgramsMenuItems", "Elementos del menú de Programas" },
-            { "sAppGrabber_InstalledApplications", "Aplicaciones Instaladas" },
-            { "sAppGrabber_Page2Title", "Categorías" },
-            { "sAppGrabber_Page2Line1", "Las categorías le permiten agrupar aplicaciones por tipo para que así sea más sencillo encontrarlas. Una vez termine, puede añadir, eliminar o editar categorías y aplicaciones desde el menú de Programas mismo. Para conveniencia, también puede volver a ejecutar el Selector de aplicaciones desde el menú de Plan B Windows." },
-            { "sAppGrabber_Page2Line2", "Consejo: Los botones en la barra de tareas también se agruparán por las categorías que ajuste aquí." },
-            { "sAppGrabber_Page2Directions", "Instrucciones:" },
-            { "sAppGrabber_Page2Directions1", "Arrastre y suelte las aplicaciones dentro de las categorías que desee." },
-            { "sAppGrabber_Page2Directions2", "Haga clic en el botón de Añadir para crear una categoría nueva." },
-            { "sAppGrabber_Page2Directions3", "Haga clic en el botón X en la categoría para eliminarla. (Las aplicaciones en una categoría eliminada se mantendrán, pero no tendrán ninguna categoría.)" },
-            { "sAppGrabber_Page2Directions4", "Haga clic derecho en una categoría para renombrarla." },
-            { "sAppGrabber_Page2Directions5", "Haga clic en el botón de \"Contraer\" para mostrar sólo las aplicaciones que no estén dentro de alguna categoría." },
-            { "sAppGrabber_Page2Directions6", "Los elementos colocados en la categoría de \"Inicio rápido\" aparecerán en el área de inicio rápido de la barra de tareas de Plan B Windows. Los elementos colocados aquí no se eliminarán del menú de Programas. Para eliminar un elemento, arrástrelo fuera de la categoría \"Inicio rápido\"." },
-            { "sAppGrabber_ProgramCategories", "Categorías de programas" },
-            { "sAppGrabber_Hide", "Contraer" },
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
             { "sAppGrabber_QuickLaunch", "Inicio rápido" },
             { "sAppGrabber_Uncategorized", "Sin Categoría" },
             { "sAppGrabber_All", "Todos" },
             { "sAppGrabber_Untitled", "Sin Título" },
-            { "sAppGrabber_Category_Accessories", "Accesorios" },
-            { "sAppGrabber_Category_Productivity", "Productividad" },
-            { "sAppGrabber_Category_Development", "Desarrollo" },
-            { "sAppGrabber_Category_Graphics", "Gráficos" },
-            { "sAppGrabber_Category_Media", "Medios" },
-            { "sAppGrabber_Category_Internet", "Internet" },
-            { "sAppGrabber_Category_Games", "Juegos" },
+
+
+
+
+
+
+
             { "sRun_Title", "Ejecutar" },
             { "sRun_Info", "Escriba el nombre de un programa, carpeta, documento o recurso de Internet y Plan B Windows lo abrirá para usted." },
             { "sExitPlanB_Title", "¿Realmente quiere salir de Plan B Windows?" },
@@ -2310,9 +2254,9 @@ namespace PlanBDesktop.Common.Localization
             { "sShutDown_Title", "¿Realmente quiere apagar su equipo ahora?" },
             { "sShutDown_Info", "Se perderán todos los documentos no guardados y su equipo se apagará." },
             { "sShutDown_ShutDown", "Apagar" },
-            { "sProgramsMenu_Empty", "Ningún programa ha sido añadido aún. ¡Abra el Selector de aplicaciones para empezar!" },
+
             { "sProgramsMenu_UninstallAProgram", "Desinstalar un programa" },
-            { "sProgramsMenu_RemoveFromMenu", "Quitar de la lista" },
+
             { "sProgramsMenu_RemoveTitle", "¿Quitar este programa de la lista?" },
             { "sProgramsMenu_RemoveInfo", "\"{0}\" se va a quitar de la lista {1}. Esta acción no desinstalará el programa" },
             { "sProgramsMenu_AlwaysAdminTitle", "¿Siempre ejecutar como administrador?" },
@@ -2320,15 +2264,15 @@ namespace PlanBDesktop.Common.Localization
             { "sProgramsMenu_Remove", "Quitar" },
             { "sProgramsMenu_UWPInfo", "Esta es una aplicación de la Plataforma Universal de Windows (UWP)." },
             { "sProgramsMenu_AddToQuickLaunch", "Añadir a Inicio rápido" },
-            { "sProgramsMenu_ChangeCategory", "Cambiar categoría" },
-            { "sProgramsMenu_AddToNewCategory", "Añadir a una nueva categoría..." },
-            { "sProgramsMenu_AddCategoryTitle", "Añadir nueva categoría" },
-            { "sProgramsMenu_AddCategoryInfo", "Introduzca un nombre para la categoría:" },
-            { "sProgramsMenu_DeleteCategoryTitle", "¿Eliminar \"{0}\"?" },
-            { "sProgramsMenu_DeleteCategoryInfo", "¿Realmente quiere eliminar la categoría \"{0}\"? Las aplicaciones de esta categoría todavía se podrán acceder en la categoría \"{1}\" en el menú de Programas." },
+
+
+
+
+
+
             { "sProgramsMenu_RenameTitle", "Renombrar \"{0}\"" },
             { "sProgramsMenu_RenameAppInfo", "Introduzca un nuevo nombre para esta aplicación:" },
-            { "sProgramsMenu_RenameCategoryInfo", "Introduzca un nuevo nombre para esta categoría:" },
+
             { "sStacks_Tooltip", "Arrastre carpetas aquí para facilitar su acceso" },
             { "sStacks_OpenInNewWindow", "Abrir en ventana nueva" },
             { "sStacks_Remove", "Quitar" },
@@ -2380,7 +2324,6 @@ namespace PlanBDesktop.Common.Localization
             { "sSettings_General_ShowFileExtensions", "Mostrar extensiones de archivo" },
             { "sSettings_General_ForceSoftwareRendering", "Forzar renderizado por software" },
             { "sSettings_General_FileManager", "Administrador de archivos:" },
-            { "sSettings_MenuBar_DefaultProgramsCategory", "Categoría predeterminada de programas:" },
             { "sSettings_MenuBar_EnableMenuBarAutoHide", "Ocultar automáticamente la barra de menús" },
             { "sSettings_MenuBar_EnableMenuBarShadow", "Mostrar sombra bajo la barra de menús" },
             { "sSettings_MenuBar_MenuBarEdge", "Posición de la barra de menús:" },
@@ -2396,9 +2339,6 @@ namespace PlanBDesktop.Common.Localization
             { "sSettings_MenuBar_EnableMenuBarBlur", "Desenfocar detrás de la barra de menús" },
             { "sSettings_MenuBar_EnableMenuBarMultiMon", "Mostrar la barra de menús en varias pantallas" },
             { "sSettings_MenuBar_ShowHibernate", "Mostrar la opción de hibernación en el menú de Plan B Windows" },
-            { "sSettings_MenuBar_ProgramsMenuLayout", "Diseño del menú de Programas:" },
-            { "sSettings_MenuBar_ProgramsMenuLayoutRight", "Pestañas a la derecha" },
-            { "sSettings_MenuBar_ProgramsMenuLayoutLeft", "Pestañas a la izquierda" },
             { "sSettings_MenuBar_MenuExtras", "Elementos de la barra de menús" },
             { "sSettings_MenuBar_EnableMenuExtraVolume", "Volumen" },
             { "sSettings_MenuBar_EnableMenuExtraClock", "Reloj" },
@@ -2421,7 +2361,6 @@ namespace PlanBDesktop.Common.Localization
             { "sSettings_Taskbar_MiddleClickNewWindow", "Abrir nueva ventana" },
             { "sSettings_Taskbar_MiddleClickCloseWindow", "Cerrar ventana" },
             { "sSettings_Taskbar_GroupBy", "Agrupar ventanas por:" },
-            { "sSettings_Taskbar_GroupByProgramsMenuCategory", "Categoría del menú de Programas" },
             { "sSettings_Taskbar_GroupByApplication", "Aplicación" },
             { "sSettings_Taskbar_GroupByApplicationCombined", "Aplicación (combinadas)" },
             { "sSettings_Taskbar_ShowBadges", "Mostrar conteo de notificaciones" },
@@ -2445,8 +2384,6 @@ namespace PlanBDesktop.Common.Localization
             { "sWelcome_MenuBarText", "La barra de menús de Plan B Windows tiene todo lo que necesita para tomar control de su equipo." },
             { "sWelcome_MenuBarSec1Heading", "Menú de Plan B Windows" },
             { "sWelcome_MenuBarSec1Text", "Cambie la configuración, cierre sesión, apague o reinicie su equipo, ademas de otras tareas de sistema." },
-            { "sWelcome_MenuBarSec2Heading", "Programas" },
-            { "sWelcome_MenuBarSec2Text", "Ejecute y organice sus aplicaciones. Después de este recorrido, se abrirá el Selector de aplicaciones, permitiéndole escoger que aplicaciones incluir en el menú y organizarlas en categorías." },
             { "sWelcome_MenuBarSec3Heading", "Lugares" },
             { "sWelcome_MenuBarSec3Text", "Abra carpetas importantes (Documentos, Descargas, Música, Imágenes, Este equipo y la Papelera de reciclaje)." },
             { "sWelcome_MenuBarSec4Heading", "Pilas" },
@@ -2457,7 +2394,7 @@ namespace PlanBDesktop.Common.Localization
             { "sWelcome_MenuBarSec6Text", "Encuentre archivos, carpetas, configuraciones del sistema y más." },
             { "sWelcome_TaskbarText", "Plan B Windows ha sustituido su barra de tareas por una mejor que maximiza su productividad." },
             { "sWelcome_TaskbarSec1Heading", "Área de Inicio rápido" },
-            { "sWelcome_TaskbarSec1Text", "Todos los iconos que estaban fijados en su barra de tareas de Windows se han añadido al área de Inicio rápido de Plan B Windows. Arrastre los programas que desee añadir o use el Selector de aplicaciones." },
+            { "sWelcome_TaskbarSec1Text", "Todos los iconos que estaban fijados en su barra de tareas de Windows se han añadido al área de Inicio rápido de Plan B Windows." },
             { "sWelcome_TaskbarSec2Heading", "Ventanas categorizadas" },
             { "sWelcome_TaskbarSec2Text", "Las ventanas abiertas de la barra de tareas ahora están organizadas de la misma forma que el menú de Programas. Ahora, todas sus tareas relacionadas están agrupadas juntas para su acceso rápido y sencillo." },
             { "sWelcome_TaskbarSec3Heading", "Lista de tareas" },
@@ -2470,9 +2407,9 @@ namespace PlanBDesktop.Common.Localization
             { "sDesktop_DeleteTitle", "Bent u zeker dat u dit item wilt verwijderen?" },
             { "sDesktop_DeleteInfo", "\"{0}\" zal naar de prullenbak worden verplaatst." },
 
-            { "sProgramsMenu_SaveFailed", "Het menu is niet opgeslagen. Het vorige menu is behouden. Controleer schijfruimte en profieltoegang en probeer het opnieuw. Herstel zo nodig een geldige back-up." },
-            { "sProgramsMenu_SaveConflict", "Het menu is tijdens het bewerken gewijzigd. Er is niets opgeslagen. Sluit de editor, herstart Plan B Windows en open de editor om opnieuw te proberen." },
-            { "sProgramsMenu", "Programma's" },
+            { "sQuickLaunch_SaveFailed", "Wijzigingen aan Snel starten zijn niet opgeslagen. Controleer schijfruimte en profieltoegang en probeer het opnieuw. Herstel zo nodig een geldige back-up." },
+            { "sQuickLaunch_SaveConflict", "Snel starten is tijdens het bewerken gewijzigd. Er is niets opgeslagen. Herstart Plan B Windows en probeer het opnieuw." },
+
             { "sPlacesMenu", "Locaties" },
             { "sPlanBMenu_AboutPlanB", "Over Plan B Windows" },
             { "sPlanBMenu_CheckForUpdates", "Controleer op updates" },
@@ -2507,34 +2444,34 @@ namespace PlanBDesktop.Common.Localization
             { "sInterface_Properties", "Eigenschappen" },
             { "sInterface_Browse", "Bladeren..." },
             { "sAppGrabber", "App Grabber" },
-            { "sAppGrabber_PleaseWait", "Gelieve te wachten terwijl Plan B Windows naar geïnstalleerde apps zoekt..." },
-            { "sAppGrabber_Page1Title", "Plan B Windows heeft de volgende applicaties op uw computer gevonden." },
-            { "sAppGrabber_Page1Line1", "Gelieve applicaties die je in het menu Programma's wilt plaatsen naar links te slepen. Indien u applicaties uit dit menu wilt houden, sleep deze dan naar rechts." },
-            { "sAppGrabber_Page1Line2", "Plan B Windows heeft applicaties voorgeselecteerd die nuttig kunnen zijn in uw menu Programma's. Om applicaties op elk moment aan dit menu toe te voegen of te verwijderen, klikt u op de App Grabber in het Plan B Windows menu of sleept u items simpelweg naar het menu." },
-            { "sAppGrabber_ProgramsMenuItems", "Items in menu Programma's" },
-            { "sAppGrabber_InstalledApplications", "Geïnstalleerde Applicaties" },
-            { "sAppGrabber_Page2Title", "Categorieën" },
-            { "sAppGrabber_Page2Line1", "Categorieën laten u toe om applicaties per type te groeperen, zodat u ze later makkelijker terugvindt. Wanneer u klaar bent met groeperen, kan u categorieën via het menu Programma's zelf toevoegen, verwijderen of bewerken. Voor uw gebruiksgemak kan u ook de App Grabber in het Plan B Windows menu gebruiken." },
-            { "sAppGrabber_Page2Directions", "Stappen:" },
-            { "sAppGrabber_Page2Directions1", "Versleep applicaties naar de gewenste categorieën." },
-            { "sAppGrabber_Page2Directions2", "Klik op de plusknop om een nieuwe categorie toe te voegen." },
-            { "sAppGrabber_Page2Directions3", "Klik op het kruisje naast een categorie om deze te verwijderen. (De huidige applicaties in de categorie zullen als niet gecategoriseerd verschijnen." },
-            { "sAppGrabber_Page2Directions4", "Klik met de rechtermuisknop op een categorie om de naam te wijzigen." },
-            { "sAppGrabber_Page2Directions5", "Klik op de knop \"Verbergen\" om enkel de applicaties te tonen die nog moeten worden gecategoriseerd." },
-            { "sAppGrabber_Page2Directions6", "Items die in de categorie Snel Starten zijn geplaatst zullen in het snelstartgebied van de Plan B Windows taakbalk verschijnen. Deze items zullen niet uit het menu Programma's worden verwijderd. Om een item te verwijderen kan u deze uit de categorie Snel Starten wegslepen." },
-            { "sAppGrabber_ProgramCategories", "Programmacategorieën" },
-            { "sAppGrabber_Hide", "Verbergen" },
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
             { "sAppGrabber_QuickLaunch", "Snel Starten" },
             { "sAppGrabber_Uncategorized", "Ongecategoriseerd" },
             { "sAppGrabber_All", "Alle" },
             { "sAppGrabber_Untitled", "Naamloos" },
-            { "sAppGrabber_Category_Accessories", "Accessoires" },
-            { "sAppGrabber_Category_Productivity", "Productiviteit" },
-            { "sAppGrabber_Category_Development", "Ontwikkeling" },
-            { "sAppGrabber_Category_Graphics", "Grafische toepassingen" },
-            { "sAppGrabber_Category_Media", "Media" },
-            { "sAppGrabber_Category_Internet", "Internet" },
-            { "sAppGrabber_Category_Games", "Spellen" },
+
+
+
+
+
+
+
             { "sRun_Title", "Uitvoeren" },
             { "sRun_Info", "Typ de naam in van een programma, map, document of internetbron, en Plan B Windows opent deze voor u." },
             { "sExitPlanB_Title", "Bent u zeker dat u Plan B Windows wilt afsluiten?" },
@@ -2549,9 +2486,9 @@ namespace PlanBDesktop.Common.Localization
             { "sShutDown_Title", "Bent u zeker dat u uw computer nu wilt afsluiten?" },
             { "sShutDown_Info", "Niet-opgeslagen documenten zullen verloren gaan en uw computer zal worden afgesloten." },
             { "sShutDown_ShutDown", "Afsluiten" },
-            { "sProgramsMenu_Empty", "Momenteel zijn er nog geen programma's geselecteerd. Open de App Grabber om toe te voegen!" },
+
             { "sProgramsMenu_UninstallAProgram", "Verwijder een programma" },
-            { "sProgramsMenu_RemoveFromMenu", "Verwijder uit lijst" },
+
             { "sProgramsMenu_RemoveTitle", "Wilt u deze app uit de lijst verwijderen?" },
             { "sProgramsMenu_RemoveInfo", "\"{0}\" zal verwijderd worden uit de lijst {1}. Deze actie verwijdert het programma zelf niet." },
             { "sProgramsMenu_AlwaysAdminTitle", "Altijd uitvoeren als administrator?" },
@@ -2559,7 +2496,7 @@ namespace PlanBDesktop.Common.Localization
             { "sProgramsMenu_Remove", "Verwijderen" },
             { "sProgramsMenu_UWPInfo", "Dit is een Universal Windows Platform (UWP) applicatie." },
             { "sProgramsMenu_AddToQuickLaunch", "Toevoegen aan Snel Starten" },
-            { "sProgramsMenu_ChangeCategory", "Verander categorie" },
+
             { "sStacks_Tooltip", "Sleep directories naar hier voor makkelijke toegang." },
             { "sStacks_OpenInNewWindow", "Openen in een nieuw venster" },
             { "sStacks_Remove", "Verwijderen" },
@@ -2604,7 +2541,6 @@ namespace PlanBDesktop.Common.Localization
             { "sSettings_General_ShowFileExtensions", "Toon bestandsextensies" },
             { "sSettings_General_ForceSoftwareRendering", "Forceer software rendering" },
             { "sSettings_General_FileManager", "Bestandsmanager:" },
-            { "sSettings_MenuBar_DefaultProgramsCategory", "Standaardcategorie Programma's:" },
             { "sSettings_MenuBar_EnableMenuBarShadow", "zet schaduw voor de Menubalk aan" },
             { "sSettings_MenuBar_NotificationArea", "Notificatieruimte" },
             { "sSettings_MenuBar_EnableNotificationArea", "Zet notificatieruimte aan" },
@@ -2639,8 +2575,6 @@ namespace PlanBDesktop.Common.Localization
             { "sWelcome_MenuBarText", "De menubalk van Plan B Windows bevat alles wat u nodig heeft om controle over uw computer te hebben." },
             { "sWelcome_MenuBarSec1Heading", "Plan B Windows Menu" },
             { "sWelcome_MenuBarSec1Text", "Verander instellingen, meld af, herstart uw computer of sluit uw computer af, en gebruik andere systeemtoepassingen." },
-            { "sWelcome_MenuBarSec2Heading", "Programma's" },
-            { "sWelcome_MenuBarSec2Text", "Start en organiseer uw applicaties. Na deze rondleiding zal de App Grabber openen, dewelke u zal toestaan om apps te selecteren en deze in categorieën te organiseren." },
             { "sWelcome_MenuBarSec3Heading", "Locaties" },
             { "sWelcome_MenuBarSec3Text", "Open belangrijke mappen als Documenten, Downloads, Muziek, Afbeeldingen, Deze computer, en Prullenbak." },
             { "sWelcome_MenuBarSec4Heading", "Stacks" },
@@ -2651,7 +2585,7 @@ namespace PlanBDesktop.Common.Localization
             { "sWelcome_MenuBarSec6Text", "Vind bestanden, mappen, systeeminstellingen en veel meer." },
             { "sWelcome_TaskbarText", "Plan B Windows heeft uw taakbalk vervangen door een slimmer exemplaar, hetgeen uw productiviteit maximaal ten goede komt." },
             { "sWelcome_TaskbarSec1Heading", "Ruimte Snel Starten" },
-            { "sWelcome_TaskbarSec1Text", "Items die vastgezet waren op uw Windows taakbalk zijn toegevoegd aan uw Plan B Windows snel starten. Sleep programma's in de balk, of gebruik de App Grabber om meer apps naar snel starten toe te voegen" },
+            { "sWelcome_TaskbarSec1Text", "Items die vastgezet waren op uw Windows taakbalk zijn toegevoegd aan uw Plan B Windows snel starten." },
             { "sWelcome_TaskbarSec2Heading", "Gecategoriseerde Vensters" },
             { "sWelcome_TaskbarSec2Text", "Vensters openen in uw taakbalk zijn nu op dezelfde manier georganiseerd als de categorisatie van uw menu Programma's. Al uw vergelijkbare taken zijn nu samen gegroepeerd voor snel en makkelijk gebruik." },
             { "sWelcome_TaskbarSec3Heading", "Takenlijst" },
@@ -2665,9 +2599,9 @@ namespace PlanBDesktop.Common.Localization
             { "sDesktop_DeleteTitle", "Вы уверены, что хотите удалить это?" },
             { "sDesktop_DeleteInfo", "\"{0}\" будет отправлено в корзину." },
 
-            { "sProgramsMenu_SaveFailed", "Меню не сохранено. Прежнее меню не изменено. Проверьте место на диске и доступ к профилю и повторите попытку. При необходимости восстановите исправную резервную копию." },
-            { "sProgramsMenu_SaveConflict", "Меню изменилось во время редактирования. Ничего не сохранено. Закройте редактор, перезапустите Plan B Windows и снова откройте редактор." },
-            { "sProgramsMenu", "Программы" },
+            { "sQuickLaunch_SaveFailed", "Изменения панели быстрого запуска не сохранены. Проверьте место на диске и доступ к профилю и повторите попытку. При необходимости восстановите исправную резервную копию." },
+            { "sQuickLaunch_SaveConflict", "Панель быстрого запуска изменилась во время редактирования. Ничего не сохранено. Перезапустите Plan B Windows и повторите попытку." },
+
             { "sPlacesMenu", "Места" },
             { "sPlanBMenu_AboutPlanB", "О Plan B Windows" },
             { "sPlanBMenu_CheckForUpdates", "Проверить обновления" },
@@ -2709,35 +2643,35 @@ namespace PlanBDesktop.Common.Localization
             { "sInterface_MoveUp", "Переместить вверх" },
             { "sInterface_Dismiss", "Отклонить" },
             { "sAppGrabber", "Добавить приложения" },
-            { "sAppGrabber_PleaseWait", "Ожидайте, Plan B Windows ищет все ваши приложения..." },
-            { "sAppGrabber_Page1Title", "Plan B Windows обнаружил следующие приложения, установленные на вашем компьютере." },
-            { "sAppGrabber_Page1Line1", "Перетащите приложения влево, которые вы хотели бы сохранить в Plan B Windows, в меню «Программы». Если хотите, чтобы приложения не попадали в это меню, перетащите их вправо." },
-            { "sAppGrabber_Page1Line2", "В Plan B Windows есть заранее отобранные приложения, которые могут быть полезны для вашего меню «Программы». Чтобы в любой момент добавить или удалить приложения, запустите «Добавить приложения» из меню Plan B Windows или просто перетащите их в меню." },
-            { "sAppGrabber_ProgramsMenuItems", "Элементы меню «Программы»" },
-            { "sAppGrabber_InstalledApplications", "Установленные приложения" },
-            { "sAppGrabber_Page2Title", "Категории" },
-            { "sAppGrabber_Page2Line1", "Категории позволяют группировать приложения по типу, чтобы их было легче найти. После этого вы сможете добавлять, удалять или редактировать категории и приложения в меню «Программы». Для удобства можно использовать кнопку «Добавить приложения» из меню Plan B Windows." },
-            { "sAppGrabber_Page2Line2", "Подсказка: Кнопки панели задач также будут сгруппированы по категориям, которые вы здесь зададите." },
-            { "sAppGrabber_Page2Directions", "Действия:" },
-            { "sAppGrabber_Page2Directions1", "Перетаскивайте приложения в нужные вам категории." },
-            { "sAppGrabber_Page2Directions2", "Чтобы добавить категорию, намжите на плюсик." },
-            { "sAppGrabber_Page2Directions3", "Чтобы удалить категорию, нажмите на крестик (приложения в удалённой категории будут исключены из категории)." },
-            { "sAppGrabber_Page2Directions4", "Чтобы переименовать категорию, нажмите на неё правой кнопкой мыши." },
-            { "sAppGrabber_Page2Directions5", "Чтобы показывать только приложения без категорий, намжите на кнопку \"Свернуть\"." },
-            { "sAppGrabber_Page2Directions6", "Элементы, помещённые в категорию «Быстрый запуск», будут отображаться в области быстрого запуска на панели задач Plan B Windows. Размещённые здесь элементы не будут удалены из меню «Программы». Чтобы удалить элемент, перетащите его из категории «Быстрый запуск»." },
-            { "sAppGrabber_ProgramCategories", "Категории программ" },
-            { "sAppGrabber_Hide", "Свернуть" },
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
             { "sAppGrabber_QuickLaunch", "Быстрый запуск" },
             { "sAppGrabber_Uncategorized", "Без категории" },
             { "sAppGrabber_All", "Все" },
             { "sAppGrabber_Untitled", "Без названия" },
-            { "sAppGrabber_Category_Accessories", "Инструменты" },
-            { "sAppGrabber_Category_Productivity", "Продуктивность" },
-            { "sAppGrabber_Category_Development", "Разработка" },
-            { "sAppGrabber_Category_Graphics", "Графика" },
-            { "sAppGrabber_Category_Media", "Мультимедиа" },
-            { "sAppGrabber_Category_Internet", "Интернет" },
-            { "sAppGrabber_Category_Games", "Игры" },
+
+
+
+
+
+
+
             { "sRun_Title", "Выполнить" },
             { "sRun_Info", "Введите название программы, папки, документа или интернет-ресурса, и Plan B Windows откроет это для вас." },
             { "sExitPlanB_Title", "Вы действительно хотите выйти из Plan B Windows?" },
@@ -2752,9 +2686,9 @@ namespace PlanBDesktop.Common.Localization
             { "sShutDown_Title", "Вы действительно хотите завершить работу системы?" },
             { "sShutDown_Info", "Система будет выключена, вы потеряете все несохранённые документы." },
             { "sShutDown_ShutDown", "Завершить работу" },
-            { "sProgramsMenu_Empty", "Здесь нет программ. Их можно добавить, нажав на пункт «Добавить программы»!" },
+
             { "sProgramsMenu_UninstallAProgram", "Удалить программы" },
-            { "sProgramsMenu_RemoveFromMenu", "Удалить из списка" },
+
             { "sProgramsMenu_RemoveTitle", "Удалить эту программу из списка?" },
             { "sProgramsMenu_RemoveInfo", "\"{0}\" будет удалена из списка {1}. Это не приведёт к удалению программы." },
             { "sProgramsMenu_AlwaysAdminTitle", "Всегда запускать от имени администратора?" },
@@ -2762,15 +2696,15 @@ namespace PlanBDesktop.Common.Localization
             { "sProgramsMenu_Remove", "Удалить" },
             { "sProgramsMenu_UWPInfo", "Это приложение Universal Windows Platform (UWP)." },
             { "sProgramsMenu_AddToQuickLaunch", "Добавить в быстрый запуск" },
-            { "sProgramsMenu_ChangeCategory", "Изменить категорию" },
-            { "sProgramsMenu_AddToNewCategory", "Добавить в новую категорию..." },
-            { "sProgramsMenu_AddCategoryTitle", "Добавить новую категорию" },
-            { "sProgramsMenu_AddCategoryInfo", "Введите название новой категории:" },
-            { "sProgramsMenu_DeleteCategoryTitle", "Удалить \"{0}\"?" },
-            { "sProgramsMenu_DeleteCategoryInfo", "Вы уверены, что хотите удалить категорию \"{0}\"? Приложения из удаленной категории будут доступны в \"{1}\" из меню программ." },
+
+
+
+
+
+
             { "sProgramsMenu_RenameTitle", "Переименовать \"{0}\"" },
             { "sProgramsMenu_RenameAppInfo", "Введите новое название для этого приложения:" },
-            { "sProgramsMenu_RenameCategoryInfo", "Введите новое название для этой категории:" },
+
             { "sStacks_Tooltip", "Перетащите папки для быстрого доступа." },
             { "sStacks_OpenInNewWindow", "Открыть в новом окне" },
             { "sStacks_Remove", "Удалить" },
@@ -2822,7 +2756,6 @@ namespace PlanBDesktop.Common.Localization
             { "sSettings_General_ShowFileExtensions", "Показывать расширения файлов" },
             { "sSettings_General_ForceSoftwareRendering", "Принудительная программная отрисовка" },
             { "sSettings_General_FileManager", "Менеджер файлов:" },
-            { "sSettings_MenuBar_DefaultProgramsCategory", "Категория программ по умолчанию:" },
 	    { "sSettings_MenuBar_EnableMenuBarAutoHide", "Автоматически скрывать панель меню" },
             { "sSettings_MenuBar_EnableMenuBarShadow", "Включить тень панели меню" },
 	    { "sSettings_MenuBar_MenuBarEdge", "Расположение панели меню:" },
@@ -2839,9 +2772,6 @@ namespace PlanBDesktop.Common.Localization
             { "sSettings_MenuBar_EnableMenuBarMultiMon", "Показывать панель меню на нескольких мониторах" },
             { "sSettings_MenuBar_ShowHibernate", "Добавить гибернацию в меню Plan B Windows" },
 	    { "sSettings_MenuBar_ShowStacksRemovableDrives", "Показывать съёмные носители" },
-            { "sSettings_MenuBar_ProgramsMenuLayout", "Расположение вкладок в меню программ:" },
-            { "sSettings_MenuBar_ProgramsMenuLayoutRight", "Справа" },
-            { "sSettings_MenuBar_ProgramsMenuLayoutLeft", "Слева" },
             { "sSettings_MenuBar_MenuExtras", "Элементы панели меню" },
             { "sSettings_MenuBar_EnableMenuExtraVolume", "Громкость" },
             { "sSettings_MenuBar_EnableMenuExtraClock", "Часы" },
@@ -2864,7 +2794,6 @@ namespace PlanBDesktop.Common.Localization
             { "sSettings_Taskbar_MiddleClickNewWindow", "Открыть в новом окне" },
             { "sSettings_Taskbar_MiddleClickCloseWindow", "Закрыть окно" },
             { "sSettings_Taskbar_GroupBy", "Группировать окна по:" },
-            { "sSettings_Taskbar_GroupByProgramsMenuCategory", "Категории меню программ" },
             { "sSettings_Taskbar_GroupByApplication", "Приложению" },
             { "sSettings_Taskbar_GroupByApplicationCombined", "Приложению (объединяя)" },
             { "sSettings_Taskbar_ShowBadges", "Показывать бейджи" },
@@ -2888,8 +2817,6 @@ namespace PlanBDesktop.Common.Localization
             { "sWelcome_MenuBarText", "В панели меню Plan B Windows есть всё, что нужно для управления компьютером." },
             { "sWelcome_MenuBarSec1Heading", "Меню Plan B Windows" },
             { "sWelcome_MenuBarSec1Text", "Содержит изменение настроек, выход из системы, перезагрузка, выключение компьютера и другие системные задачи." },
-            { "sWelcome_MenuBarSec2Heading", "Программы" },
-            { "sWelcome_MenuBarSec2Text", "Запускайте и организуйте свои приложения. После этого знакомства откроется окно с добавлением приложений, в котором вы сможете добавить и организовать приложения по категориям." },
             { "sWelcome_MenuBarSec3Heading", "Места" },
             { "sWelcome_MenuBarSec3Text", "Открывайте важные папки, такие как «Документы», «Загрузки», «Музыка», «Изображения», «Этот компьютер» и «Корзина»." },
             { "sWelcome_MenuBarSec4Heading", "Папки" },
@@ -2900,7 +2827,7 @@ namespace PlanBDesktop.Common.Localization
             { "sWelcome_MenuBarSec6Text", "Ищите файлы, папки, системные настройки, и многое другое." },
             { "sWelcome_TaskbarText", "Plan B Windows заменил вашу панель задач на более умную, которая максимально повышает вашу производительность." },
             { "sWelcome_TaskbarSec1Heading", "Область быстрого запуска" },
-            { "sWelcome_TaskbarSec1Text", "Элементы, закреплённые на панели задач Windows, были добавлены в панель быстрого запуска Plan B Windows. Перетаскивайте программы или используйте пункт добавления приложений, чтобы добавить больше приложений в быстрый запуск." },
+            { "sWelcome_TaskbarSec1Text", "Элементы, закреплённые на панели задач Windows, были добавлены в панель быстрого запуска Plan B Windows." },
             { "sWelcome_TaskbarSec2Heading", "Окна по категориям" },
             { "sWelcome_TaskbarSec2Text", "Открытые окна на панели задач теперь организованы таким же образом, как выбранные вами категории в меню «Программы». Теперь все ваши связанные задачи сгруппированы вместе для быстрого и удобного использования." },
             { "sWelcome_TaskbarSec3Heading", "Список задач" },
@@ -2914,9 +2841,9 @@ namespace PlanBDesktop.Common.Localization
             { "sDesktop_DeleteTitle", "Czy jesteś pewien, że chcesz usunąć ten element?" },
             { "sDesktop_DeleteInfo", "\"{0}\" Zostanie przeniesiony do kosza." },
 
-            { "sProgramsMenu_SaveFailed", "Menu nie zostało zapisane. Poprzednie menu pozostało bez zmian. Sprawdź miejsce na dysku i dostęp do profilu, a potem spróbuj ponownie. W razie potrzeby przywróć poprawną kopię." },
-            { "sProgramsMenu_SaveConflict", "Menu zmieniło się podczas edycji. Nic nie zapisano. Zamknij edytor, uruchom ponownie Plan B Windows i otwórz edytor, aby spróbować ponownie." },
-            { "sProgramsMenu", "Programy" },
+            { "sQuickLaunch_SaveFailed", "Zmiany szybkiego uruchamiania nie zostały zapisane. Sprawdź miejsce na dysku i dostęp do profilu, a potem spróbuj ponownie. W razie potrzeby przywróć poprawną kopię." },
+            { "sQuickLaunch_SaveConflict", "Szybkie uruchamianie zmieniło się podczas edycji. Nic nie zapisano. Uruchom ponownie Plan B Windows i spróbuj ponownie." },
+
             { "sPlacesMenu", "Miejsca" },
             { "sPlanBMenu_AboutPlanB", "O Plan B Windows" },
             { "sPlanBMenu_CheckForUpdates", "Sprawdź aktualizacje" },
@@ -2954,35 +2881,35 @@ namespace PlanBDesktop.Common.Localization
             { "sInterface_Properties", "Właściwości" },
             { "sInterface_Browse", "Przeglądaj..." },
             { "sAppGrabber", "App Grabber" },
-            { "sAppGrabber_PleaseWait", "Czekaj, Plan B Windows szuka twoich aplikacji..." },
-            { "sAppGrabber_Page1Title", "Plan B Windows odnalazł następujące aplikacje zainstalowane na tym komputerze." },
-            { "sAppGrabber_Page1Line1", "Przeciągnij do lewej aplikacje, które Plan B Windows ma dodać do menu Programów. Jeśli chciałbyś usunąć aplikacje z tego menu, przeciągnij je do prawej." },
-            { "sAppGrabber_Page1Line2", "Plan B Windows wstępnie wybrał aplikacje, które mogą być użyteczne, do menu Programów. By dodać lub usunąć aplikacje z tego menu w dowolnym momencie, uruchom App Grabber z menu Plan B Windows lub przeciągnij je do menu." },
-            { "sAppGrabber_ProgramsMenuItems", "Elementy Menu Programów" },
-            { "sAppGrabber_InstalledApplications", "Zainstalowane aplikacje" },
-            { "sAppGrabber_Page2Title", "Kategorie" },
-            { "sAppGrabber_Page2Line1", "Kategorie pozwalają na grupowanie aplikacji po ich typach, aby ułatwić ich znalezienie. Po zakończeniu, możesz dodawać, usuwać, albo edytować kategorie wprost z menu Programów. Dla ułatwienia, możesz także uruchomić App Grabber z menu Plan B Windows." },
-            { "sAppGrabber_Page2Line2", "Wskazówka: Przyciski paska zadań także będą grupowane według kategorii, które tu utworzysz." },
-            { "sAppGrabber_Page2Directions", "Instrukcja:" },
-            { "sAppGrabber_Page2Directions1", "Przeciągnij i upuść aplikacje do wybranych przez ciebie kategorii." },
-            { "sAppGrabber_Page2Directions2", "Kliknij przycisk plusa, by dodać nową kategorię." },
-            { "sAppGrabber_Page2Directions3", "Naciśnij przycisk X przy kategorii, by ją usunąć. (Aplikacje z usuniętej kategorii staną się nieskategoryzowane.)" },
-            { "sAppGrabber_Page2Directions4", "Kliknij kategorię prawym przyciskiem myszy, by zmienić jej nazwę." },
-            { "sAppGrabber_Page2Directions5", "Naciśnij przycisk \"Ukryj\", żeby pokazać jedynie aplikacje wymagające skategoryzowania." },
-            { "sAppGrabber_Page2Directions6", "Elementy umieszczone w kategorii Szybkiego Uruchamiania pojawią się na pasku szybkiego uruchamiania Plan B Windows. Elementy te nie zostaną usunięte z menu Programów. By usunąć dany element, przeciągnij go poza kategorię Szybkiego Uruchamiania." },
-            { "sAppGrabber_ProgramCategories", "Kategorie Programów" },
-            { "sAppGrabber_Hide", "Ukryj" },
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
             { "sAppGrabber_QuickLaunch", "Szybkie Uruchamianie" },
             { "sAppGrabber_Uncategorized", "Nieskategoryzowane" },
             { "sAppGrabber_All", "Wszystkie" },
             { "sAppGrabber_Untitled", "Bez tytułu" },
-            { "sAppGrabber_Category_Accessories", "Akcesoria" },
-            { "sAppGrabber_Category_Productivity", "Produktywność" },
-            { "sAppGrabber_Category_Development", "Programowanie" },
-            { "sAppGrabber_Category_Graphics", "Grafika" },
-            { "sAppGrabber_Category_Media", "Media" },
-            { "sAppGrabber_Category_Internet", "Internet" },
-            { "sAppGrabber_Category_Games", "Gry" },
+
+
+
+
+
+
+
             { "sRun_Title", "Uruchom" },
             { "sRun_Info", "Wpisz nazwę programu, folderu, dokumentu lub zasobu Internetowego, a Plan B Windows otworzy go dla ciebie." },
             { "sExitPlanB_Title", "Czy na pewno chcesz wyjść z Plan B Windows?" },
@@ -2997,9 +2924,9 @@ namespace PlanBDesktop.Common.Localization
             { "sShutDown_Title", "Czy na pewno chcesz wyłączyć komputer?" },
             { "sShutDown_Info", "Stracisz wszystkie niezapisane dokumenty, a komputer się wyłączy." },
             { "sShutDown_ShutDown", "Zamknij" },
-            { "sProgramsMenu_Empty", "Nie wybrano jeszcze żadnych programów. Aby rozpocząć, uruchom App Grabber!" },
+
             { "sProgramsMenu_UninstallAProgram", "Odinstaluj Program" },
-            { "sProgramsMenu_RemoveFromMenu", "Usuń z listy" },
+
             { "sProgramsMenu_RemoveTitle", "Usunąć ten program z listy?" },
             { "sProgramsMenu_RemoveInfo", "\"{0}\" zostanie usunięty z listy {1}. Program nie zostanie odinstalowany." },
             { "sProgramsMenu_AlwaysAdminTitle", "Czy zawsze uruchamiać jako administrator?" },
@@ -3007,7 +2934,7 @@ namespace PlanBDesktop.Common.Localization
             { "sProgramsMenu_Remove", "Usuń" },
             { "sProgramsMenu_UWPInfo", "To aplikacja Platformy Uniwersalnej Windows (UWP)" },
             { "sProgramsMenu_AddToQuickLaunch", "Dodaj do Szybkiego Uruchamiania" },
-            { "sProgramsMenu_ChangeCategory", "Zmień kategorię" },
+
             { "sStacks_Tooltip", "Przeciągnij foldery tutaj, dla łatwego dostępu." },
             { "sStacks_OpenInNewWindow", "Otwórz w nowym oknie" },
             { "sStacks_Remove", "Usuń" },
@@ -3059,7 +2986,6 @@ namespace PlanBDesktop.Common.Localization
             { "sSettings_General_ShowFileExtensions", "Pokaż rozszerzenia plików" },
             { "sSettings_General_ForceSoftwareRendering", "Wymuś renderowanie programowe" },
             { "sSettings_General_FileManager", "Menedżer plików:" },
-            { "sSettings_MenuBar_DefaultProgramsCategory", "Domyślna kategoria programów:" },
             { "sSettings_MenuBar_EnableMenuBarShadow", "Włącz cień paska menu" },
             { "sSettings_MenuBar_NotificationArea", "Obszar powiadomień" },
             { "sSettings_MenuBar_EnableNotificationArea", "Włącz obszar powiadomień" },
@@ -3073,9 +2999,6 @@ namespace PlanBDesktop.Common.Localization
             { "sSettings_MenuBar_EnableMenuBarBlur", "Rozmyj obszar za paskiem menu" },
             { "sSettings_MenuBar_EnableMenuBarMultiMon", "Pokaż pasek menu na wielu monitorach" },
             { "sSettings_MenuBar_ShowHibernate", "Pokaż opcję Hibernuj w menu Plan B Windows" },
-            { "sSettings_MenuBar_ProgramsMenuLayout", "Układ menu programów:" },
-            { "sSettings_MenuBar_ProgramsMenuLayoutRight", "Karty po prawej" },
-            { "sSettings_MenuBar_ProgramsMenuLayoutLeft", "Karty po lewej" },
             { "sSettings_MenuBar_MenuExtras", "Elementy paska menu" },
             { "sSettings_MenuBar_EnableMenuExtraVolume", "Głośność" },
             { "sSettings_MenuBar_EnableMenuExtraClock", "Zegar" },
@@ -3111,8 +3034,6 @@ namespace PlanBDesktop.Common.Localization
             { "sWelcome_MenuBarText", "Pasek zadań Plan B Windows zawiera wszystko, co niezbędne do zarządzania twoim komputerem." },
             { "sWelcome_MenuBarSec1Heading", "Menu Plan B Windows" },
             { "sWelcome_MenuBarSec1Text", "Zmień ustawienia, wyloguj się, uruchom ponownie lub zamknij swój komputer, lub zarządzaj innymi zadaniami systemu." },
-            { "sWelcome_MenuBarSec2Heading", "Programy" },
-            { "sWelcome_MenuBarSec2Text", "Uruchom i zorganizuj swoje aplikacje. Po tym wprowadzeniu, uruchomi się App Grabber, który pozwoli ci na wybranie i skategoryzowanie aplikacji." },
             { "sWelcome_MenuBarSec3Heading", "Miejsca" },
             { "sWelcome_MenuBarSec3Text", "Otwórz ważne foldery, takie jak Dokumenty, Pobrane, Muzyka, Obrazy, Ten Komputer i Kosz" },
             { "sWelcome_MenuBarSec4Heading", "Stosy" },
@@ -3123,7 +3044,7 @@ namespace PlanBDesktop.Common.Localization
             { "sWelcome_MenuBarSec6Text", "Znajdź pliki, foldery, ustawienia systemu i nie tylko." },
             { "sWelcome_TaskbarText", "Plan B Windows zmienił twój pasek zadań na taki, który sprytnie maksymalizuje twoją produktywność." },
             { "sWelcome_TaskbarSec1Heading", "Obszar szybkiego uruchamiania" },
-            { "sWelcome_TaskbarSec1Text", "Elementy przypięte do twojego paska zadań Windows zostały dodane do szybkiego uruchamiania Plan B Windows. Przeciągnij tu swoje programy lub użyj narzędzia App Grabber aby dodać więcej aplikacji do szybkiego uruchamiania." },
+            { "sWelcome_TaskbarSec1Text", "Elementy przypięte do twojego paska zadań Windows zostały dodane do szybkiego uruchamiania Plan B Windows." },
             { "sWelcome_TaskbarSec2Heading", "Skategoryzowane okna" },
             { "sWelcome_TaskbarSec2Text", "Otwarte okna na twoim pasku zadań są teraz pogrupowane w ten sam sposób, co wybrane przez ciebie kategorie programów. Teraz wszystkie twoje powiązane zadania są ze sobą pogrupowane dla łatwego i szybkiego dostępu." },
             { "sWelcome_TaskbarSec3Heading", "Lista zadań" },
@@ -3137,9 +3058,9 @@ namespace PlanBDesktop.Common.Localization
             { "sDesktop_DeleteTitle", "Bunu silmek istediğinizden emin misiniz?" },
             { "sDesktop_DeleteInfo", "\"{0}\" Geri Dönüşüm Kutusu'na gönderilecek." },
 
-            { "sProgramsMenu_SaveFailed", "Menü kaydedilmedi. Önceki menü korundu. Disk alanını ve profil erişimini denetleyip yeniden deneyin. Gerekirse geçerli bir yedeği geri yükleyin." },
-            { "sProgramsMenu_SaveConflict", "Düzenleme sırasında menü değişti. Hiçbir şey kaydedilmedi. Düzenleyiciyi kapatın, Plan B Windows’u yeniden başlatın ve düzenleyiciyi açıp tekrar deneyin." },
-            { "sProgramsMenu", "Programlar" },
+            { "sQuickLaunch_SaveFailed", "Hızlı Başlat değişiklikleri kaydedilmedi. Disk alanını ve profil erişimini denetleyip yeniden deneyin. Gerekirse geçerli bir yedeği geri yükleyin." },
+            { "sQuickLaunch_SaveConflict", "Düzenleme sırasında Hızlı Başlat değişti. Hiçbir şey kaydedilmedi. Plan B Windows’u yeniden başlatıp tekrar deneyin." },
+
             { "sPlacesMenu", "Yerler" },
             { "sPlanBMenu_AboutPlanB", "Plan B Windows Hakkında" },
             { "sPlanBMenu_CheckForUpdates", "Güncellemeleri kontrol et" },
@@ -3180,35 +3101,35 @@ namespace PlanBDesktop.Common.Localization
             { "sInterface_MoveDown", "Aşağı taşı" },
             { "sInterface_MoveUp", "Yukarı taşı" },
             { "sAppGrabber", "Uygulama Yakalayıcı" },
-            { "sAppGrabber_PleaseWait", "Plan B Windows uygulamalarınızı bulana kadar lütfen bekleyin..." },
-            { "sAppGrabber_Page1Title", "Plan B Windows bilgisayarınızda aşağıdaki programları buldu." },
-            { "sAppGrabber_Page1Line1", "Lütfen Plan B Windows'nun Programlar menünüzde tutmasını istediğiniz uygulamaları sola sürükleyin.  Eğer uygulamaları bu menüde tutmak istemiyorsanız, lütfen o uygulamaları sağa taşıyın." },
-            { "sAppGrabber_Page1Line2", "Plan B Windows, Programlar menünüze uygun olabilecek uygulamaları önceden seçti.  Bu menüden istediğiniz zaman uygulama eklemek veya çıkarmak istediğinizde, Plan B Windows menüsünden Uygulama Yakalayıcı'yı çalıştırabilir veya uygulamayı sürükleyip menüye bırakabilirsiniz." },
-            { "sAppGrabber_ProgramsMenuItems", "Programlar Menüsündeki Öğeler" },
-            { "sAppGrabber_InstalledApplications", "Kurulu Uygulamalar" },
-            { "sAppGrabber_Page2Title", "Kategoriler" },
-            { "sAppGrabber_Page2Line1", "Kategoriler uygulamalarınızı tiplerine göre gruplamayı sağlar, bu sayede onları bulmanız kolaylaşır. Tamamladığınızda, Programlar menüsünden kategoriler ekleyip, düzenleyip veya silebilirsiniz. Kolaylık olması için Plan B Windows menüsünden Uygulama Yakalayıcı'sını da çalıştırabilirsiniz." },
-            { "sAppGrabber_Page2Line2", "İpucu: Görev çubuğu butonları da burada belirttiğiniz kategorilere göre gruplandırılacak." },
-            { "sAppGrabber_Page2Directions", "Talimatlar:" },
-            { "sAppGrabber_Page2Directions1", "İstediğiniz uygulamaları istediğiniz kategorilere sürükleyip bırakın." },
-            { "sAppGrabber_Page2Directions2", "Yeni kategori oluşturmak için artı tuşuna tıklayın." },
-            { "sAppGrabber_Page2Directions3", "Kategoriyi silmek için X tuşuna tıklayın. (Silinen kategorinin içindeki uygulamalar kategorileştirilmemiş hale gelecektir.)" },
-            { "sAppGrabber_Page2Directions4", "Kategoriye sağ tıklayarak adını değiştirin." },
-            { "sAppGrabber_Page2Directions5", "\"Küçült\" tuşuna tıklayarak sadece kategorileştirilmesi gereken uygulamaları görebilirsiniz." },
-            { "sAppGrabber_Page2Directions6", "Hızlı Başlatma kategorisine eklenen ögeler Plan B Windows görev çubuğundaki hızlı başlatma bölgesinde gözükür. Buraya eklenen ögeler Programlar menüsünden silinmeyecektir.  Bir ögeyi kaldırmak için, Hızlı Başlatma kategorisinden dışarı çıkarın." },
-            { "sAppGrabber_ProgramCategories", "Program Kategorileri" },
-            { "sAppGrabber_Hide", "Küçült" },
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
             { "sAppGrabber_QuickLaunch", "Hızlı Başlatma" },
             { "sAppGrabber_Uncategorized", "Kategorisi Olmayanlar" },
             { "sAppGrabber_All", "Tümü" },
             { "sAppGrabber_Untitled", "Başlıksız" },
-            { "sAppGrabber_Category_Accessories", "Araçlar" },
-            { "sAppGrabber_Category_Productivity", "Üretkenlik" },
-            { "sAppGrabber_Category_Development", "Geliştirme" },
-            { "sAppGrabber_Category_Graphics", "Grafik" },
-            { "sAppGrabber_Category_Media", "Medya" },
-            { "sAppGrabber_Category_Internet", "İnternet" },
-            { "sAppGrabber_Category_Games", "Oyunlar" },
+
+
+
+
+
+
+
             { "sRun_Title", "Çalıştır" },
             { "sRun_Info", "Bir program, klasör, belge veya İnternet kaynağının adını yazdığınızda Plan B Windows sizin için açacaktır." },
             { "sExitPlanB_Title", "Plan B Windows'dan çıkmak istediğinize emin misiniz?" },
@@ -3223,9 +3144,9 @@ namespace PlanBDesktop.Common.Localization
             { "sShutDown_Title", "Bilgisayarı kapatmak istediğinizden emin misiniz?" },
             { "sShutDown_Info", "Bilgisayar kapatılacak ve kaydedilmemiş tüm belgeleri kaybedeceksiniz." },
             { "sShutDown_ShutDown", "Bilgisayarı Kapat" },
-            { "sProgramsMenu_Empty", "Henüz bir program seçilmedi. Başlamak için Uygulama Yakalayıcı'yı çalıştırın!" },
+
             { "sProgramsMenu_UninstallAProgram", "Program Kaldır" },
-            { "sProgramsMenu_RemoveFromMenu", "Listeden kaldır" },
+
             { "sProgramsMenu_RemoveTitle", "Listeden bu uygulamayı kaldırmak istiyor musunuz?" },
             { "sProgramsMenu_RemoveInfo", "\"{0}\" uygulaması {1} listesinden kaldırılacak. Bunu yapmak uygulamayı bilgisayarınızdan kaldırmayacaktır." },
             { "sProgramsMenu_AlwaysAdminTitle", "Her zaman yönetici olarak çalıştırılsın mı?" },
@@ -3233,15 +3154,15 @@ namespace PlanBDesktop.Common.Localization
             { "sProgramsMenu_Remove", "Kaldır" },
             { "sProgramsMenu_UWPInfo", "Bu bir Evrensel Windows Platformu (UWP) uygulamasıdır." },
             { "sProgramsMenu_AddToQuickLaunch", "Hızlı Başlatma'ya Ekle" },
-            { "sProgramsMenu_ChangeCategory", "Kategoriyi değiştir" },
-            { "sProgramsMenu_AddToNewCategory", "Yeni bir kategoriye ekle..." },
-            { "sProgramsMenu_AddCategoryTitle", "Yeni kategori ekle" },
-            { "sProgramsMenu_AddCategoryInfo", "Bu kategori için bir isim girin:" },
-            { "sProgramsMenu_DeleteCategoryTitle", "\"{0}\" kategorisini sil?" },
-            { "sProgramsMenu_DeleteCategoryInfo", "\"{0}\" kategorisini silmek istediğinizden emin misiniz? Bu kategorideki uygulamalar, Programlar menüsündeki \"{1}\" kategorisinden erişilebilir olacaktır." },
+
+
+
+
+
+
             { "sProgramsMenu_RenameTitle", "\"{0}\" ögesini yeniden adlandır" },
             { "sProgramsMenu_RenameAppInfo", "Bu uygulama için yeni bir isim girin:" },
-            { "sProgramsMenu_RenameCategoryInfo", "Bu kategori için yeni bir isim girin:" },
+
             { "sStacks_Tooltip", "Hızlı erişim için klasörleri buraya sürükleyin." },
             { "sStacks_OpenInNewWindow", "Yeni pencerede aç" },
             { "sStacks_Remove", "Kaldır" },
@@ -3293,7 +3214,6 @@ namespace PlanBDesktop.Common.Localization
             { "sSettings_General_ShowFileExtensions", "Dosya uzantılarını göster" },
             { "sSettings_General_ForceSoftwareRendering", "Yazılım işlemesine zorla" },
             { "sSettings_General_FileManager", "Dosya yöneticisi:" },
-            { "sSettings_MenuBar_DefaultProgramsCategory", "Varsayılan programlar kategorisi:" },
             { "sSettings_MenuBar_EnableMenuBarShadow", "Menü çubuğu gölgesini etkinleştir" },
             { "sSettings_MenuBar_NotificationArea", "Bildirim bölgesi" },
             { "sSettings_MenuBar_EnableNotificationArea", "Bilgirim bölgesini aç" },
@@ -3307,9 +3227,6 @@ namespace PlanBDesktop.Common.Localization
             { "sSettings_MenuBar_EnableMenuBarBlur", "Menü çubuğun arkasına bulanıklaştırma efekti ekle" },
             { "sSettings_MenuBar_EnableMenuBarMultiMon", "Çoklu monitörlerde menü çubuğunu göster" },
             { "sSettings_MenuBar_ShowHibernate", "Plan B Windows menüsünde Hazırda Bekletme seçeneğini göster" },
-            { "sSettings_MenuBar_ProgramsMenuLayout", "Programlar menü düzeni:" },
-            { "sSettings_MenuBar_ProgramsMenuLayoutRight", "Sekmeler sağda" },
-            { "sSettings_MenuBar_ProgramsMenuLayoutLeft", "Sekmeler solda" },
             { "sSettings_MenuBar_MenuExtras", "Menü çubuğu ögeleri" },
             { "sSettings_MenuBar_EnableMenuExtraVolume", "Ses" },
             { "sSettings_MenuBar_EnableMenuExtraClock", "Saat" },
@@ -3346,8 +3263,6 @@ namespace PlanBDesktop.Common.Localization
             { "sWelcome_MenuBarText", "Plan B Windows'nun menü çubuğu bilgisayarınızda işlem yapmak için her şeyi sağlar." },
             { "sWelcome_MenuBarSec1Heading", "Plan B Windows Menüsü" },
             { "sWelcome_MenuBarSec1Text", "Ayarları değiştirin, oturumu kapatın, bilgisayarınızı yeniden başlatın veya kapatın, ve diğer sistem görevlerine erişin." },
-            { "sWelcome_MenuBarSec2Heading", "Programlar" },
-            { "sWelcome_MenuBarSec2Text", "Uygulamalarınızı düzenleyin ve başlatın. Bu turun sonunda, uygulamalarınızı kategorileştirmeye yarayan Uygulama Yakalayıcı'sı açılacak." },
             { "sWelcome_MenuBarSec3Heading", "Yerler" },
             { "sWelcome_MenuBarSec3Text", "Belgeler, İndirilenler, Müzik, Resimler, Bu Bilgisayar ve Geri Dönüşüm Kutusu gibi önemli klasörleri açın." },
             { "sWelcome_MenuBarSec4Heading", "Yığınlar" },
@@ -3358,7 +3273,7 @@ namespace PlanBDesktop.Common.Localization
             { "sWelcome_MenuBarSec6Text", "Dosya, klasör, sistem ayarları ve fazlasını bulun." },
             { "sWelcome_TaskbarText", "Plan B Windows, görev çubuğunuzu verimliliğinizi arttıran daha akıllı bir haliyle değiştirdi." },
             { "sWelcome_TaskbarSec1Heading", "Hızlı Başlatma Alanı" },
-            { "sWelcome_TaskbarSec1Text", "Windows görev çubuğunuzdaki sabitlenen ögeler, Plan B Windows hızı başlatma menünüze eklendi. Hızlı başlatma'ya daha fazla öge eklemek için sürükleyip bırakın veya Uygulama Yakalayıcı'sını kullanın." },
+            { "sWelcome_TaskbarSec1Text", "Windows görev çubuğunuzdaki sabitlenen ögeler, Plan B Windows hızı başlatma menünüze eklendi." },
             { "sWelcome_TaskbarSec2Heading", "Kategorileştirilmiş Pencereler" },
             { "sWelcome_TaskbarSec2Text", "Görev çubuğunuzdaki açık pencereler, Programlar menünüzde yaptığınız gibi aynı şekilde kategorize edildi. Artık, tüm ilgili görevler daha kolay ve hızlı bir şekilde erişmek için bir araya gruplaştırıldı." },
             { "sWelcome_TaskbarSec3Heading", "Görev Listesi" },
@@ -3372,9 +3287,9 @@ namespace PlanBDesktop.Common.Localization
             { "sDesktop_DeleteTitle", "정말 삭제하시겠습니까?" },
             { "sDesktop_DeleteInfo", "\"{0}\"은(는) 휴지통으로 보내집니다." },
 
-            { "sProgramsMenu_SaveFailed", "메뉴가 저장되지 않았습니다. 이전 메뉴는 유지됩니다. 디스크 공간과 프로필 접근 권한을 확인한 후 다시 시도하세요. 필요하면 유효한 백업을 복원하세요." },
-            { "sProgramsMenu_SaveConflict", "편집 중에 메뉴가 변경되어 저장하지 않았습니다. 편집기를 닫고 Plan B Windows를 다시 시작한 후 편집기를 열어 다시 시도하세요." },
-            { "sProgramsMenu", "프로그램" },
+            { "sQuickLaunch_SaveFailed", "빠른 실행 변경 사항이 저장되지 않았습니다. 디스크 공간과 프로필 접근 권한을 확인한 후 다시 시도하세요. 필요하면 유효한 백업을 복원하세요." },
+            { "sQuickLaunch_SaveConflict", "편집 중에 빠른 실행이 변경되어 저장하지 않았습니다. Plan B Windows를 다시 시작한 후 다시 시도하세요." },
+
             { "sPlacesMenu", "이동" },
             { "sPlanBMenu_AboutPlanB", "Plan B Windows에 대하여" },
             { "sPlanBMenu_CheckForUpdates", "새로운 업데이트 확인" },
@@ -3415,35 +3330,35 @@ namespace PlanBDesktop.Common.Localization
             { "sInterface_MoveDown", "아래로" },
             { "sInterface_MoveUp", "위로" },
             { "sAppGrabber", "앱 그래버" },
-            { "sAppGrabber_PleaseWait", "Plan B Windows가 앱을 찾을 동안 잠시 기다려 주십시오..." },
-            { "sAppGrabber_Page1Title", "Plan B Windows가 컴퓨터에 설치된 다음 프로그램들을 발견했습니다." },
-            { "sAppGrabber_Page1Line1", "Plan B Windows가 프로그램 메뉴에 저장하기를 원하는 프로그램을 왼쪽으로 드래그하십시오. 프로그램을 이 메뉴에서 제외하려면 오른쪽으로 드래그하십시오." },
-            { "sAppGrabber_Page1Line2", "Plan B Windows는 프로그램 메뉴에 유용할 수 있는 프로그램이 미리 선택되어 있습니다. 언제든지 이 메뉴에서 프로그램을 추가하거나 제거하려면 Plan B Windows 메뉴에서 앱 그래버를 실행하거나 항목을 메뉴로 드래그하십시오." },
-            { "sAppGrabber_ProgramsMenuItems", "프로그램 메뉴 항목" },
-            { "sAppGrabber_InstalledApplications", "설치된 프로그램" },
-            { "sAppGrabber_Page2Title", "카테고리" },
-            { "sAppGrabber_Page2Line1", "카테고리를 사용하면 카테고리별로 프로그램을 그룹화 하여 더 쉽게 찾을 수 있습니다. 완료되면 프로그램 메뉴를 통해 카테고리 및 프로그램을 추가,  제거 또는 편집할 수 있습니다. 편의를 위해 Plan B Windows 메뉴에서 앱 그래버를 실행할 수도 있습니다." },
-            { "sAppGrabber_Page2Line2", "Tip: 작업 표시줄 버튼은 여기에서 설정한 카테고리별로 그룹화됩니다." },
-            { "sAppGrabber_Page2Directions", "사용 방법:" },
-            { "sAppGrabber_Page2Directions1", "프로그램을 원하는 카테고리로 드래그합니다." },
-            { "sAppGrabber_Page2Directions2", "추가 버튼을 클릭하여 새 카테고리를 추가합니다." },
-            { "sAppGrabber_Page2Directions3", "카테고리에서 X 버튼을 클릭하여 삭제합니다. (삭제된 카테고리의 프로그램은 분류되지 않습니다.)" },
-            { "sAppGrabber_Page2Directions4", "이름을 바꾸려면 카테고리를 우클릭합니다." },
-            { "sAppGrabber_Page2Directions5", "분류가 필요한 프로그램만 표시하려면 \"접기\" 버튼을 클릭하십시오." },
-            { "sAppGrabber_Page2Directions6", "빠른 실행 카테고리에 배치된 항목은 Plan B Windows 작업 표시줄의 빠른 실행 영역에 나타납니다. 여기에 배치된 항목은 프로그램 메뉴에서 제거되지 않습니다. 항목을 제거하려면 빠른 실행 카테고리에서 끌어냅니다. " },
-            { "sAppGrabber_ProgramCategories", "프로그램 카테고리" },
-            { "sAppGrabber_Hide", "접기" },
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
             { "sAppGrabber_QuickLaunch", "빠른 실행" },
             { "sAppGrabber_Uncategorized", "분류되지 않음" },
             { "sAppGrabber_All", "전체" },
             { "sAppGrabber_Untitled", "무제" },
-            { "sAppGrabber_Category_Accessories", "부가" },
-            { "sAppGrabber_Category_Productivity", "생산성" },
-            { "sAppGrabber_Category_Development", "개발" },
-            { "sAppGrabber_Category_Graphics", "그래픽" },
-            { "sAppGrabber_Category_Media", "미디어" },
-            { "sAppGrabber_Category_Internet", "인터넷" },
-            { "sAppGrabber_Category_Games", "게임" },
+
+
+
+
+
+
+
             { "sRun_Title", "실행" },
             { "sRun_Info", "프로그램,  폴더,  문서 또는 인터넷 주소를 입력하면 Plan B Windows가 실행합니다." },
             { "sExitPlanB_Title", "정말로 Plan B Windows를 종료하시겠습니까?" },
@@ -3458,9 +3373,9 @@ namespace PlanBDesktop.Common.Localization
             { "sShutDown_Title", "정말로 시스템 종료하시겠습니까?" },
             { "sShutDown_Info", "저장하지 않은 모든 문서가 손실되고 시스템 종료됩니다." },
             { "sShutDown_ShutDown", "시스템 종료" },
-            { "sProgramsMenu_Empty", "선택된 프로그램이 없습니다. 시작하려면 앱 그래버를 여십시오!" },
+
             { "sProgramsMenu_UninstallAProgram", "프로그램 제거" },
-            { "sProgramsMenu_RemoveFromMenu", "목록에서 제거" },
+
             { "sProgramsMenu_RemoveTitle", "목록에서 이 앱을 제거하시겠습니까?" },
             { "sProgramsMenu_RemoveInfo", "\"{0}\"은(는) {1} 목록에서 제거됩니다. 이것은 프로그램을 제거하지 않습니다." },
             { "sProgramsMenu_AlwaysAdminTitle", "항상 관리자 권한으로 실행하시겠습니까?" },
@@ -3468,15 +3383,15 @@ namespace PlanBDesktop.Common.Localization
             { "sProgramsMenu_Remove", "제거" },
             { "sProgramsMenu_UWPInfo", "이것은 Universal Windows Platform (UWP) 응용 프로그램입니다." },
             { "sProgramsMenu_AddToQuickLaunch", "빠른 실행에 추가" },
-            { "sProgramsMenu_ChangeCategory", "카테고리 변경" },
-            { "sProgramsMenu_AddToNewCategory", "새로운 카테고리에 추가 " },
-            { "sProgramsMenu_AddCategoryTitle", "새로운 카테고리 추가" },
-            { "sProgramsMenu_AddCategoryInfo", "카테고리 이름 입력:" },
-            { "sProgramsMenu_DeleteCategoryTitle", "\"{0}\"을(를) 삭제할까요?" },
-            { "sProgramsMenu_DeleteCategoryInfo", "\"{0}\" 카테고리를 삭제하시겠습니까? 이 카테고리의 앱은 프로그램 메뉴의 \"{1}\" 카테고리에서 계속 액세스할 수 있습니다." },
+
+
+
+
+
+
             { "sProgramsMenu_RenameTitle", "이름 바꾸기 \"{0}\"" },
             { "sProgramsMenu_RenameAppInfo", "이 앱의 새로운 이름을 입력하세요:" },
-            { "sProgramsMenu_RenameCategoryInfo", "이 카테고리의 새로운 이름을 입력하세요:" },
+
             { "sStacks_Tooltip", "쉽게 접근할 수 있도록 여기로 폴더를 드래그하십시오." },
             { "sStacks_OpenInNewWindow", "새 창에서 열기" },
             { "sStacks_Remove", "제거" },
@@ -3528,7 +3443,6 @@ namespace PlanBDesktop.Common.Localization
             { "sSettings_General_ShowFileExtensions", "파일 확장자 표시" },
             { "sSettings_General_ForceSoftwareRendering", "강제 소프트웨어 렌더링" },
             { "sSettings_General_FileManager", "파일 관리자:" },
-            { "sSettings_MenuBar_DefaultProgramsCategory", "기본 프로그램 카테고리:" },
             { "sSettings_MenuBar_EnableMenuBarShadow", "메뉴바 그림자 활성화" },
             { "sSettings_MenuBar_NotificationArea", "알림 영역" },
             { "sSettings_MenuBar_EnableNotificationArea", "알림 영역 활성화" },
@@ -3542,9 +3456,6 @@ namespace PlanBDesktop.Common.Localization
             { "sSettings_MenuBar_EnableMenuBarBlur", "메뉴바 뒤 블러 활성화" },
             { "sSettings_MenuBar_EnableMenuBarMultiMon", "멀티 모니터에서 메뉴바 보이기" },
             { "sSettings_MenuBar_ShowHibernate", "Plan B Windows 메뉴에서 절전 모드 보이기" },
-            { "sSettings_MenuBar_ProgramsMenuLayout", "프로그램 메뉴 레이아웃:" },
-            { "sSettings_MenuBar_ProgramsMenuLayoutRight", "오른쪽 탭" },
-            { "sSettings_MenuBar_ProgramsMenuLayoutLeft", "왼쪽 탭" },
             { "sSettings_MenuBar_MenuExtras", "메뉴바 항목" },
             { "sSettings_MenuBar_EnableMenuExtraVolume", "볼륨" },
             { "sSettings_MenuBar_EnableMenuExtraClock", "시계" },
@@ -3582,8 +3493,6 @@ namespace PlanBDesktop.Common.Localization
             { "sWelcome_MenuBarText", "Plan B Windows의 메뉴바에는 컴퓨터를 제어하는 데 필요한 모든 것이 포함되어 있습니다." },
             { "sWelcome_MenuBarSec1Heading", "Plan B Windows 메뉴" },
             { "sWelcome_MenuBarSec1Text", "설정 변경,  로그아웃,  재시작 또는 시스템 종료 그리고 기타 시스템 작업들을 할 수 있습니다.." },
-            { "sWelcome_MenuBarSec2Heading", "프로그램" },
-            { "sWelcome_MenuBarSec2Text", "애플리케이션을 시작하고 구성합니다. 이 둘러보기가 끝나면 앱 그래버가 열리고 포함할 앱을 선택하고 카테고리로 구성할 수 있습니다." },
             { "sWelcome_MenuBarSec3Heading", "열기" },
             { "sWelcome_MenuBarSec3Text", "문서,  다운로드,  음악,  사진,  내 PC,  휴지통과 같은 중요한 폴더를 엽니다." },
             { "sWelcome_MenuBarSec4Heading", "스택" },
@@ -3594,7 +3503,7 @@ namespace PlanBDesktop.Common.Localization
             { "sWelcome_MenuBarSec6Text", "파일,  폴더,  시스템 설정 등을 찾을 수 있습니다." },
             { "sWelcome_TaskbarText", "Plan B Windows는 기존 작업 표시줄을 생산성을 극대화하는 더 스마트한 작업 표시줄로 변경했습니다." },
             { "sWelcome_TaskbarSec1Heading", "빠른 실행 영역" },
-            { "sWelcome_TaskbarSec1Text", "작업 표시줄에 고정된 항목이 Plan B Windows 빠른 실행에 추가되었습니다. 프로그램을 드래그하거나 앱 그래버를 사용하여 더 많은 앱을 추가하여 빠르게 실행할 수 있습니다." },
+            { "sWelcome_TaskbarSec1Text", "작업 표시줄에 고정된 항목이 Plan B Windows 빠른 실행에 추가되었습니다." },
             { "sWelcome_TaskbarSec2Heading", "분류된 창" },
             { "sWelcome_TaskbarSec2Text", "작업 표시줄의 열린 창은 이제 프로그램 메뉴를 분류하기 위해 선택한 것과 동일한 방식으로 구성됩니다. 이제 모든 관련 작업이 그룹화되어 빠르고 쉽게 사용할 수 있습니다." },
             { "sWelcome_TaskbarSec3Heading", "작업 목록" },
@@ -3608,9 +3517,9 @@ namespace PlanBDesktop.Common.Localization
             { "sDesktop_DeleteTitle", "Biztos törölni akarja?" },
             { "sDesktop_DeleteInfo", "\"{0}\" a kukába lesz helyezve." },
 
-            { "sProgramsMenu_SaveFailed", "A menü nem lett mentve. A korábbi menü változatlan. Ellenőrizze a szabad lemezterületet és a profil elérhetőségét, majd próbálja újra. Szükség esetén állítson vissza érvényes mentést." },
-            { "sProgramsMenu_SaveConflict", "A menü szerkesztés közben megváltozott. Nem történt mentés. Zárja be a szerkesztőt, indítsa újra a Plan B Windows rendszert, és nyissa meg újra a szerkesztőt." },
-            { "sProgramsMenu", "Programok" },
+            { "sQuickLaunch_SaveFailed", "A gyorsindítás módosításai nem lettek mentve. Ellenőrizze a szabad lemezterületet és a profil elérhetőségét, majd próbálja újra. Szükség esetén állítson vissza érvényes mentést." },
+            { "sQuickLaunch_SaveConflict", "A gyorsindítás szerkesztés közben megváltozott. Nem történt mentés. Indítsa újra a Plan B Windows rendszert, és próbálja újra." },
+
             { "sPlacesMenu", "Helyek" },
             { "sPlanBMenu_AboutPlanB", "A Plan B Windows-ról" },
             { "sPlanBMenu_CheckForUpdates", "Frissítések keresése" },
@@ -3651,35 +3560,35 @@ namespace PlanBDesktop.Common.Localization
             { "sInterface_MoveDown", "Mozgatás le" },
             { "sInterface_MoveUp", "Mozgatás fel" },
             { "sAppGrabber", "Alkalmazás kereső" },
-            { "sAppGrabber_PleaseWait", "Kérem várjon, amíg a Plan B Windows alkalmazásokat keres..." },
-            { "sAppGrabber_Page1Title", "Az alábbi alkalmazásokat taláta a Plan B Windows a számítógépre telepítve." },
-            { "sAppGrabber_Page1Line1", "Húzza át az alkalmazásokat bal oldalra, melyeket a Programok menüben szeretne látni. Ha el szeretné valamelyiket távolítani, húzza a jobb oldalra." },
-            { "sAppGrabber_Page1Line2", "Kiválasztottuk az alkalmazásokat, melyek hasznosak lehetnek a Program menüben. Ha bármikor hozzáadna vagy eltávolítana erről a menüről, indítsa el az Alkalmazás keresőt vagy egyszerűen húzzon ide elemeket." },
-            { "sAppGrabber_ProgramsMenuItems", "Programok menü tartalma" },
-            { "sAppGrabber_InstalledApplications", "Telepített alkalmazások" },
-            { "sAppGrabber_Page2Title", "Kategóriák" },
-            { "sAppGrabber_Page2Line1", "A kategóriák lehetővé teszik az alkalmazások csoportba rendezését, hogy könnyebben megtalálhatóak legyenek. Miután elkészült, a Programok menüben egyszerűen adhat hozzá, vehet el vagy szerkesztheti ezeket. A későbbiekben ismételten használhatja az Alkalmazás keresőt, ha szükséges." },
-            { "sAppGrabber_Page2Line2", "Tipp: A tálca gombok is csoportosítva lesznek az itt létrehozott csoportok alapján." },
-            { "sAppGrabber_Page2Directions", "Lehetőségek:" },
-            { "sAppGrabber_Page2Directions1", "Fogd és vidd módszerrrel áthúzhatja az alkalamazást a kategóriák között." },
-            { "sAppGrabber_Page2Directions2", "A plusz gombbal adhat hozzá kategóriát." },
-            { "sAppGrabber_Page2Directions3", "Az X gombbal törölheti a kategóriát. (A törölt kategória alkalmazásai kategória nélküliek lesznek.)" },
-            { "sAppGrabber_Page2Directions4", "Jobb gomkbbal átnevezheti az kategóriát." },
-            { "sAppGrabber_Page2Directions5", "Az \"Összecsukás\" gombbal rejtheti el a nem kategorizált alkalmazásokat." },
-            { "sAppGrabber_Page2Directions6", "A Gyorsíndítás kategóriában lévő alkalmazások a tálca gyorsindítás területén jelennek meg. Ezek az elemek a Programok menüben továbbra is megjelennek. Eltávolításhoz húzza az elemet a kategórián kívülre." },
-            { "sAppGrabber_ProgramCategories", "Program kategóriák" },
-            { "sAppGrabber_Hide", "Összecsukás" },
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
             { "sAppGrabber_QuickLaunch", "Gyorsindítás" },
             { "sAppGrabber_Uncategorized", "Nincs kategorizálva" },
             { "sAppGrabber_All", "Mind" },
             { "sAppGrabber_Untitled", "Névtelen" },
-            { "sAppGrabber_Category_Accessories", "Kiegészítők" },
-            { "sAppGrabber_Category_Productivity", "Termelékenység" },
-            { "sAppGrabber_Category_Development", "Fejlesztés" },
-            { "sAppGrabber_Category_Graphics", "Grafika" },
-            { "sAppGrabber_Category_Media", "Média" },
-            { "sAppGrabber_Category_Internet", "Internet" },
-            { "sAppGrabber_Category_Games", "Játékok" },
+
+
+
+
+
+
+
             { "sRun_Title", "Futtatás" },
             { "sRun_Info", "Írja be a program, mappa, dokumentum vagy az internetes lap nevét és a Plan B Windows megnyitja önnek." },
             { "sExitPlanB_Title", "Biztos kilép a Plan B Windows-ból?" },
@@ -3694,9 +3603,9 @@ namespace PlanBDesktop.Common.Localization
             { "sShutDown_Title", "Biztos leállítja a gépet?" },
             { "sShutDown_Info", "Az el nem mentett dokumentumai elvesznek a leállítás után." },
             { "sShutDown_ShutDown", "Leállítás" },
-            { "sProgramsMenu_Empty", "Nincs még program kiválasztva. Nyissa meg az Alkalmazás keresőt! " },
+
             { "sProgramsMenu_UninstallAProgram", "Program eltávolítása" },
-            { "sProgramsMenu_RemoveFromMenu", "Levétel a listáról" },
+
             { "sProgramsMenu_RemoveTitle", "Eltávolítja az alkalmazást a listáról?" },
             { "sProgramsMenu_RemoveInfo", "\"{0}\" el lesz távolítva a(z) {1} listáról. Ezzel a programot nem törli le." },
             { "sProgramsMenu_AlwaysAdminTitle", "Mindig rendszergazdaként futtatja?" },
@@ -3704,15 +3613,15 @@ namespace PlanBDesktop.Common.Localization
             { "sProgramsMenu_Remove", "Eltávolítás" },
             { "sProgramsMenu_UWPInfo", "Ez egy Univerzális Windows Platform (UWP) alkalmazás." },
             { "sProgramsMenu_AddToQuickLaunch", "Hozzáadás a gyorsindításhoz." },
-            { "sProgramsMenu_ChangeCategory", "Kategória váltása" },
-            { "sProgramsMenu_AddToNewCategory", "Hozzáadás új kategóriához..." },
-            { "sProgramsMenu_AddCategoryTitle", "Új kategória hozzáadása" },
-            { "sProgramsMenu_AddCategoryInfo", "Írja be az új kategória nevét:" },
-            { "sProgramsMenu_DeleteCategoryTitle", "\"{0}\" törlése?" },
-            { "sProgramsMenu_DeleteCategoryInfo", "Biztos törli a(z)  \"{0}\" kategóriát? Az alkalmazások továbbra is hozzáférhetőek lesznek a \"{1}\" kategóriában a Programok menüben." },
+
+
+
+
+
+
             { "sProgramsMenu_RenameTitle", "\"{0}\" átnevezése" },
             { "sProgramsMenu_RenameAppInfo", "Írja be az alkalmazás új nevét:" },
-            { "sProgramsMenu_RenameCategoryInfo", "Írja be a kategória új nevét:" },
+
             { "sStacks_Tooltip", "A könnyű hozzáféréshez húzza ide a fájlokat." },
             { "sStacks_OpenInNewWindow", "Megnyitás új ablakban" },
             { "sStacks_Remove", "Eltávolítás" },
@@ -3764,7 +3673,6 @@ namespace PlanBDesktop.Common.Localization
             { "sSettings_General_ShowFileExtensions", "Fájlkiterjesztések mutatása" },
             { "sSettings_General_ForceSoftwareRendering", "Szoftveres ábrázolás erőltetése" },
             { "sSettings_General_FileManager", "Fájlkezelő:" },
-            { "sSettings_MenuBar_DefaultProgramsCategory", "Alapértelmezett program kategóriák:" },
             { "sSettings_MenuBar_EnableMenuBarShadow", "Menü árnyék engedélyezése" },
             { "sSettings_MenuBar_NotificationArea", "Értesítési terület" },
             { "sSettings_MenuBar_EnableNotificationArea", "Értesítési terület engedélyezése" },
@@ -3778,9 +3686,6 @@ namespace PlanBDesktop.Common.Localization
             { "sSettings_MenuBar_EnableMenuBarBlur", "A menüsor mögötti elmosási effektus." },
             { "sSettings_MenuBar_EnableMenuBarMultiMon", "A menüsort mutassa minden monitoron" },
             { "sSettings_MenuBar_ShowHibernate", "A hibernálás mutatása a Plan B Windows menüben" },
-            { "sSettings_MenuBar_ProgramsMenuLayout", "Programok menü szerkezete:" },
-            { "sSettings_MenuBar_ProgramsMenuLayoutRight", "Fülek a jobb oldalon" },
-            { "sSettings_MenuBar_ProgramsMenuLayoutLeft", "Fülek a bal oldalon" },
             { "sSettings_MenuBar_MenuExtras", "Menüsor elemek" },
             { "sSettings_MenuBar_EnableMenuExtraVolume", "Hangerő" },
             { "sSettings_MenuBar_EnableMenuExtraClock", "Óra" },
@@ -3803,7 +3708,6 @@ namespace PlanBDesktop.Common.Localization
             { "sSettings_Taskbar_MiddleClickNewWindow", "Új ablak nyitása" },
             { "sSettings_Taskbar_MiddleClickCloseWindow", "Ablak bezárása" },
             { "sSettings_Taskbar_GroupBy", "Ablakok csoportosítása:" },
-            { "sSettings_Taskbar_GroupByProgramsMenuCategory", "Programok menü kategóriái szerint" },
             { "sSettings_Taskbar_GroupByApplication", "Alkalmazás" },
             { "sSettings_Taskbar_GroupByApplicationCombined", "Alkalmazás (kombinált)" },
             { "sSettings_Taskbar_ShowBadges", "Érmék mutatása" },
@@ -3822,8 +3726,6 @@ namespace PlanBDesktop.Common.Localization
             { "sWelcome_MenuBarText", "A Plan B Windows menüsor tartalmazza a számítógép irányításához szükséges parancsokat." },
             { "sWelcome_MenuBarSec1Heading", "Plan B Windows menü" },
             { "sWelcome_MenuBarSec1Text", "Megváltoztathatja a beállításokat, kijelentkezhet, újraindíthatja és leállíthatja a számítógépet egyéb más funkciók mellett." },
-            { "sWelcome_MenuBarSec2Heading", "Programok" },
-            { "sWelcome_MenuBarSec2Text", "Innen indíthatja el az alkalmazásokat és csoportosíthatja őket. Az ismertető után az Alkalmazás kereső fog megnyílni, hogy felvehesse és átszervezze az alkalmazásait." },
             { "sWelcome_MenuBarSec3Heading", "Helyek" },
             { "sWelcome_MenuBarSec3Text", "Fontosabb mappákat használhat, mint a Dokumentumok, a Letöltések, a Zene, a Képek, a Sajátgép és a Lomtár." },
             { "sWelcome_MenuBarSec4Heading", "Csoportok" },
@@ -3834,7 +3736,7 @@ namespace PlanBDesktop.Common.Localization
             { "sWelcome_MenuBarSec6Text", "Kereshet a fájlok, mappák, rendszer beállítások és egyebek között." },
             { "sWelcome_TaskbarText", "A Plan B Windows lecserélte a tálcát egy okosabb változatra, ezáltal növelve a hatékonyságot." },
             { "sWelcome_TaskbarSec1Heading", "Gyorsindítási terület" },
-            { "sWelcome_TaskbarSec1Text", "A Windows tálcához rögzített elemeket a Plan B Windows automatikusan a gyorsíndítás elemeihez adja hozzá. Húzza ide az ikonokat vagy használja az Alkalmazás keresőt további programok hozzáadásához." },
+            { "sWelcome_TaskbarSec1Text", "A Windows tálcához rögzített elemeket a Plan B Windows automatikusan a gyorsíndítás elemeihez adja hozzá." },
             { "sWelcome_TaskbarSec2Heading", "Ablakok kategorizálása" },
             { "sWelcome_TaskbarSec2Text", "A megnyitott ablakok csoportosítása hasonló a Programok menü kategorizálásához. Az összes kapcsolódó ablak csoportosítva van a könnyebb hozzáférés érdekében." },
             { "sWelcome_TaskbarSec3Heading", "Feladat lista" },
@@ -3853,9 +3755,9 @@ namespace PlanBDesktop.Common.Localization
             { "sSettings_PreferenceRejected", "Nastavitev ni bila spremenjena. Poskusite drugo izbiro." },
             { "sSettings_ConfigurationApplyFailed", "Nastavitev ni bilo mogoče uporabiti. Odpravite spor in jih znova naložite." },
             { "sSettings_ConfigurationReload", "Znova naloži nastavitve" },
-            { "sProgramsMenu_SaveFailed", "Meni ni bil shranjen. Prejšnji meni je ohranjen. Preverite prostor na disku in dostop do profila ter poskusite znova. Po potrebi obnovite veljavno varnostno kopijo." },
-            { "sProgramsMenu_SaveConflict", "Meni se je med urejanjem spremenil. Nič ni bilo shranjeno. Zaprite urejevalnik, znova zaženite Plan B Windows in odprite urejevalnik za ponoven poskus." },
-            { "sProgramsMenu", "Programi" },
+            { "sQuickLaunch_SaveFailed", "Spremembe hitrega zagona niso bile shranjene. Preverite prostor na disku in dostop do profila ter poskusite znova. Po potrebi obnovite veljavno varnostno kopijo." },
+            { "sQuickLaunch_SaveConflict", "Hitri zagon se je med urejanjem spremenil. Nič ni bilo shranjeno. Znova zaženite Plan B Windows in poskusite znova." },
+
             { "sPlacesMenu", "Kraji" },
             { "sPlanBMenu_AboutPlanB", "O Plan B Windows" },
             { "sPlanBMenu_CheckForUpdates", "Preveri za posodobitvami" },
@@ -3897,35 +3799,35 @@ namespace PlanBDesktop.Common.Localization
             { "sInterface_MoveUp", "Premakni navzgor" },
             { "sInterface_Dismiss", "Zavrzi" },
             { "sAppGrabber", "App Grabber" },
-            { "sAppGrabber_PleaseWait", "Počakajte, da Plan B Windows najde vaše aplikacije ..." },
-            { "sAppGrabber_Page1Title", "Plan B Windows je na vašem računalniku našel naslednje aplikacije." },
-            { "sAppGrabber_Page1Line1", "Aplikacije, ki jih želite shraniti v Plan B Windows, povlecite v meni Programi na levo. Če ne želite, da bi bile aplikacije v tem meniju, jih povlecite na desno." },
-            { "sAppGrabber_Page1Line2", "Plan B Windows ima vnaprej izbral aplikacije, ki bi lahko bile uporabne za vaš meni Programi. Če želite kadar koli dodati ali odstraniti aplikacije iz tega menija, zaženite App Grabber iz menija Plan B Windows ali preprosto povlecite elemente v meni." },
-            { "sAppGrabber_ProgramsMenuItems", "Elementi menija Programi" },
-            { "sAppGrabber_InstalledApplications", "Nameščene aplikacije" },
-            { "sAppGrabber_Page2Title", "Kategorije" },
-            { "sAppGrabber_Page2Line1", "Kategorije vam omogočajo združevanje aplikacij po vrsti, da jih je lažje najti. Ko končate, lahko kategorije in aplikacije dodajate, odstranjujete ali urejate v samem meniju Programi. Za udobje lahko App Grabber zaženete tudi v meniju Plan B Windows." },
-            { "sAppGrabber_Page2Line2", "Namig: Gumbi opravilne vrstice bodo prav tako združeni po kategorijah, ki jih nastavite tukaj." },
-            { "sAppGrabber_Page2Directions", "Navodila:" },
-            { "sAppGrabber_Page2Directions1", "Povlecite in spustite aplikacije v želene kategorije." },
-            { "sAppGrabber_Page2Directions2", "Kliknite gumb plus, da dodate novo kategorijo." },
-            { "sAppGrabber_Page2Directions3", "Kliknite gumb X na kategoriji, da jo izbrišete. (Aplikacije v izbrisani kategoriji bodo postale nerazvrščene.)" },
-            { "sAppGrabber_Page2Directions4", "Z desno miškino tipko kliknite kategorijo, da jo preimenujete." },
-            { "sAppGrabber_Page2Directions5", "Kliknite na gumb \"Strni\" za prikaz programov, kateri potrebujejo kategorizacijo." },
-            { "sAppGrabber_Page2Directions6", "Elementi, ki so postavljeni v kategorijo Hitri zagon, se bodo prikazali v območju za hitri zagon v opravilni vrstici Plan B Windows. Elementi, ki so postavljeni tukaj, ne bodo odstranjeni iz menija Programi. Če želite odstraniti element, ga povlecite iz kategorije Hitri zagon." },
-            { "sAppGrabber_ProgramCategories", "Kategorije programov" },
-            { "sAppGrabber_Hide", "Strni" },
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
             { "sAppGrabber_QuickLaunch", "Hitri zagon" },
             { "sAppGrabber_Uncategorized", "Nekategorizirano" },
             { "sAppGrabber_All", "Vse" },
             { "sAppGrabber_Untitled", "Neimenovano" },
-            { "sAppGrabber_Category_Accessories", "Dodatki" },
-            { "sAppGrabber_Category_Productivity", "Produktivnost" },
-            { "sAppGrabber_Category_Development", "Razvijanje" },
-            { "sAppGrabber_Category_Graphics", "Grafika" },
-            { "sAppGrabber_Category_Media", "Večpredstavnost" },
-            { "sAppGrabber_Category_Internet", "Splet" },
-            { "sAppGrabber_Category_Games", "Igre" },
+
+
+
+
+
+
+
             { "sRun_Title", "Zaženi" },
             { "sRun_Info", "Vnesite ime programa, mape, dokumenta ali internetnega vira in Plan B Windows ga bo za vas odprl." },
             { "sExitPlanB_Title", "Ste prepričani, da želite zapustiti Plan B Windows?" },
@@ -3940,9 +3842,9 @@ namespace PlanBDesktop.Common.Localization
             { "sShutDown_Title", "Ste prepričani, da želite zdaj zaustaviti računalnik?" },
             { "sShutDown_Info", "Izgubili boste vse neshranjene dokumente in računalnik se bo izklopil." },
             { "sShutDown_ShutDown", "Zaustavi" },
-            { "sProgramsMenu_Empty", "Izbran še ni noben program. Za začetek odprite App Grabber!" },
+
             { "sProgramsMenu_UninstallAProgram", "Odstranitev programa" },
-            { "sProgramsMenu_RemoveFromMenu", "Odstrani s seznama" },
+
             { "sProgramsMenu_RemoveTitle", "Želite odstraniti to aplikacijo s seznama?" },
             { "sProgramsMenu_RemoveInfo", "\"{0}\" bo odstranjen s seznama {1}. S tem se program ne bo odstranil." },
             { "sProgramsMenu_AlwaysAdminTitle", "Vedno zaženi kot skrbnik?" },
@@ -3950,15 +3852,15 @@ namespace PlanBDesktop.Common.Localization
             { "sProgramsMenu_Remove", "Odstrani" },
             { "sProgramsMenu_UWPInfo", "To je aplikacija univerzalne platforme Windows (UWP)." },
             { "sProgramsMenu_AddToQuickLaunch", "Dodaj v hitri zagon" },
-            { "sProgramsMenu_ChangeCategory", "Spremeni kategorijo" },
-            { "sProgramsMenu_AddToNewCategory", "Dodaj v novo kategorijo ..." },
-            { "sProgramsMenu_AddCategoryTitle", "Dodaj novo kategorijo" },
-            { "sProgramsMenu_AddCategoryInfo", "Vnesite ime za kategorijo:" },
-            { "sProgramsMenu_DeleteCategoryTitle", "Izbriši \"{0}\"?" },
-            { "sProgramsMenu_DeleteCategoryInfo", "Ali ste prepričani, da želite izbrisati kategorijo \"{0}\"? Aplikacije v tej kategoriji bodo še vedno dostopne iz kategorije \"{1}\" v meniju Programi." },
+
+
+
+
+
+
             { "sProgramsMenu_RenameTitle", "Preimenuj \"{0}\"" },
             { "sProgramsMenu_RenameAppInfo", "Vnesite novo ime za to aplikacijo:" },
-            { "sProgramsMenu_RenameCategoryInfo", "Vnesite novo ime za to kategorijo:" },
+
             { "sStacks_Tooltip", "Za lažji dostop mape povlecite sem." },
             { "sStacks_OpenInNewWindow", "Odpri v novem oknu" },
             { "sStacks_Remove", "Odstrani" },
@@ -4010,7 +3912,6 @@ namespace PlanBDesktop.Common.Localization
             { "sSettings_General_ShowFileExtensions", "Prikaži končnice datotek" },
             { "sSettings_General_ForceSoftwareRendering", "Vsili programsko upodabljanje" },
             { "sSettings_General_FileManager", "Upravitelj datotek:" },
-            { "sSettings_MenuBar_DefaultProgramsCategory", "Kategorija privzetih programov:" },
             { "sSettings_MenuBar_EnableMenuBarAutoHide", "Samodejno skrivanje menijske vrstice" },
             { "sSettings_MenuBar_EnableMenuBarShadow", "Omogoči senco menijske vrstice" },
             { "sSettings_MenuBar_MenuBarEdge", "Položaj menijske vrstice:" },
@@ -4027,9 +3928,6 @@ namespace PlanBDesktop.Common.Localization
             { "sSettings_MenuBar_EnableMenuBarMultiMon", "Prikaz menijske vrstice na več monitorjih" },
             { "sSettings_MenuBar_ShowHibernate", "Prikaži možnost hibernacije v meniju Plan B Windows" },
             { "sSettings_MenuBar_ShowStacksRemovableDrives", "Prikaži odstranljive pogone" },
-            { "sSettings_MenuBar_ProgramsMenuLayout", "Razporeditev menija programov:" },
-            { "sSettings_MenuBar_ProgramsMenuLayoutRight", "Zavihki na desni" },
-            { "sSettings_MenuBar_ProgramsMenuLayoutLeft", "Zavihki na levi" },
             { "sSettings_MenuBar_MenuExtras", "Elementi menijske vrstice" },
             { "sSettings_MenuBar_EnableMenuExtraVolume", "Glasnost" },
             { "sSettings_MenuBar_EnableMenuExtraClock", "Ura" },
@@ -4052,7 +3950,6 @@ namespace PlanBDesktop.Common.Localization
             { "sSettings_Taskbar_MiddleClickNewWindow", "Odpri novo okno" },
             { "sSettings_Taskbar_MiddleClickCloseWindow", "Zapri okno" },
             { "sSettings_Taskbar_GroupBy", "Združi okna po:" },
-            { "sSettings_Taskbar_GroupByProgramsMenuCategory", "Kategorija menija Programi" },
             { "sSettings_Taskbar_GroupByApplication", "Aplikacija" },
             { "sSettings_Taskbar_GroupByApplicationCombined", "Aplikacije(kombinirane)" },
             { "sSettings_Taskbar_ShowBadges", "Prikaži značke" },
@@ -4076,8 +3973,6 @@ namespace PlanBDesktop.Common.Localization
             { "sWelcome_MenuBarText", "Meni Plan B Windows vsebuje vse, kar potrebujete za upravljanje računalnika." },
             { "sWelcome_MenuBarSec1Heading", "Meni Plan B Windows" },
             { "sWelcome_MenuBarSec1Text", "Spreminjajte nastaviteve, odjavite se, ponovno zaženite ali pa zaustavite računalnik in druga sistemska opravila." },
-            { "sWelcome_MenuBarSec2Heading", "Programi" },
-            { "sWelcome_MenuBarSec2Text", "Zaženite in organizirajte svoje aplikacije. Po tej predstavitvi se bo odprl App Grabber, ki vam bo omogočil izbiro aplikacij, ki jih želite vključiti, in njihovo organiziranje v kategorije." },
             { "sWelcome_MenuBarSec3Heading", "Kraji" },
             { "sWelcome_MenuBarSec3Text", "Odprite pomembne mape, kot so Dokumenti, Prenosi, Glasba, Slike, Ta računalnik in Koš." },
             { "sWelcome_MenuBarSec4Heading", "Skladi" },
@@ -4088,14 +3983,13 @@ namespace PlanBDesktop.Common.Localization
             { "sWelcome_MenuBarSec6Text", "Poiščite datoteke, mape, sistemske nastavitve in drugo." },
             { "sWelcome_TaskbarText", "Plan B Windows je vašo opravilno vrstico zamenjal s pametnejšo, ki poveča vašo produktivnost." },
             { "sWelcome_TaskbarSec1Heading", "Območje za hitri zagon" },
-            { "sWelcome_TaskbarSec1Text", "Elementi, pripeti v opravilno vrstico sistema Windows, so bili dodani v hitri zagon programa Plan B Windows. Povlecite programe ali uporabite orodje App Grabber, da dodate več aplikacij v hitri zagon." },
+            { "sWelcome_TaskbarSec1Text", "Elementi, pripeti v opravilno vrstico sistema Windows, so bili dodani v hitri zagon programa Plan B Windows." },
             { "sWelcome_TaskbarSec2Heading", "Kategorizirana okna" },
             { "sWelcome_TaskbarSec2Text", "Odprta okna v opravilni vrstici so zdaj organizirana na enak način, kot ste izbrali kategorizacijo v meniju Programi. Zdaj so vsa vaša povezana opravila združena za hitro in enostavno uporabo." },
             { "sWelcome_TaskbarSec3Heading", "Seznam opravil" },
             { "sWelcome_TaskbarSec3Text", "Veliko odprtih oken? Seznam opravil prikazuje vaša okna v meniju, tako da lahko preprosto preklopite na tisto, ki ga iščete. V tem meniju lahko odprete tudi pogled opravil sistema Windows 10." },
             { "sCommand_OpenFile", "Odpri datoteko" },
             { "sCommand_OpenLocation", "Odpri lokacijo" },
-            { "sCommand_AddToPrograms", "Dodaj v meni programov" },
             { "sCommand_AddToQuickLaunch", "Dodaj v hitri zagon" }
         };
 
@@ -4111,9 +4005,9 @@ namespace PlanBDesktop.Common.Localization
             { "sSettings_PreferenceRejected", "Innstillingen ble ikke endret. Prøv et annet valg." },
             { "sSettings_ConfigurationApplyFailed", "Konfigurasjonen kunne ikke brukes. Løs konflikten og last inn på nytt." },
             { "sSettings_ConfigurationReload", "Last inn konfigurasjonen på nytt" },
-            { "sProgramsMenu_SaveFailed", "Menyen ble ikke lagret. Den forrige menyen er beholdt. Kontroller diskplass og profiltilgang, og prøv igjen. Gjenopprett en gyldig sikkerhetskopi om nødvendig." },
-            { "sProgramsMenu_SaveConflict", "Menyen ble endret under redigering. Ingenting ble lagret. Lukk redigereren, start Plan B Windows på nytt og åpne redigereren for å prøve igjen." },
-            { "sProgramsMenu", "Programmer" },
+            { "sQuickLaunch_SaveFailed", "Endringene i hurtigstart ble ikke lagret. Kontroller diskplass og profiltilgang, og prøv igjen. Gjenopprett en gyldig sikkerhetskopi om nødvendig." },
+            { "sQuickLaunch_SaveConflict", "Hurtigstart ble endret under redigering. Ingenting ble lagret. Start Plan B Windows på nytt og prøv igjen." },
+
             { "sPlacesMenu", "Steder" },
             { "sPlanBMenu_AboutPlanB", "Om Plan B Windows" },
             { "sPlanBMenu_CheckForUpdates", "Se etter oppdateringer" },
@@ -4155,35 +4049,35 @@ namespace PlanBDesktop.Common.Localization
             { "sInterface_MoveUp", "Flytt opp" },
             { "sInterface_Dismiss", "Avvis" },
             { "sAppGrabber", "App Grabber" },
-            { "sAppGrabber_PleaseWait", "Vent mens Plan B Windows finner appene dine..." },
-            { "sAppGrabber_Page1Title", "Plan B Windows har funnet følgende programmer installert på datamaskinen din." },
-            { "sAppGrabber_Page1Line1", "Dra programmer du vil ha i Programmer-menyen til venstre. Dra de du ikke vil ha med til høyre." },
-            { "sAppGrabber_Page1Line2", "Plan B Windows har valgt ut programmer som kan være nyttige i Programmer-menyen. Bruk App Grabber senere for å legge til eller fjerne programmer." },
-            { "sAppGrabber_ProgramsMenuItems", "Programmer-menyelementer" },
-            { "sAppGrabber_InstalledApplications", "Installerte programmer" },
-            { "sAppGrabber_Page2Title", "Kategorier" },
-            { "sAppGrabber_Page2Line1", "Kategorier lar deg gruppere programmer etter type så de er lettere å finne. Du kan senere legge til eller fjerne kategorier fra Programmer-menyen." },
-            { "sAppGrabber_Page2Line2", "Tips: Oppgavelinjeknapper grupperes også etter kategoriene du setter her." },
-            { "sAppGrabber_Page2Directions", "Instruksjoner:" },
-            { "sAppGrabber_Page2Directions1", "Dra og slipp programmer inn i ønskede kategorier." },
-            { "sAppGrabber_Page2Directions2", "Klikk på plusstegnet for å legge til en ny kategori." },
-            { "sAppGrabber_Page2Directions3", "Klikk på X-en på en kategori for å slette den. (Programmer i slettede kategorier blir ukategorisert.)" },
-            { "sAppGrabber_Page2Directions4", "Høyreklikk på en kategori for å gi nytt navn." },
-            { "sAppGrabber_Page2Directions5", "Klikk \"Skjul\" for kun å vise programmer som mangler kategori." },
-            { "sAppGrabber_Page2Directions6", "Elementer i Hurtigstart-kategorien vises i hurtigstartfeltet. De fjernes ikke fra Programmer-menyen. Dra ut for å fjerne." },
-            { "sAppGrabber_ProgramCategories", "Programkategorier" },
-            { "sAppGrabber_Hide", "Skjul" },
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
             { "sAppGrabber_QuickLaunch", "Hurtigstart" },
             { "sAppGrabber_Uncategorized", "Ukategorisert" },
             { "sAppGrabber_All", "Alle" },
             { "sAppGrabber_Untitled", "Uten navn" },
-            { "sAppGrabber_Category_Accessories", "Tilbehør" },
-            { "sAppGrabber_Category_Productivity", "Produktivitet" },
-            { "sAppGrabber_Category_Development", "Utvikling" },
-            { "sAppGrabber_Category_Graphics", "Grafikk" },
-            { "sAppGrabber_Category_Media", "Medier" },
-            { "sAppGrabber_Category_Internet", "Internett" },
-            { "sAppGrabber_Category_Games", "Spill" },
+
+
+
+
+
+
+
             { "sRun_Title", "Kjør" },
             { "sRun_Info", "Skriv inn navnet på programmet, mappen, dokumentet eller Internett-ressursen, så åpner Plan B Windows det for deg." },
             { "sExitPlanB_Title", "Er du sikker på at du vil avslutte Plan B Windows?" },
@@ -4198,9 +4092,9 @@ namespace PlanBDesktop.Common.Localization
             { "sShutDown_Title", "Er du sikker på at du vil slå av nå?" },
             { "sShutDown_Info", "Du mister alle ulagrede dokumenter og datamaskinen slår seg av." },
             { "sShutDown_ShutDown", "Slå av" },
-            { "sProgramsMenu_Empty", "Ingen programmer er valgt ennå. Åpne App Grabber for å komme i gang!" },
+
             { "sProgramsMenu_UninstallAProgram", "Avinstaller et program" },
-            { "sProgramsMenu_RemoveFromMenu", "Fjern fra listen" },
+
             { "sProgramsMenu_RemoveTitle", "Fjerne dette programmet fra listen?" },
             { "sProgramsMenu_RemoveInfo", "\"{0}\" vil bli fjernet fra {1}-listen. Dette avinstallerer ikke programmet." },
             { "sProgramsMenu_AlwaysAdminTitle", "Alltid kjøre som administrator?" },
@@ -4208,15 +4102,15 @@ namespace PlanBDesktop.Common.Localization
             { "sProgramsMenu_Remove", "Fjern" },
             { "sProgramsMenu_UWPInfo", "Dette er et Universal Windows Platform (UWP) program." },
             { "sProgramsMenu_AddToQuickLaunch", "Legg til i Hurtigstart" },
-            { "sProgramsMenu_ChangeCategory", "Endre kategori" },
-            { "sProgramsMenu_AddToNewCategory", "Legg til i ny kategori..." },
-            { "sProgramsMenu_AddCategoryTitle", "Legg til ny kategori" },
-            { "sProgramsMenu_AddCategoryInfo", "Skriv inn et navn for kategorien:" },
-            { "sProgramsMenu_DeleteCategoryTitle", "Slette \"{0}\"?" },
-            { "sProgramsMenu_DeleteCategoryInfo", "Er du sikker på at du vil slette kategorien \"{0}\"? Programmer i denne kategorien vil fortsatt være tilgjengelige under \"{1}\" i Programmer-menyen." },
+
+
+
+
+
+
             { "sProgramsMenu_RenameTitle", "Gi nytt navn til \"{0}\"" },
             { "sProgramsMenu_RenameAppInfo", "Skriv inn et nytt navn for dette programmet:" },
-            { "sProgramsMenu_RenameCategoryInfo", "Skriv inn et nytt navn for denne kategorien:" },
+
             { "sStacks_Tooltip", "Dra mapper hit for enkel tilgang." },
             { "sStacks_OpenInNewWindow", "Åpne i nytt vindu" },
             { "sStacks_Remove", "Fjern" },
@@ -4268,7 +4162,6 @@ namespace PlanBDesktop.Common.Localization
             { "sSettings_General_ShowFileExtensions", "Vis filendelser" },
             { "sSettings_General_ForceSoftwareRendering", "Tving programvarebasert gjengivelse" },
             { "sSettings_General_FileManager", "Filbehandler:" },
-            { "sSettings_MenuBar_DefaultProgramsCategory", "Standard programkategori:" },
             { "sSettings_MenuBar_EnableMenuBarAutoHide", "Skjul menylinje automatisk" },
             { "sSettings_MenuBar_EnableMenuBarShadow", "Aktiver skygge på menylinjen" },
             { "sSettings_MenuBar_MenuBarEdge", "Menylinjeposisjon:" },
@@ -4285,9 +4178,6 @@ namespace PlanBDesktop.Common.Localization
             { "sSettings_MenuBar_EnableMenuBarMultiMon", "Vis menylinje på flere skjermer" },
             { "sSettings_MenuBar_ShowHibernate", "Vis Dvalemodus-alternativ i Plan B Windows-menyen" },
             { "sSettings_MenuBar_ShowStacksRemovableDrives", "Vis flyttbare stasjoner" },
-            { "sSettings_MenuBar_ProgramsMenuLayout", "Layout for Programmer-meny:" },
-            { "sSettings_MenuBar_ProgramsMenuLayoutRight", "Faner til høyre" },
-            { "sSettings_MenuBar_ProgramsMenuLayoutLeft", "Faner til venstre" },
             { "sSettings_MenuBar_MenuExtras", "Elementer på menylinjen" },
             { "sSettings_MenuBar_EnableMenuExtraVolume", "Volum" },
             { "sSettings_MenuBar_EnableMenuExtraClock", "Klokke" },
@@ -4310,7 +4200,6 @@ namespace PlanBDesktop.Common.Localization
             { "sSettings_Taskbar_MiddleClickNewWindow", "Åpne nytt vindu" },
             { "sSettings_Taskbar_MiddleClickCloseWindow", "Lukk vindu" },
             { "sSettings_Taskbar_GroupBy", "Grupper vinduer etter:" },
-            { "sSettings_Taskbar_GroupByProgramsMenuCategory", "Kategori i Programmer-meny" },
             { "sSettings_Taskbar_GroupByApplication", "Program" },
             { "sSettings_Taskbar_GroupByApplicationCombined", "Program (kombinert)" },
             { "sSettings_Taskbar_ShowBadges", "Vis merker" },
@@ -4334,8 +4223,6 @@ namespace PlanBDesktop.Common.Localization
             { "sWelcome_MenuBarText", "Menylinjen i Plan B Windows inneholder alt du trenger for å kontrollere datamaskinen din." },
             { "sWelcome_MenuBarSec1Heading", "Plan B Windows-meny" },
             { "sWelcome_MenuBarSec1Text", "Endre innstillinger, logg ut, start på nytt eller slå av datamaskinen, og andre systemoppgaver." },
-            { "sWelcome_MenuBarSec2Heading", "Programmer" },
-            { "sWelcome_MenuBarSec2Text", "Start og organiser apper. Etter denne turen åpnes App Grabber, slik at du kan velge og kategorisere programmer." },
             { "sWelcome_MenuBarSec3Heading", "Steder" },
             { "sWelcome_MenuBarSec3Text", "Åpne viktige mapper som Dokumenter, Nedlastinger, Musikk, Bilder, Denne PC-en og Papirkurven." },
             { "sWelcome_MenuBarSec4Heading", "Stabler" },
@@ -4346,14 +4233,13 @@ namespace PlanBDesktop.Common.Localization
             { "sWelcome_MenuBarSec6Text", "Finn filer, mapper, systeminnstillinger og mer." },
             { "sWelcome_TaskbarText", "Plan B Windows har erstattet oppgavelinjen med en smartere en som øker produktiviteten." },
             { "sWelcome_TaskbarSec1Heading", "Hurtigstart" },
-            { "sWelcome_TaskbarSec1Text", "Elementer festet til Windows-oppgavelinjen er lagt til i Plan B Windows hurtigstart. Dra inn programmer, eller bruk App Grabber for flere." },
+            { "sWelcome_TaskbarSec1Text", "Elementer festet til Windows-oppgavelinjen er lagt til i Plan B Windows hurtigstart." },
             { "sWelcome_TaskbarSec2Heading", "Kategoriserte vinduer" },
             { "sWelcome_TaskbarSec2Text", "Åpne vinduer grupperes etter hvordan du har kategorisert Programmer-menyen." },
             { "sWelcome_TaskbarSec3Heading", "Oppgaveliste" },
             { "sWelcome_TaskbarSec3Text", "Har du mange åpne vinduer? Oppgavelisten viser dem i en meny, så du lett kan bytte til det du trenger. Du kan også åpne Windows 10s Oppgavevisning herfra." },
             { "sCommand_OpenFile", "Åpne fil" },
             { "sCommand_OpenLocation", "Åpne plassering" },
-            { "sCommand_AddToPrograms", "Legg til i Programmer-meny" },
             { "sCommand_AddToQuickLaunch", "Legg til i Hurtigstart" }
         };
 
@@ -4364,9 +4250,9 @@ namespace PlanBDesktop.Common.Localization
             { "sDesktop_DeleteTitle", "本当に削除しますか？" },
             { "sDesktop_DeleteInfo", "『{0}』はゴミ箱に移動されます。" },
 
-            { "sProgramsMenu_SaveFailed", "メニューを保存できませんでした。以前のメニューは変更されていません。ディスクの空き容量とプロファイルへのアクセスを確認し、再試行してください。必要に応じて有効なバックアップを復元してください。" },
-            { "sProgramsMenu_SaveConflict", "編集中にメニューが変更されたため、保存していません。エディターを閉じ、Plan B Windows を再起動してからエディターを開き直し、再試行してください。" },
-            { "sProgramsMenu", "プログラム" },
+            { "sQuickLaunch_SaveFailed", "クイック起動の変更を保存できませんでした。ディスクの空き容量とプロファイルへのアクセスを確認し、再試行してください。必要に応じて有効なバックアップを復元してください。" },
+            { "sQuickLaunch_SaveConflict", "編集中にクイック起動が変更されたため、保存していません。Plan B Windows を再起動してから、再試行してください。" },
+
             { "sPlacesMenu", "ディレクトリ" },
             { "sPlanBMenu_AboutPlanB", "Plan B Windows について..." },
             { "sPlanBMenu_CheckForUpdates", "アップデートの確認" },
@@ -4408,35 +4294,35 @@ namespace PlanBDesktop.Common.Localization
             { "sInterface_MoveUp", "上に移動" },
             { "sInterface_Dismiss", "閉じる" },
             { "sAppGrabber", "App Grabber" },
-            { "sAppGrabber_PleaseWait", "Plan B Windowsがあなたのアプリケーションを検出しています。お待ち下さい..." },
-            { "sAppGrabber_Page1Title", "Plan B Windows は、次のインストール済みアプリケーションを検出しました。" },
-            { "sAppGrabber_Page1Line1", "プログラム メニューに登録したいアプリケーションは左へ、登録しないアプリケーションは右へドラッグしてください。" },
-            { "sAppGrabber_Page1Line2", "Plan B Windows は、プログラム メニューに便利と思われるアプリをあらかじめ選択しています。このメニューのアプリは、Plan B Windows メニューから App Grabber を起動するか、項目を直接ドラッグすることで、いつでも追加や削除ができます。" },
-            { "sAppGrabber_ProgramsMenuItems", "プログラム メニュー項目" },
-            { "sAppGrabber_InstalledApplications", "インストール済みアプリケーション" },
-            { "sAppGrabber_Page2Title", "カテゴリ設定" },
-            { "sAppGrabber_Page2Line1", "カテゴリを使うと、アプリケーションを種類ごとにまとめて、見つけやすくできます。\n完了後は、プログラム メニューから直接、カテゴリやアプリケーションの追加・削除・編集ができます。また、Plan B Windows メニューから App Grabber を起動することもできます。" },
-            { "sAppGrabber_Page2Line2", "ヒント: タスクバーボタンはここで設定したカテゴリごとにグループ化されます。" },
-            { "sAppGrabber_Page2Directions", "手順:" },
-            { "sAppGrabber_Page2Directions1", "アプリケーションを、目的のカテゴリへドラッグ＆ドロップします。" },
-            { "sAppGrabber_Page2Directions2", "＋ ボタンをクリックすると、新しいカテゴリを追加できます。" },
-            { "sAppGrabber_Page2Directions3", "カテゴリの × ボタンをクリックすると、そのカテゴリを削除します。（削除したカテゴリ内のアプリは\"未分類\"になります。）" },
-            { "sAppGrabber_Page2Directions4", "カテゴリを右クリックすると、名前を変更できます。" },
-            { "sAppGrabber_Page2Directions5", "「折りたたむ」ボタンをクリックすると、分類が必要なアプリのみを表示します。" },
-            { "sAppGrabber_Page2Directions6", "クイック起動カテゴリに配置した項目は、Plan B Windows タスクバーのクイック起動エリアに表示されます。\nここに配置しても、プログラム メニューからは削除されません。n項目を削除するには、クイック起動カテゴリからドラッグして外してください。" },
-            { "sAppGrabber_ProgramCategories", "プログラムカテゴリ" },
-            { "sAppGrabber_Hide", "折りたたむ" },
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
             { "sAppGrabber_QuickLaunch", "クイック起動" },
             { "sAppGrabber_Uncategorized", "未分類" },
             { "sAppGrabber_All", "全て" },
             { "sAppGrabber_Untitled", "タイトル無し" },
-            { "sAppGrabber_Category_Accessories", "アクセサリ" },
-            { "sAppGrabber_Category_Productivity", "仕事効率化" },
-            { "sAppGrabber_Category_Development", "開発" },
-            { "sAppGrabber_Category_Graphics", "グラフィックス" },
-            { "sAppGrabber_Category_Media", "メディア" },
-            { "sAppGrabber_Category_Internet", "インターネット" },
-            { "sAppGrabber_Category_Games", "ゲーム" },
+
+
+
+
+
+
+
             { "sRun_Title", "実行" },
             { "sRun_Info", "実行するプログラム名、または開くフォルダーやドキュメント名、インターネットリソース名を入力してください。" },
             { "sExitPlanB_Title", "Plan B Windows を終了してもよろしいですか？" },
@@ -4451,9 +4337,9 @@ namespace PlanBDesktop.Common.Localization
             { "sShutDown_Title", "シャットダウンしますか？" },
             { "sShutDown_Info", "保存していない内容はすべて失われます。" },
             { "sShutDown_ShutDown", "シャットダウン" },
-            { "sProgramsMenu_Empty", "まだプログラムが選択されていません。App Grabber を開いて追加してください。" },
+
             { "sProgramsMenu_UninstallAProgram", "プログラムのアンインストール" },
-            { "sProgramsMenu_RemoveFromMenu", "リストから削除" },
+
             { "sProgramsMenu_RemoveTitle", "このアプリケーションをリストから削除しますか？" },
             { "sProgramsMenu_RemoveInfo", "『{0}』は {1} の一覧から削除されます。 プログラムはアンインストールされません。" },
             { "sProgramsMenu_AlwaysAdminTitle", "常に管理者として実行しますか？" },
@@ -4461,15 +4347,15 @@ namespace PlanBDesktop.Common.Localization
             { "sProgramsMenu_Remove", "削除" },
             { "sProgramsMenu_UWPInfo", "これはユニバーサル Windows プラットフォーム(UWP) アプリケーションです" },
             { "sProgramsMenu_AddToQuickLaunch", "クイック起動に追加" },
-            { "sProgramsMenu_ChangeCategory", "カテゴリを変更" },
-            { "sProgramsMenu_AddToNewCategory", "新しいカテゴリを追加..." },
-            { "sProgramsMenu_AddCategoryTitle", "新しいカテゴリを追加" },
-            { "sProgramsMenu_AddCategoryInfo", "カテゴリの名前を入力してください。" },
-            { "sProgramsMenu_DeleteCategoryTitle", " \"{0}\"をカテゴリから削除しますか？" },
-            { "sProgramsMenu_DeleteCategoryInfo", "『{0}』カテゴリを削除しようとしています。\nこのカテゴリ内のアプリは、プログラム メニューの『{1}』カテゴリから引き続き使用できます。" },
+
+
+
+
+
+
             { "sProgramsMenu_RenameTitle", "\"{0}\" の名前の変更" },
             { "sProgramsMenu_RenameAppInfo", "新しい名前を入力してください。" },
-            { "sProgramsMenu_RenameCategoryInfo", "このカテゴリの新しい名前を入力してください。" },
+
             { "sStacks_Tooltip", "ここにフォルダをドラッグすると、アクセスしやすくなります。" },
             { "sStacks_OpenInNewWindow", "新しいウィンドウで開く" },
             { "sStacks_Remove", "削除" },
@@ -4521,7 +4407,6 @@ namespace PlanBDesktop.Common.Localization
             { "sSettings_General_ShowFileExtensions", "ファイル拡張子を表示" },
             { "sSettings_General_ForceSoftwareRendering", "ソフトウェアレンダリングを強制" },
             { "sSettings_General_FileManager", "ファイルマネージャー:" },
-            { "sSettings_MenuBar_DefaultProgramsCategory", "デフォルトのプログラムカテゴリ:" },
             { "sSettings_MenuBar_EnableMenuBarAutoHide", "自動的に隠す" },
             { "sSettings_MenuBar_EnableMenuBarShadow", "メニューバーの影" },
             { "sSettings_MenuBar_MenuBarEdge", "メニューバーの位置:" },
@@ -4538,9 +4423,6 @@ namespace PlanBDesktop.Common.Localization
             { "sSettings_MenuBar_EnableMenuBarMultiMon", "マルチモニターでメニューバーを表示する" },
             { "sSettings_MenuBar_ShowHibernate", "Plan B Windows メニューに「休止状態」オプションを表示する" },
             { "sSettings_MenuBar_ShowStacksRemovableDrives", "取り外し可能なドライブを表示する" },
-            { "sSettings_MenuBar_ProgramsMenuLayout", "プログラム メニューのタブの位置:" },
-            { "sSettings_MenuBar_ProgramsMenuLayoutRight", "右" },
-            { "sSettings_MenuBar_ProgramsMenuLayoutLeft", "左" },
             { "sSettings_MenuBar_MenuExtras", "メニューバーの項目" },
             { "sSettings_MenuBar_EnableMenuExtraVolume", "音量" },
             { "sSettings_MenuBar_EnableMenuExtraClock", "時計" },
@@ -4563,7 +4445,6 @@ namespace PlanBDesktop.Common.Localization
             { "sSettings_Taskbar_MiddleClickNewWindow", "新しいウィンドウを開く" },
             { "sSettings_Taskbar_MiddleClickCloseWindow", "ウィンドウを閉じる" },
             { "sSettings_Taskbar_GroupBy", "ウィンドウのグループ化基準:" },
-            { "sSettings_Taskbar_GroupByProgramsMenuCategory", "プログラム メニューカテゴリ" },
             { "sSettings_Taskbar_GroupByApplication", "アプリケーション" },
             { "sSettings_Taskbar_GroupByApplicationCombined", "アプリケーション（まとめる）" },
             { "sSettings_Taskbar_ShowBadges", "通知ドットの表示" },
@@ -4587,8 +4468,6 @@ namespace PlanBDesktop.Common.Localization
             { "sWelcome_MenuBarText", "Plan B Windows のメニューバーには、コンピューターを自在に操作するために必要なものがすべて揃っています。" },
             { "sWelcome_MenuBarSec1Heading", "Plan B Windows メニュー" },
             { "sWelcome_MenuBarSec1Text", "設定の変更、ログオフ（サインアウト）、シャットダウンなどのシステムタスクを実行します。" },
-            { "sWelcome_MenuBarSec2Heading", "プログラム" },
-            { "sWelcome_MenuBarSec2Text", "アプリケーションを起動し、整理できます。このツアーの終了後、App Grabber が開き、追加するアプリを選択してカテゴリごとに整理できます。" },
             { "sWelcome_MenuBarSec3Heading", "ディレクトリ" },
             { "sWelcome_MenuBarSec3Text", "ドキュメント、ダウンロード、ミュージック、ピクチャ、PC、ゴミ箱などの重要なフォルダを開けます。" },
             { "sWelcome_MenuBarSec4Heading", "スタック" },
@@ -4599,17 +4478,15 @@ namespace PlanBDesktop.Common.Localization
             { "sWelcome_MenuBarSec6Text", "ファイル、フォルダ、システム設定などを検索できます。" },
             { "sWelcome_TaskbarText", "Plan B Windows がタスクバーを置き換え、作業効率を最大化。" },
             { "sWelcome_TaskbarSec1Heading", "クイック起動エリア" },
-            { "sWelcome_TaskbarSec1Text", "Windows タスクバーに固定されていたアプリは Plan B Windows のクイック起動に追加済み。ドラッグや App Grabber で追加も可能。" },
+            { "sWelcome_TaskbarSec1Text", "Windows タスクバーに固定されていたアプリは Plan B Windows のクイック起動に追加済み。" },
             { "sWelcome_TaskbarSec2Heading", "カテゴリ別ウィンドウ" },
             { "sWelcome_TaskbarSec2Text", "開いているウィンドウを Programs メニューで選んだカテゴリ順に整理。関連タスクがまとめて使いやすく。" },
             { "sWelcome_TaskbarSec3Heading", "タスクリスト" },
             { "sWelcome_TaskbarSec3Text", "開きすぎたウィンドウもメニューで一覧表示。探しているウィンドウにすぐ切替可能。Windows 10 の Task View もここから開ける。" },
             { "sCommand_OpenFile", "ファイルを開く" },
             { "sCommand_OpenLocation", "ディレクトリを開く" },
-            { "sCommand_AddToPrograms", "プログラムメニューに追加" },
             { "sCommand_AddToQuickLaunch", "クイック起動に追加" },
             { "sCommand_TogglePlanBMenu", "Plan B Windows メニューの切り替え" },
-            { "sCommand_ToggleProgramsMenu", "プログラムメニューの切り替え" },
             { "sCommand_ToggleSearch", "検索の切り替え" }
         };
 
