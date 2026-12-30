@@ -133,7 +133,7 @@ namespace PlanBDesktop.Services
             {
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or HttpRequestException or
-                XmlException or Win32Exception or InvalidOperationException or OperationCanceledException)
+                XmlException or Win32Exception or InvalidDataException or InvalidOperationException or OperationCanceledException)
             {
                 logger.LogWarning(ex, "Plan B Windows update failed.");
                 if ((manual || accepted) && !app.IsShuttingDown)
@@ -205,45 +205,14 @@ namespace PlanBDesktop.Services
             {
                 var profile = ApplicationIdentity.Profile;
                 profile.EnsureDirectories();
-                string cache = Path.Combine(profile.LocalDirectory, "Updates");
-                ResumableUpdateDownload.RejectLink(cache);
-                Directory.CreateDirectory(cache);
-                string lockPath = Path.Combine(cache, "download.lock");
-                ResumableUpdateDownload.RejectLink(lockPath);
-                using var cacheLock = new FileStream(lockPath, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
-                string partial = Path.Combine(cache, "installer.part");
-                string installer = Path.Combine(cache, "setup.exe");
-                ResumableUpdateDownload.RejectLink(installer);
-
-                await ResumableUpdateDownload.FetchAsync(http, update, partial, new Progress<int>(value => bar.Value = value), token);
-                token.ThrowIfCancellationRequested();
-                status.Text = "Verifying the installer’s signature…";
-                bar.Value = 100;
-
-                // Pin the bytes while the trusted release verifier reads them.
-                bool verified;
-                using (var readLock = new FileStream(partial, FileMode.Open, FileAccess.Read, FileShare.Read))
-                    verified = await VerifyAsync(update, partial, token);
-                if (!verified)
-                {
-                    File.Delete(partial);
-                    File.Delete(partial + ".json");
-                    throw new InvalidDataException("WinSparkle rejected the downloaded installer signature.");
-                }
-
-                token.ThrowIfCancellationRequested();
-                File.Move(partial, installer, overwrite: true);
-                try
-                {
-                    using var process = Process.Start(new ProcessStartInfo { FileName = installer, UseShellExecute = false })
-                        ?? throw new InvalidOperationException("The update installer did not start.");
-                }
-                catch (Exception ex) when (ex is Win32Exception or InvalidOperationException)
-                {
-                    File.Move(installer, partial);
-                    throw;
-                }
-                app.ExitPlanB();
+                await FetchAndInstallAsync(http, update, Path.Combine(profile.LocalDirectory, "Updates"),
+                    new Progress<int>(value => bar.Value = value), (path, cancellationToken) =>
+                    {
+                        status.Text = "Verifying the installer’s signature…";
+                        bar.Value = 100;
+                        return VerifyAsync(update, path, cancellationToken);
+                    },
+                    StartInstaller, app.ExitPlanB, token);
             }
             catch (OperationCanceledException) when (token.IsCancellationRequested)
             {
@@ -253,6 +222,75 @@ namespace PlanBDesktop.Services
                 finished = true;
                 if (dialog.IsVisible) dialog.Close();
             }
+        }
+
+        internal static async Task FetchAndInstallAsync(HttpClient client, WindowsUpdate update, string cache,
+            IProgress<int> progress, Func<string, CancellationToken, Task<bool>> verify,
+            Action<string> launch, Action exit, CancellationToken token)
+        {
+            token.ThrowIfCancellationRequested();
+            DesktopConfigurationFiles cacheFiles;
+            try { cacheFiles = new DesktopConfigurationFiles(cache); }
+            catch (ArgumentException ex) { throw new IOException("The update cache requires an absolute local path.", ex); }
+            using var pins = cacheFiles.PinRoot(create: true);
+            string lockPath = Path.Combine(cache, "download.lock");
+            ResumableUpdateDownload.RejectLink(lockPath);
+            using var cacheLock = new FileStream(lockPath, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+            cacheFiles.AllowUpdateCacheChildWrites(pins);
+
+            string partial = Path.Combine(cache, "installer.part");
+            string installer = Path.Combine(cache, "setup.exe");
+            ResumableUpdateDownload.RejectLink(installer);
+            await ResumableUpdateDownload.FetchAsync(client, update, partial, progress, token);
+            await VerifyAndLaunchAsync(partial, installer, update.Size, verify, launch, exit, token);
+        }
+
+        internal static async Task VerifyAndLaunchAsync(string partial, string installer, long expectedSize,
+            Func<string, CancellationToken, Task<bool>> verify, Action<string> launch, Action exit, CancellationToken token)
+        {
+            token.ThrowIfCancellationRequested();
+            ResumableUpdateDownload.RejectLink(partial);
+            ResumableUpdateDownload.RejectLink(installer);
+            File.Move(partial, installer, overwrite: true);
+            string rejection = null;
+            try
+            {
+                // Keep the final file and its name protected during verification
+                // and until the process has opened that same path.
+                using var readLock = DesktopConfigurationFiles.OpenOptionalSingleLinkRead(installer);
+                token.ThrowIfCancellationRequested();
+                if (readLock == null || readLock.Length != expectedSize)
+                    rejection = "The staged installer did not match the announced file.";
+                else if (!await verify(installer, token))
+                    rejection = "WinSparkle rejected the downloaded installer signature.";
+                else
+                {
+                    token.ThrowIfCancellationRequested();
+                    launch(installer);
+                }
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or Win32Exception or
+                InvalidOperationException or OperationCanceledException)
+            {
+                ResumableUpdateDownload.RejectLink(installer);
+                File.Move(installer, partial);
+                throw;
+            }
+
+            if (rejection != null)
+            {
+                File.Delete(installer);
+                File.Delete(partial + ".json");
+                throw new InvalidDataException(rejection);
+            }
+
+            exit();
+        }
+
+        private static void StartInstaller(string installer)
+        {
+            using var process = Process.Start(new ProcessStartInfo { FileName = installer, UseShellExecute = false })
+                ?? throw new InvalidOperationException("The update installer did not start.");
         }
 
         private async Task<bool> VerifyAsync(WindowsUpdate update, string path, CancellationToken cancellation)
