@@ -197,6 +197,13 @@ namespace PlanBDesktop.Common
             set => Set(ref _animateMenuIcons, value);
         }
 
+        private bool _showStartupSplash = true;
+        public bool ShowStartupSplash
+        {
+            get => _showStartupSplash;
+            set => Set(ref _showStartupSplash, value);
+        }
+
         private BarColorPreference _menuBarColors;
         public BarColorPreference MenuBarColors
         {

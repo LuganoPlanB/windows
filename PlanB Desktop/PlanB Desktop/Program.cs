@@ -117,14 +117,15 @@ namespace PlanBDesktop
                 return 2;
             }
 
-            if (!LifecycleRecovery.Current.IsRecovery)
-                StartupSplash.TryShow();
-
             // Finish optional configuration before logging, extensions or any
             // hosted consumer can resolve the stable Settings object.
             var settings = Settings.Instance;
             if (!LifecycleRecovery.Current.IsRecovery)
+            {
+                if (settings.ShowStartupSplash)
+                    StartupSplash.TryShow();
                 settings.ApplyTaskbarMonitorDefaults();
+            }
             if (Settings.StartupConfigurationDiagnostic is { } diagnostic)
                 LifecycleRecovery.Current.Record("configuration rejected", diagnostic.ToString());
 
