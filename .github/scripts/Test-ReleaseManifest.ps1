@@ -260,6 +260,29 @@ try {
         Check 'dummy signing provider round trip' { if (![Linq.Enumerable]::SequenceEqual([byte[]]$signature, [byte[]]$dummy.ComputeHash($fixture))) { throw 'Dummy verification failed' } }
         Check 'dummy provider rejects changed fixture' { if ([Linq.Enumerable]::SequenceEqual([byte[]]$signature, [byte[]]$dummy.ComputeHash([byte[]](1,2,3)))) { throw 'Dummy tamper accepted' } }
     } finally { $dummy.Dispose() }
+
+    New-Item -ItemType Directory -Path "$publish/FreeJ/bin","$publish/frei0r-1/filter" | Out-Null
+    $sdk = @{version='9.8.7';architecture='x86_64';files=@{}}
+    foreach ($path in 'FreeJ/bin/freej.dll','FreeJ/bin/avcodec-63.dll','frei0r-1/filter/sobel.dll') {
+        Set-Content "$publish/$path" $path
+        $hash = (Get-FileHash "$publish/$path").Hash
+        $sdk.files[($path -replace '^FreeJ/', '' -replace '^frei0r-1/', 'bin/frei0r-1/')] = $hash.ToLowerInvariant()
+        $inputs += @{path=$path.Replace('/','\');sha256=$hash;architecture='AMD64'}
+    }
+    $sdk | ConvertTo-Json | Set-Content "$publish/FreeJ/manifest.json"
+    $inputs += @{path='FreeJ/manifest.json';sha256=(Get-FileHash "$publish/FreeJ/manifest.json").Hash}
+    Check 'FreeJ runtime and relocated plugins retain the SDK version' {
+        $null = New-ReleaseManifest $publish $output $installer $inputs $source $tools
+        $manifest = Get-Content "$output/release-manifest.json" -Raw | ConvertFrom-Json
+        $sbom = Get-Content "$output/sbom.cdx.json" -Raw | ConvertFrom-Json
+        $desktop = $sbom.dependencies | Where-Object ref -eq 'PlanBDesktop/1.0.25'
+        if (@($manifest.files | Where-Object { $_.origins -contains 'FreeJ/9.8.7' }).Count -ne 4 -or
+            $desktop.dependsOn -notcontains 'FreeJ/9.8.7') { throw 'FreeJ provenance missing' }
+    }
+    $extraDll = $inputs + @(@{path='FreeJ/bin/unknown.dll';sha256=('d'*64);architecture='AMD64'})
+    Reject 'unlisted FreeJ binary rejected' { New-ReleaseManifest $publish $output $installer $extraDll $source $tools } '*Unverified FreeJ file*'
+    ($inputs | Where-Object path -like '*sobel.dll').sha256 = '0'*64
+    Reject 'changed FreeJ plugin rejected' { New-ReleaseManifest $publish $output $installer $inputs $source $tools } '*Unverified FreeJ file*'
 } finally {
     @{checks=$checks;passed=$checks.Count;observedAt=[DateTime]::UtcNow.ToString('o')} | ConvertTo-Json -Depth 6 | Set-Content (Join-Path $run 'checks.json')
 }
