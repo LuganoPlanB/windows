@@ -50,6 +50,25 @@ x86 and ARM64 are outside the build matrix. The solution excludes the old
 Explorer prototype. The x64 profile enables `ENABLEFIRSTRUN` and uses
 Nerdbank.GitVersioning.
 
+## FreeJ startup splash
+
+Windows Release publish downloads the latest [FreeJ Windows x64 SDK](https://github.com/dyne/freej/releases/latest)
+and checks the archive against the release's SHA-256 digest. The runtime
+and notices go under `FreeJ`. FreeJ looks for `frei0r-1` beside the host executable.
+For a local Debug build, stage the runtime once from the repository root.
+
+```powershell
+./scripts/Get-FreeJ.ps1 -OutputDirectory 'PlanB Desktop/PlanB Desktop/bin/x64/Debug/net10.0-windows/win-x64'
+```
+
+Only `splashscreen/Splash.ps1` and `splashscreen/splash.js` are copied from the
+show folder. Before creating desktop windows, Plan B runs the trusted script
+with `-Mode PrepareLive -ReducedQuality` in a temporary directory. This path
+uses the captured desktop and bundled Sobel filter without requiring the FreeJ
+CLI. The SDK plays `live.js` fullscreen on the primary display. Plan B removes
+the capture after playback. Preparation and playback have separate 10- and
+20-second limits. Missing files and recovery mode skip the splash.
+
 ## Build entry point
 
 Run these commands from the repository root. Tests use the production

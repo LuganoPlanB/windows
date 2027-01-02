@@ -44,6 +44,9 @@ namespace PlanBDesktop
         [STAThread]
         public static int Main(string[] args)
         {
+            if (args is ["--freej-splash"])
+                return StartupSplash.Play();
+
 #if DEBUG
             if (args.Length == 1 && (string.Equals(args[0], "--quit", StringComparison.OrdinalIgnoreCase)
                 || string.Equals(args[0], "-quit", StringComparison.OrdinalIgnoreCase)))
@@ -113,6 +116,9 @@ namespace PlanBDesktop
                 Console.Error.WriteLine(message);
                 return 2;
             }
+
+            if (!LifecycleRecovery.Current.IsRecovery)
+                StartupSplash.TryShow();
 
             // Finish optional configuration before logging, extensions or any
             // hosted consumer can resolve the stable Settings object.

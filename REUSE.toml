@@ -88,6 +88,8 @@ path = [
     "global.json",
     "samples/TrustedWidget/packages.lock.json",
     "samples/TrustedWidget/widget.json",
+    "splashscreen/Splash.ps1",
+    "splashscreen/splash.js",
 ]
 precedence = "aggregate"
 SPDX-FileCopyrightText = ["2026-2027 Denis Roio, Plan B foundation"]
