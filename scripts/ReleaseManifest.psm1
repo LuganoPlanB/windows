@@ -203,9 +203,31 @@ function New-ReleaseManifest {
         $searchProject = $dependencies | Where-Object { $_.ref -like 'PlanBDesktop.MenuBarExtensions/*' }
         if ($searchProject) { $searchProject.dependsOn += $ffsswRef }
     }
+    if ($Inputs.path -match '^(FreeJ|frei0r-1)[\\/]') {
+        $sdk = Get-Content -LiteralPath (Join-Path $PublishDirectory 'FreeJ/manifest.json') -Raw | ConvertFrom-Json -AsHashtable
+        if ($sdk.architecture -cne 'x86_64' -or !$sdk.version -or !$sdk.files['bin/freej.dll']) {
+            throw 'Invalid FreeJ SDK manifest.'
+        }
+        $freejRef = "FreeJ/$($sdk.version)"
+        $components += @{type='library';name='FreeJ';version=$sdk.version;'bom-ref'=$freejRef
+            licenses=@(@{expression='GPL-3.0-or-later'});hashes=@(@{alg='SHA-256';content=$sdk.files['bin/freej.dll']})
+            externalReferences=@(@{type='distribution';url="https://github.com/dyne/freej/releases/download/v$($sdk.version)/freej-$($sdk.version)-windows-x86_64-sdk.zip"})}
+        $dependencies += @{ref=$freejRef;dependsOn=@()}
+        $desktop = $dependencies | Where-Object { $_.ref -like 'PlanBDesktop/*' }
+        if ($desktop) { $desktop.dependsOn += $freejRef }
+    }
     $files = @(foreach ($item in $Inputs) {
         $leaf = ($item.path -split '[/\\]')[-1]
         $origin = @($origins[$leaf] | Where-Object { $_ } | Sort-Object -Unique)
+        if ($item.path -match '^(FreeJ|frei0r-1)[\\/]') {
+            # Only the plugin tree moves from SDK bin/ to the executable directory.
+            $path = $item.path.Replace('\','/')
+            $entry = if ($path.StartsWith('FreeJ/')) { $path.Substring(6) } else { "bin/$path" }
+            if ($entry -cne 'manifest.json' -and $sdk.files[$entry] -ne $item.sha256) {
+                throw "Unverified FreeJ file: $path"
+            }
+            $origin = @($freejRef)
+        }
         if ($item.path -in @('PlanBDesktop.exe', 'PlanB.Cli.exe')) { $origin = @("dotnet-sdk-apphost/$($Toolchain.sdk)") }
         if ($item.architecture -eq 'AMD64' -and !$origin.Count) { throw "Missing native origin: $($item.path)" }
         if (!$origin.Count) { $origin = @("source/$($Source.revision)") }
