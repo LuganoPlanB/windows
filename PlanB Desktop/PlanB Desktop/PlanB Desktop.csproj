@@ -27,6 +27,9 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Content Include="..\..\splashscreen\Splash.ps1;..\..\splashscreen\splash.js"
+             Condition="Exists('..\..\splashscreen\Splash.ps1') and Exists('..\..\splashscreen\splash.js')"
+             Link="splashscreen\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="..\..\LICENSE" Link="LICENSE" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="..\..\LICENSES\*.txt" Link="LICENSES\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="..\..\notices\Tomlyn-BSD-2-Clause.txt" Link="LICENSES\Tomlyn-BSD-2-Clause.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
@@ -46,6 +49,10 @@
   <ItemGroup Condition="'$(PlanBRelease)' == 'true' and '$(PLANB_UPDATE_PUBLIC_KEY)' != ''">
     <AssemblyMetadata Include="PlanBUpdatePublicKey" Value="$(PLANB_UPDATE_PUBLIC_KEY)" />
   </ItemGroup>
+
+  <Target Name="StageFreeJ" AfterTargets="Publish" Condition="'$(Configuration)' == 'Release' and '$(OS)' == 'Windows_NT'">
+    <Exec Command="pwsh -NoLogo -NoProfile -NonInteractive -File &quot;$(MSBuildThisFileDirectory)../../scripts/Get-FreeJ.ps1&quot; -OutputDirectory &quot;$(PublishDir)/.&quot;" />
+  </Target>
 
   <Target Name="StageReleaseWinSparkle" AfterTargets="Publish"
           Condition="'$(PlanBRelease)' == 'true' and '$(RuntimeIdentifier)' == 'win-x64' and '$(OS)' == 'Windows_NT'">
