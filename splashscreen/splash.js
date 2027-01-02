@@ -1,4 +1,4 @@
-/** Plan B | Touch. Splash.ps1 supplies playback settings. */
+/** Plan B | Touch. The host supplies playback settings. */
 set_fps(fps);
 const desktop = new ImageLayer("desktop.png");
 const W = get_width(), H = get_height(), S = Math.min(W/1440,H/900);

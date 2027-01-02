@@ -4,8 +4,11 @@
 using PlanBDesktop.Common;
 using System;
 using System.Diagnostics;
+using System.Drawing;
+using System.Drawing.Imaging;
 using System.IO;
 using System.Runtime.InteropServices;
+using System.Windows.Forms;
 
 namespace PlanBDesktop;
 
@@ -17,43 +20,67 @@ internal static class StartupSplash
     /// <summary>Isolate native playback and discard the captured desktop even on timeout.</summary>
     internal static void TryShow()
     {
-        string source = Path.Combine(AppContext.BaseDirectory, "splashscreen");
-        if (!File.Exists(Path.Combine(Runtime, "freej.dll")) ||
-            !File.Exists(Path.Combine(source, "Splash.ps1")) || !File.Exists(Path.Combine(source, "splash.js")))
+        string show = Path.Combine(AppContext.BaseDirectory, "splashscreen", "splash.js");
+        if (!File.Exists(Path.Combine(Runtime, "freej.dll")) || !File.Exists(show))
+        {
+            LifecycleRecovery.Current?.Record("splash skipped", "FreeJ runtime or splash.js missing");
             return;
+        }
 
         try
         {
             var work = Directory.CreateTempSubdirectory("PlanB-Splash-");
             try
             {
-                foreach (string file in new[] { "Splash.ps1", "splash.js" })
-                    File.Copy(Path.Combine(source, file), Path.Combine(work.FullName, file));
-
-                string shell = Path.Combine(Environment.SystemDirectory, @"WindowsPowerShell\v1.0\powershell.exe");
-                Run(shell, "-NoProfile -NonInteractive -File Splash.ps1 -Mode PrepareLive -ReducedQuality", work.FullName, 10);
-                Run(Environment.ProcessPath!, "--freej-splash", work.FullName, 20);
+                LifecycleRecovery.Current?.Record("splash", "preparing");
+                Prepare(show, work.FullName);
+                LifecycleRecovery.Current?.Record("splash", "playing");
+                RunPlayer(work.FullName);
+                LifecycleRecovery.Current?.Record("splash", "finished");
             }
             finally { work.Delete(true); }
         }
         catch (Exception ex) { LifecycleRecovery.Current?.Record("splash skipped", ex.Message); }
     }
 
-    /// <summary>Bound each stage so a stalled script cannot block the desktop.</summary>
-    private static void Run(string program, string arguments, string directory, int seconds)
+    /// <summary>Capture the primary display and prepare a smaller copy for the Sobel filter.</summary>
+    private static void Prepare(string show, string directory)
     {
-        using var process = Process.Start(new ProcessStartInfo(program, arguments)
+        var bounds = Screen.PrimaryScreen.Bounds;
+        using var desktop = new Bitmap(bounds.Width, bounds.Height);
+        using (var graphics = Graphics.FromImage(desktop))
+            graphics.CopyFromScreen(bounds.Location, Point.Empty, bounds.Size);
+        desktop.Save(Path.Combine(directory, "desktop.png"), ImageFormat.Png);
+
+        // The frei0r filter needs multiples of eight. Limit the long edge to 384 pixels.
+        double scale = Math.Min(1, 384.0 / Math.Max(bounds.Width, bounds.Height));
+        int Aligned(int pixels) => 8 * Math.Max(1, (int)Math.Round(pixels * scale / 8));
+        using var analysis = new Bitmap(desktop, Aligned(bounds.Width), Aligned(bounds.Height));
+        analysis.Save(Path.Combine(directory, "analysis.png"), ImageFormat.Png);
+
+        const string settings = "const fps=30, live=1, draft=1, showFps=0;\n";
+        File.WriteAllText(Path.Combine(directory, "live.js"), settings + File.ReadAllText(show));
+    }
+
+    /// <summary>Keep a stalled native player from blocking desktop startup.</summary>
+    private static void RunPlayer(string directory)
+    {
+        using var process = Process.Start(new ProcessStartInfo(Environment.ProcessPath!, "--freej-splash")
         {
-            WorkingDirectory = directory, UseShellExecute = false, CreateNoWindow = true
+            WorkingDirectory = directory, UseShellExecute = false, CreateNoWindow = true, RedirectStandardError = true
         });
-        if (!process.WaitForExit(seconds * 1000))
+        var error = process.StandardError.ReadToEndAsync();
+        if (!process.WaitForExit(20_000))
         {
             process.Kill(entireProcessTree: true);
             process.WaitForExit(1000);
-            throw new TimeoutException(Path.GetFileName(program));
+            throw new TimeoutException("FreeJ playback exceeded 20 seconds");
         }
         if (process.ExitCode != 0)
-            throw new InvalidOperationException($"{Path.GetFileName(program)} exited with {process.ExitCode}");
+        {
+            string detail = error.Wait(500) ? error.Result.Trim() : "";
+            throw new InvalidOperationException($"FreeJ exited with {process.ExitCode}: {detail}");
+        }
     }
 
     /// <summary>FreeJ owns the main thread and SDL event loop until the show ends.</summary>
