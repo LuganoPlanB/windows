@@ -61,13 +61,16 @@ For a local Debug build, stage the runtime once from the repository root.
 ./scripts/Get-FreeJ.ps1 -OutputDirectory 'PlanB Desktop/PlanB Desktop/bin/x64/Debug/net10.0-windows/win-x64'
 ```
 
-Only `splashscreen/Splash.ps1` and `splashscreen/splash.js` are copied from the
-show folder. Before creating desktop windows, Plan B runs the trusted script
-with `-Mode PrepareLive -ReducedQuality` in a temporary directory. This path
-uses the captured desktop and bundled Sobel filter without requiring the FreeJ
-CLI. The SDK plays `live.js` fullscreen on the primary display. Plan B removes
-the capture after playback. Preparation and playback have separate 10- and
-20-second limits. Missing files and recovery mode skip the splash.
+The only packaged show source is `splashscreen/splash.js`. Before creating
+desktop windows, C# captures the primary display and makes a smaller copy for
+the Sobel filter. It writes both images and the show with its live playback
+settings to a temporary directory. The SDK plays the show fullscreen in a
+child process with a 20-second timeout. Plan B then removes the directory.
+
+Startup requires neither PowerShell nor the FreeJ CLI. `Splash.ps1` remains
+available in the source tree for standalone previews and renders. Missing
+files and recovery mode skip the splash. Check
+`%LOCALAPPDATA%\plan-b-windows\lifecycle.jsonl` for startup diagnostics.
 
 ## Build entry point
 

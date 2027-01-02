@@ -27,8 +27,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Content Include="..\..\splashscreen\Splash.ps1;..\..\splashscreen\splash.js"
-             Condition="Exists('..\..\splashscreen\Splash.ps1') and Exists('..\..\splashscreen\splash.js')"
+    <Content Include="..\..\splashscreen\splash.js" Condition="Exists('..\..\splashscreen\splash.js')"
              Link="splashscreen\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="..\..\LICENSE" Link="LICENSE" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="..\..\LICENSES\*.txt" Link="LICENSES\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
