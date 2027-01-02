@@ -246,6 +246,7 @@ namespace PlanBDesktop.Common.Localization
             { "sSettings_Appearance", "Appearance" },
             { "sSettings_Appearance_Dock", "Dock" },
             { "sSettings_Appearance_AnimateMenuIcons", "Animate menu bar icons" },
+            { "sSettings_Appearance_ShowStartupSplash", "Show splash screen on startup" },
             { "sSettings_Appearance_ApplyFont", "Apply font" },
             { "sSettings_Appearance_DiscardFont", "Discard" },
             { "sSettings_Appearance_TextColor", "Text color" },

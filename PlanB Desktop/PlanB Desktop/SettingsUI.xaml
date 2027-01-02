@@ -388,6 +388,8 @@
                     </StackPanel>
                     <CheckBox IsChecked="{Binding AnimateMenuIcons, UpdateSourceTrigger=PropertyChanged}"
                               Content="{Binding Path=(l10n:DisplayString.sSettings_Appearance_AnimateMenuIcons)}" />
+                    <CheckBox IsChecked="{Binding ShowStartupSplash, UpdateSourceTrigger=PropertyChanged}"
+                              Content="{Binding Path=(l10n:DisplayString.sSettings_Appearance_ShowStartupSplash)}" />
                     <TabControl x:Name="BarAppearanceTabs" Background="#ff191a1e" BorderBrush="#ff373940">
                         <TabControl.Resources>
                             <Style TargetType="{x:Type TabItem}" />

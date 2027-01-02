@@ -41,6 +41,22 @@ namespace PlanBDesktop.Tests
         private void AssertTree(Dictionary<string, string> before) => Assert.Equal(before.OrderBy(p => p.Key), Tree().OrderBy(p => p.Key));
 
         [Fact]
+        public void StartupSplashDefaultsOnAndRemembersChangesAcrossRestarts()
+        {
+            File.WriteAllText(profile.SettingsFile, "{\"Theme\":\"Synthetic\"}");
+            foreach (bool enabled in new[] { true, false })
+            {
+                var file = Open();
+                var settings = Startup(file).Value;
+                using var owner = settings.Configuration;
+                Assert.Equal(enabled, settings.ShowStartupSplash);
+                settings.ShowStartupSplash = !enabled;
+                Assert.True(file.Flush(TimeSpan.FromSeconds(5)));
+            }
+            Assert.True(Open().Settings.ShowStartupSplash);
+        }
+
+        [Fact]
         public void AbsentConfigStartsWithExactLegacyPreferencesAndDoesNotCreateDirectory()
         {
             File.WriteAllText(profile.SettingsFile, "{\"TaskbarMode\":234,\"TaskbarGroupingStyle\":235,\"Theme\":\"Synthetic\"}");
